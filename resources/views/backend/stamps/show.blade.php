@@ -19,10 +19,12 @@
                     {{ __('Terug naar overzicht') }}
                 </flux:button>
 
-                <flux:button :href="route('backend.stamps.edit', $stamp)" variant="primary" icon="pencil"
-                    class="border border-theme-accent-3! bg-brown-5! text-zinc-900! hover:bg-brown-6!">
-                    {{ __('Postzegel bewerken') }}
-                </flux:button>
+                @if (auth()->user()?->is_admin === true)
+                    <flux:button :href="route('backend.stamps.edit', $stamp)" variant="primary" icon="pencil"
+                        class="border border-theme-accent-3! bg-brown-5! text-zinc-900! hover:bg-brown-6!">
+                        {{ __('Postzegel bewerken') }}
+                    </flux:button>
+                @endif
             </div>
         </div>
 

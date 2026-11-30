@@ -18,6 +18,9 @@
 
             </div>
 
+            {{-- Succes- en foutmeldingen --}}
+            @include('partials.flash-messages')
+
             {{-- Gegevens van het verzamelobject --}}
             <div class="rounded-xl border border-theme-accent-1 bg-brown-6 p-4 md:p-6">
 
@@ -582,9 +585,9 @@
     ] as $code => $name)
                                         <flux:menu.item as="button" type="button"
                                             x-on:click="
-                            selectedId = @js($code);
-                            selectedName = @js($name);
-                        "
+                                                selectedId = @js($code);
+                                                selectedName = @js($name);
+                                            "
                                             class="w-full cursor-pointer text-zinc-900! hover:bg-brown-5!">
                                             {{ $name }}
                                         </flux:menu.item>
@@ -672,9 +675,9 @@
                                     {{-- Geen verkrijgingswijze geselecteerd --}}
                                     <flux:menu.item as="button" type="button"
                                         x-on:click="
-                        selectedSlug = '';
-                        selectedName = @js(__('Selecteer een verkrijgingswijze'));
-                    "
+                                            selectedSlug = '';
+                                            selectedName = @js(__('Selecteer een verkrijgingswijze'));
+                                        "
                                         class="w-full cursor-pointer text-zinc-900! hover:bg-brown-5!">
 
                                         {{ __('Selecteer een verkrijgingswijze') }}
@@ -691,9 +694,9 @@
 
                                         <flux:menu.item as="button" type="button"
                                             x-on:click="
-                            selectedSlug = @js($acquisitionMethod->slug);
-                            selectedName = @js($acquisitionMethodName);
-                        "
+                                                selectedSlug = @js($acquisitionMethod->slug);
+                                                selectedName = @js($acquisitionMethodName);
+                                            "
                                             class="w-full cursor-pointer text-zinc-900! hover:bg-brown-5!">
 
                                             {{ $acquisitionMethodName }}
@@ -741,13 +744,7 @@
                         {{-- Beschrijving van de afwijking --}}
                         <div x-show="isVariant" x-cloak class="mt-3">
 
-                            @foreach ([
-        'nl' => 'Nederlands',
-        'en' => 'Engels',
-        'de' => 'Duits',
-        'fr' => 'Frans',
-        'es' => 'Spaans',
-    ] as $locale => $language)
+                            @foreach (['nl' => 'Nederlands', 'en' => 'Engels', 'de' => 'Duits', 'fr' => 'Frans', 'es' => 'Spaans'] as $locale => $language)
                                 <flux:field>
 
                                     <flux:label>
@@ -805,5 +802,17 @@
 
         </div>
     </form>
+
+    {{-- Eigen afbeeldingen van het verzamelexemplaar --}}
+    <div class="px-4 pb-4 md:px-6 md:pb-6">
+
+        @include('partials.image-management', [
+            'copy' => $collectibleCopy,
+            'routePrefix' => 'backend.collectible-copies.images',
+            'sectionTitle' => __('Afbeeldingen van mijn verzamelexemplaar'),
+            'imageAltText' => __('Afbeelding van mijn verzamelexemplaar'),
+        ])
+
+    </div>
 
 </x-layouts::app>

@@ -12,11 +12,11 @@ use App\Models\Stamp;
 use App\Models\StampSeries;
 use App\Models\Theme;
 use App\Services\CatalogChangeHistoryService;
+use App\Services\ImageManagementService;
 use App\Services\StampFilterService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -249,7 +249,8 @@ class StampController extends Controller
      */
     public function store(
         Request $request,
-        CatalogChangeHistoryService $history
+        CatalogChangeHistoryService $history,
+        ImageManagementService $imageManagement
     ): RedirectResponse {
         $validated = $request->validate(array_merge([
             'country_id' => [
@@ -359,23 +360,10 @@ class StampController extends Controller
                 'nullable',
                 'string',
             ],
-            'image' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:5120',
-            ],
-            'image_type' => [
-                'required_with:image',
-                'nullable',
-                'in:front,back,detail',
-            ],
-            'alt_text' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-        ], $this->translationValidationRules()), [
+        ], $imageManagement->validationRules(
+            imageRequired: false,
+            typeRequired: false
+        ), $this->translationValidationRules()), [
             'catalog_number.required_with' => 'Het catalogusnummer is verplicht wanneer je een cataloguseditie selecteert.',
             'catalog_edition_id.required_with' => 'Selecteer een cataloguseditie wanneer je een catalogusnummer invult.',
         ], $this->translationValidationAttributes());
@@ -496,6 +484,7 @@ class StampController extends Controller
                 $imageFile,
                 $imageType,
                 $imageAltText,
+                $imageManagement,
                 $history,
                 $user,
                 &$storedImagePath
@@ -585,25 +574,17 @@ class StampController extends Controller
 
                 // Koppel de afbeelding aan de nieuwe postzegel.
                 if ($imageFile !== null) {
-                    $directory = 'stamps/'.$stamp->country->slug.'/'.$stamp->issue_year;
+                    $storedImagePath = $imageManagement->storeFile(
+                        $imageFile,
+                        $stamp
+                    );
 
-                    $path = $imageFile->store($directory, 'public');
-
-                    if ($path === false) {
-                        throw ValidationException::withMessages([
-                            'image' => __('De afbeelding kon niet worden opgeslagen. Probeer het opnieuw.'),
-                        ]);
-                    }
-
-                    // Bewaar het bestandspad voor eventuele foutafhandeling.
-                    $storedImagePath = $path;
-
-                    $stamp->images()->create([
-                        'path' => $path,
-                        'image_type' => $imageType,
-                        'alt_text' => $imageAltText,
-                        'is_primary' => false,
-                    ]);
+                    $imageManagement->createImage(
+                        $stamp,
+                        $storedImagePath,
+                        $imageType,
+                        $imageAltText
+                    );
                 }
 
                 return $stamp;
@@ -612,7 +593,7 @@ class StampController extends Controller
             // Verwijder een eventueel opgeslagen bestand
             // wanneer de database-transactie mislukt.
             if ($storedImagePath !== null) {
-                Storage::disk('public')->delete($storedImagePath);
+                $imageManagement->deleteFile($storedImagePath);
             }
 
             throw $exception;

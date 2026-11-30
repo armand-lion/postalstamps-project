@@ -27,12 +27,12 @@ beforeEach(function () {
 
     $this->user = User::factory()->create([
         'name' => 'Testgebruiker catalogusgeschiedenis context',
-        'is_admin' => false,
+        'is_admin' => true,
     ]);
 
     $this->otherUser = User::factory()->create([
         'name' => 'Andere testgebruiker context',
-        'is_admin' => false,
+        'is_admin' => true,
     ]);
 
     /*

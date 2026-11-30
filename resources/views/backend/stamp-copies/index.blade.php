@@ -22,15 +22,8 @@
             </flux:button>
         </div>
 
-        {{-- Succesmelding --}}
-        @if (session('success'))
-            <div
-                class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
-
-                {{ session('success') }}
-
-            </div>
-        @endif
+        {{-- Succesmelding en foutmelding --}}
+        @include('partials.flash-messages')
 
         {{-- Standaardcatalogus en cataloguseditie --}}
         <div class="rounded-lg border border-theme-accent-1 bg-brown-6 p-4">
@@ -527,6 +520,7 @@
 
                     <thead class="border-b border-theme-accent-1 dark:border-neutral-700">
                         <tr>
+                            <th class="px-4 py-3">{{ __('Afbeelding') }}</th>
                             <th class="px-4 py-3">{{ __('Postzegel') }}</th>
                             <th class="px-4 py-3">{{ __('Catalogusnummer') }}</th>
                             <th class="px-4 py-3">{{ __('Land') }}</th>
@@ -558,24 +552,36 @@
                             <tr
                                 class="border-b border-theme-accent-1 hover:bg-brown-5! dark:border-neutral-700 dark:hover:bg-brown-5!">
 
+                                {{-- Thumbnail --}}
                                 <td class="px-4 py-3">
                                     @php
-                                        $stampImage =
+                                        $personalImage =
+                                            $stampCopy->images->firstWhere('is_primary', true) ??
+                                            $stampCopy->images->first();
+
+                                        $catalogImage =
                                             $stampCopy->stamp?->images?->firstWhere('is_primary', true) ??
                                             $stampCopy->stamp?->images?->first();
+
+                                        $thumbnail = $personalImage ?? $catalogImage;
+
+                                        $imageUrl = $personalImage
+                                            ? route('backend.stamp-copies.images.show', [$stampCopy, $personalImage])
+                                            : ($catalogImage
+                                                ? asset('storage/' . $catalogImage->path)
+                                                : null);
                                     @endphp
 
-                                    <div class="flex items-center gap-3">
-                                        @if ($stampImage)
-                                            <img src="{{ asset('storage/' . $stampImage->path) }}"
-                                                alt="{{ $stampImage->alt_text ?: $stampCopy->stamp?->name ?? '' }}"
-                                                class="h-14 w-14 rounded object-contain" loading="lazy">
-                                        @endif
+                                    @include('partials.image-thumbnail', [
+                                        'imageUrl' => $imageUrl,
+                                        'detailUrl' => route('backend.stamp-copies.show', $stampCopy),
+                                        'altText' => $thumbnail?->alt_text ?: $stampCopy->stamp?->name ?? '',
+                                    ])
+                                </td>
 
-                                        <span>
-                                            {{ $stampCopy->stamp?->name ?? '—' }}
-                                        </span>
-                                    </div>
+                                {{-- Postzegelnaam --}}
+                                <td class="px-4 py-3">
+                                    {{ $stampCopy->stamp?->name ?? '—' }}
                                 </td>
 
                                 <td class="px-4 py-3">
@@ -658,7 +664,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="px-4 py-8 text-center">
+                                <td colspan="9" class="px-4 py-8 text-center">
                                     <flux:text>
                                         @if (request()->filled('country_id') ||
                                                 request()->filled('issue_year') ||

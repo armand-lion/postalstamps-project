@@ -3161,294 +3161,21 @@ test('de ingelogde administrator wordt correct geregistreerd in de geschiedenis 
     }
 });
 
-test('de ingelogde gewone gebruiker wordt correct geregistreerd in de geschiedenis van een duplicatie vanuit Livewire', function () {
+test('een gewone gebruiker kan geen Livewire-duplicatie initialiseren of geschiedenisregistratie veroorzaken', function () {
     $this->actingAs($this->user);
 
-    // Maak een postzegel voor de broneditie aan.
-    $stamp = Stamp::factory()->create([
-        'country_id' => $this->country->id,
-        'issue_year' => 2025,
-    ]);
-
-    // Maak een catalogusvermelding in de broneditie aan.
-    $sourceEntry = $this->sourceEdition->stampEntries()->create([
-        'stamp_id' => $stamp->id,
-        'catalog_number' => 'LW-015',
-        'notes' => 'Catalogusvermelding voor registratie van een gewone gebruiker.',
-    ]);
-
-    // Maak een cataloguswaarde in de broneditie aan.
-    $sourceValue = $sourceEntry->values()->create([
-        'condition_id' => $this->postfris->id,
-        'catalog_value' => '155.75',
-        'currency' => 'EUR',
-        'notes' => 'Cataloguswaarde voor registratie van een gewone gebruiker.',
-        'needs_review' => false,
-    ]);
-
-    // Bewaar volledige snapshots van de oorspronkelijke gegevens.
-    $originalAdmin = $this->admin->fresh()->getAttributes();
-    $originalUser = $this->user->fresh()->getAttributes();
-    $originalCatalog = $this->catalog->fresh()->getAttributes();
-    $originalSourceEdition = $this->sourceEdition->fresh()->getAttributes();
-    $originalStamp = $stamp->fresh()->getAttributes();
-    $originalSourceEntry = $sourceEntry->fresh()->getAttributes();
-    $originalSourceValue = $sourceValue->fresh()->getAttributes();
-
-    // Bewaar de oorspronkelijke naam van de gewone gebruiker.
-    $originalUserName = $this->user->name;
-
-    // Controleer de uitgangssituatie.
-    expect(auth()->id())->toBe($this->user->id);
     expect($this->user->is_admin)->toBeFalse();
-    expect($this->admin->is_admin)->toBeTrue();
+
+    Livewire::test($this->componentName, [
+        'catalog' => $this->catalog,
+    ])->assertForbidden();
 
     expect(CatalogEdition::count())->toBe(1);
-    expect(StampCatalogEntry::count())->toBe(1);
-    expect(StampCatalogValue::count())->toBe(1);
+    expect(StampCatalogEntry::count())->toBe(0);
+    expect(StampCatalogValue::count())->toBe(0);
     expect(CatalogChangeBatch::count())->toBe(0);
     expect(CatalogChangeLog::count())->toBe(0);
     expect($this->history->getActiveBatch())->toBeNull();
-
-    // Initialiseer het duplicatieformulier.
-    $component = Livewire::test($this->componentName, [
-        'catalog' => $this->catalog,
-    ])
-        ->set('edition_name', 'Editie 2027')
-        ->set('edition_year', 2027)
-        ->set('publication_date', '2027-04-15')
-        ->set('currency', 'EUR')
-        ->set('notes', 'Duplicatie uitgevoerd door een gewone gebruiker.')
-        ->set('source_edition_id', $this->sourceEdition->id)
-        ->set('copy_catalog_values', true);
-
-    // Bepaal de sessiesleutel van deze component.
-    $sessionKey = 'catalog_edition_duplication_pending.'
-        .$component->instance()->getId();
-
-    // Bereid de duplicatie voor.
-    $component
-        ->call('save')
-        ->assertHasNoErrors();
-
-    // Controleer dat er nog geen geschiedenis is geregistreerd.
-    expect(session()->has($sessionKey))->toBeTrue();
-    expect(CatalogEdition::count())->toBe(1);
-    expect(CatalogChangeBatch::count())->toBe(0);
-    expect(CatalogChangeLog::count())->toBe(0);
-
-    // Bevestig de duplicatie als gewone gebruiker.
-    $component
-        ->call('confirmSave')
-        ->assertHasNoErrors()
-        ->assertRedirect(
-            route('backend.catalogs.editions.index', $this->catalog)
-        );
-
-    // Controleer dat de bevestigingshash is verwijderd.
-    expect(session()->has($sessionKey))->toBeFalse();
-
-    // Controleer dat de duplicatie succesvol is uitgevoerd.
-    expect(CatalogEdition::count())->toBe(2);
-    expect(StampCatalogEntry::count())->toBe(2);
-    expect(StampCatalogValue::count())->toBe(2);
-    expect(CatalogChangeBatch::count())->toBe(1);
-    expect(CatalogChangeLog::count())->toBe(2);
-
-    // Haal de nieuw aangemaakte doeleditie op.
-    $targetEdition = $this->catalog->editions()
-        ->where('edition_name', 'Editie 2027')
-        ->where('edition_year', 2027)
-        ->sole();
-
-    // Haal de gekopieerde catalogusvermelding op.
-    $targetEntry = $targetEdition->stampEntries()
-        ->where('stamp_id', $stamp->id)
-        ->sole();
-
-    // Haal de gekopieerde cataloguswaarde op.
-    $targetValue = $targetEntry->values()
-        ->where('condition_id', $this->postfris->id)
-        ->sole();
-
-    // Controleer de gekopieerde catalogusgegevens.
-    expect($targetEntry->catalog_number)->toBe('LW-015');
-    expect($targetValue->catalog_value)->toBe('155.75');
-    expect($targetValue->currency)->toBe('EUR');
-    expect($targetValue->needs_review)->toBeTrue();
-
-    // Haal de geschiedenisbatch op.
-    $batch = CatalogChangeBatch::query()->sole();
-
-    // Controleer de koppeling met de gewone gebruiker.
-    expect($batch->user_id)->toBe($this->user->id);
-    expect($batch->user_id)->not->toBe($this->admin->id);
-
-    // Controleer de opgeslagen gebruikersnaam.
-    expect($batch->user_name)->toBe($originalUserName);
-    expect($batch->user_name)->not->toBe($this->admin->name);
-
-    // Controleer de Eloquent-relatie met de gewone gebruiker.
-    expect($batch->user)->toBeInstanceOf(User::class);
-    expect($batch->user->id)->toBe($this->user->id);
-    expect($batch->user->name)->toBe($originalUserName);
-    expect($batch->user->is_admin)->toBeFalse();
-
-    // Controleer de overige gegevens van de geschiedenisbatch.
-    expect($batch->catalog_edition_id)->toBe($targetEdition->id);
-    expect($batch->operation)->toBe('duplicate');
-    expect($batch->catalog_name)->toBe($this->catalog->name);
-    expect($batch->catalog_edition_name)->toBe('Editie 2027');
-    expect($batch->logs()->count())->toBe(2);
-
-    // Controleer de opgeslagen gegevens rechtstreeks in de database.
-    $this->assertDatabaseHas('catalog_change_batches', [
-        'id' => $batch->id,
-        'catalog_edition_id' => $targetEdition->id,
-        'user_id' => $this->user->id,
-        'user_name' => $originalUserName,
-        'operation' => 'duplicate',
-    ]);
-
-    // Controleer dat er geen geschiedenisbatch
-    // aan de administrator is gekoppeld.
-    expect(
-        CatalogChangeBatch::query()
-            ->where('user_id', $this->admin->id)
-            ->count()
-    )->toBe(0);
-
-    // Controleer dat er geen anonieme geschiedenisbatch bestaat.
-    expect(
-        CatalogChangeBatch::query()
-            ->whereNull('user_id')
-            ->count()
-    )->toBe(0);
-
-    // Controleer beide wijzigingslogs.
-    $logs = $batch->logs()->orderBy('id')->get();
-
-    foreach ($logs as $log) {
-        expect($log->catalog_change_batch_id)->toBe($batch->id);
-        expect($log->catalog_edition_id)->toBe($targetEdition->id);
-        expect($log->stamp_id)->toBe($stamp->id);
-        expect($log->action)->toBe('created');
-        expect($log->old_values)->toBeNull();
-        expect($log->batch->user_id)->toBe($this->user->id);
-        expect($log->batch->user_name)->toBe($originalUserName);
-    }
-
-    // Controleer dat beide gebruikers tijdens de duplicatie
-    // volledig ongewijzigd zijn gebleven.
-    expect($this->admin->fresh()->getAttributes())
-        ->toEqual($originalAdmin);
-
-    expect($this->user->fresh()->getAttributes())
-        ->toEqual($originalUser);
-
-    // Controleer dat alle oorspronkelijke brongegevens
-    // volledig ongewijzigd zijn gebleven.
-    expect($this->catalog->fresh()->getAttributes())
-        ->toEqual($originalCatalog);
-
-    expect($this->sourceEdition->fresh()->getAttributes())
-        ->toEqual($originalSourceEdition);
-
-    expect($stamp->fresh()->getAttributes())
-        ->toEqual($originalStamp);
-
-    expect($sourceEntry->fresh()->getAttributes())
-        ->toEqual($originalSourceEntry);
-
-    expect($sourceValue->fresh()->getAttributes())
-        ->toEqual($originalSourceValue);
-
-    // Controleer dat er geen actieve geschiedenisbatch achterblijft.
-    expect(app(CatalogChangeHistoryService::class)->getActiveBatch())
-        ->toBeNull();
-
-    // Bewaar snapshots van de aangemaakte doelgegevens en geschiedenis.
-    $originalTargetEdition = $targetEdition->fresh()->getAttributes();
-    $originalTargetEntry = $targetEntry->fresh()->getAttributes();
-    $originalTargetValue = $targetValue->fresh()->getAttributes();
-    $originalBatch = $batch->fresh()->getAttributes();
-
-    $originalLogs = $batch->logs()
-        ->orderBy('id')
-        ->get()
-        ->map(fn (CatalogChangeLog $log) => $log->getAttributes())
-        ->all();
-
-    // Verplaats de testtijd om een latere naamswijziging te simuleren.
-    $this->travel(1)->minutes();
-
-    try {
-        // Wijzig de naam van de gewone gebruiker na de duplicatie.
-        $newUserName = 'Gewone gebruiker met gewijzigde naam';
-
-        $this->user->update([
-            'name' => $newUserName,
-        ]);
-
-        // Controleer dat de actuele gebruikersnaam is gewijzigd.
-        expect($this->user->fresh()->name)->toBe($newUserName);
-        expect($this->user->fresh()->is_admin)->toBeFalse();
-
-        // Haal de geschiedenisbatch opnieuw uit de database op.
-        $batch->refresh();
-
-        // Controleer dat de gebruikerskoppeling behouden blijft.
-        expect($batch->user_id)->toBe($this->user->id);
-
-        // Controleer dat de relatie de actuele gebruikersnaam bevat.
-        expect($batch->user()->firstOrFail()->name)
-            ->toBe($newUserName);
-
-        // Controleer dat de historische gebruikersnaam behouden blijft.
-        expect($batch->user_name)->toBe($originalUserName);
-        expect($batch->user_name)->not->toBe($newUserName);
-
-        // Controleer dat de geschiedenisbatch volledig ongewijzigd is.
-        expect($batch->getAttributes())->toEqual($originalBatch);
-
-        // Controleer dat beide wijzigingslogs ongewijzigd zijn.
-        $currentLogs = $batch->logs()
-            ->orderBy('id')
-            ->get()
-            ->map(fn (CatalogChangeLog $log) => $log->getAttributes())
-            ->all();
-
-        expect($currentLogs)->toEqual($originalLogs);
-
-        // Controleer dat de gekopieerde gegevens ongewijzigd zijn.
-        expect($targetEdition->fresh()->getAttributes())
-            ->toEqual($originalTargetEdition);
-
-        expect($targetEntry->fresh()->getAttributes())
-            ->toEqual($originalTargetEntry);
-
-        expect($targetValue->fresh()->getAttributes())
-            ->toEqual($originalTargetValue);
-
-        // Controleer dat de administrator ongewijzigd is gebleven.
-        expect($this->admin->fresh()->getAttributes())
-            ->toEqual($originalAdmin);
-
-        // Controleer dat de naamswijziging geen aanvullende
-        // catalogusgeschiedenis heeft veroorzaakt.
-        expect(CatalogEdition::count())->toBe(2);
-        expect(StampCatalogEntry::count())->toBe(2);
-        expect(StampCatalogValue::count())->toBe(2);
-        expect(CatalogChangeBatch::count())->toBe(1);
-        expect(CatalogChangeLog::count())->toBe(2);
-
-        // Controleer dat er geen actieve geschiedenisbatch bestaat.
-        expect(app(CatalogChangeHistoryService::class)->getActiveBatch())
-            ->toBeNull();
-    } finally {
-        // Herstel altijd de oorspronkelijke testtijd.
-        $this->travelBack();
-    }
 });
 
 test('de geschiedenis van een duplicatie vanuit Livewire wordt uitsluitend aan de juiste doeleditie gekoppeld', function () {
@@ -4783,7 +4510,7 @@ test('een niet-ingelogde bezoeker wordt bij toegang tot de aanmaakpagina van cat
     }
 });
 
-test('een ingelogde gewone gebruiker heeft toegang tot de aanmaakpagina van catalogusedities zonder gegevenswijzigingen en geschiedenisregistratie', function () {
+test('een ingelogde gewone gebruiker heeft geen toegang tot de aanmaakpagina van catalogusedities en veroorzaakt geen gegevenswijzigingen of geschiedenisregistratie', function () {
     $this->actingAs($this->user);
 
     // Maak een postzegel voor de bestaande broneditie aan.
@@ -4853,14 +4580,8 @@ test('een ingelogde gewone gebruiker heeft toegang tot de aanmaakpagina van cata
         // Open de aanmaakpagina als gewone gebruiker.
         $response = $this->get($createUrl);
 
-        // Controleer dat de pagina succesvol wordt weergegeven.
-        $response->assertOk();
-
-        // Controleer dat de juiste Livewire-component aanwezig is.
-        $response->assertSeeLivewire($this->componentName);
-
-        // Controleer dat de naam van de juiste catalogus zichtbaar is.
-        $response->assertSee($this->catalog->name);
+        // Controleer dat de toegang wordt geweigerd.
+        $response->assertForbidden();
 
         // Controleer dat de gewone gebruiker ingelogd blijft.
         $this->assertAuthenticatedAs($this->user);
@@ -5086,381 +4807,77 @@ test('een ingelogde administrator heeft toegang tot de aanmaakpagina van catalog
     }
 });
 
-test('een gewone gebruiker mag zonder administratorrechten een cataloguseditie dupliceren inclusief geschiedenisregistratie', function () {
-    $this->actingAs($this->user);
+test('een gewone gebruiker kan geen duplicatie opslaan via een eerder geïnitialiseerde Livewire-component', function () {
+    $this->actingAs($this->admin);
 
-    // Maak een postzegel voor de bestaande broneditie aan.
     $stamp = Stamp::factory()->create([
         'country_id' => $this->country->id,
         'issue_year' => 2025,
     ]);
 
-    // Maak een catalogusvermelding in de broneditie aan.
     $sourceEntry = $this->sourceEdition->stampEntries()->create([
         'stamp_id' => $stamp->id,
         'catalog_number' => 'LW-022',
-        'notes' => 'Catalogusvermelding voor duplicatie door een gewone gebruiker.',
     ]);
 
-    // Maak een postfrisse cataloguswaarde aan.
-    $sourceValuePostfris = $sourceEntry->values()->create([
+    $sourceValue = $sourceEntry->values()->create([
         'condition_id' => $this->postfris->id,
         'catalog_value' => '225.75',
         'currency' => 'EUR',
-        'notes' => 'Postfrisse cataloguswaarde.',
         'needs_review' => false,
     ]);
 
-    // Maak een gestempelde cataloguswaarde aan.
-    $sourceValueGestempeld = $sourceEntry->values()->create([
-        'condition_id' => $this->gestempeld->id,
-        'catalog_value' => '35.50',
-        'currency' => 'EUR',
-        'notes' => 'Gestempelde cataloguswaarde.',
-        'needs_review' => true,
-    ]);
+    $originalEdition = $this->sourceEdition->fresh()->getAttributes();
+    $originalEntry = $sourceEntry->fresh()->getAttributes();
+    $originalValue = $sourceValue->fresh()->getAttributes();
 
-    // Verzamel alle oorspronkelijke modellen.
-    $originalModels = [
-        $this->catalog,
-        $this->sourceEdition,
-        $this->country,
-        $this->postfris,
-        $this->gestempeld,
-        $stamp,
-        $sourceEntry,
-        $sourceValuePostfris,
-        $sourceValueGestempeld,
-        $this->admin,
-        $this->user,
-    ];
+    // Initialiseer het duplicatieformulier als administrator.
+    $component = Livewire::test($this->componentName, [
+        'catalog' => $this->catalog,
+    ])
+        ->set('edition_name', 'Editie 2027')
+        ->set('edition_year', 2027)
+        ->set('publication_date', '2027-08-15')
+        ->set('currency', 'EUR')
+        ->set('source_edition_id', $this->sourceEdition->id)
+        ->set('copy_catalog_values', true)
+        ->assertHasNoErrors();
 
-    // Bewaar volledige snapshots van de oorspronkelijke modellen.
-    $originalSnapshots = [];
+    // Wissel naar een gewone gebruiker.
+    $this->actingAs($this->user);
 
-    foreach ($originalModels as $index => $model) {
-        $originalSnapshots[$index] = $model->fresh()->getAttributes();
-    }
-
-    // Controleer dat de gewone gebruiker is ingelogd.
     $this->assertAuthenticatedAs($this->user);
 
-    expect(auth()->check())->toBeTrue();
-    expect(auth()->id())->toBe($this->user->id);
     expect(auth()->user()->is_admin)->toBeFalse();
 
-    // Controleer dat de administrator niet is ingelogd.
-    expect(auth()->id())->not->toBe($this->admin->id);
-    expect($this->admin->is_admin)->toBeTrue();
+    // Probeer de duplicatie voor te bereiden zonder administratorrechten.
+    $component
+        ->call('save')
+        ->assertForbidden();
 
-    // Controleer de uitgangssituatie.
-    expect(Catalog::count())->toBe(1);
+    // Controleer dat er geen gegevens zijn toegevoegd.
     expect(CatalogEdition::count())->toBe(1);
     expect(StampCatalogEntry::count())->toBe(1);
-    expect(StampCatalogValue::count())->toBe(2);
+    expect(StampCatalogValue::count())->toBe(1);
+
+    // Controleer dat de oorspronkelijke gegevens ongewijzigd zijn.
+    expect($this->sourceEdition->fresh()->getAttributes())
+        ->toEqual($originalEdition);
+
+    expect($sourceEntry->fresh()->getAttributes())
+        ->toEqual($originalEntry);
+
+    expect($sourceValue->fresh()->getAttributes())
+        ->toEqual($originalValue);
+
+    // Controleer dat er geen geschiedenisregistratie is ontstaan.
     expect(CatalogChangeBatch::count())->toBe(0);
     expect(CatalogChangeLog::count())->toBe(0);
     expect($this->history->getActiveBatch())->toBeNull();
 
-    // Verplaats de testtijd zodat ongewenste wijzigingen
-    // van oorspronkelijke tijdstempels zichtbaar worden.
-    $this->travel(1)->minutes();
-
-    try {
-        // Open de aanmaakpagina als gewone gebruiker.
-        $response = $this->get(
-            route('backend.catalogs.editions.create', $this->catalog)
-        );
-
-        // Controleer de toegang tot de aanmaakpagina.
-        $response->assertOk();
-        $response->assertSeeLivewire($this->componentName);
-        $response->assertSee($this->catalog->name);
-
-        // Controleer dat de gewone gebruiker ingelogd blijft.
-        $this->assertAuthenticatedAs($this->user);
-
-        expect(auth()->user()->is_admin)->toBeFalse();
-
-        // Controleer dat het openen van de pagina
-        // geen gegevenswijzigingen veroorzaakt.
-        expect(CatalogEdition::count())->toBe(1);
-        expect(StampCatalogEntry::count())->toBe(1);
-        expect(StampCatalogValue::count())->toBe(2);
-        expect(CatalogChangeBatch::count())->toBe(0);
-        expect(CatalogChangeLog::count())->toBe(0);
-
-        // Initialiseer het Livewire-duplicatieformulier.
-        $component = Livewire::test($this->componentName, [
-            'catalog' => $this->catalog,
-        ])
-            ->set('edition_name', 'Editie 2027')
-            ->set('edition_year', 2027)
-            ->set('publication_date', '2027-08-15')
-            ->set('currency', 'EUR')
-            ->set('notes', 'Duplicatie uitgevoerd door een gewone gebruiker.')
-            ->set('source_edition_id', $this->sourceEdition->id)
-            ->set('copy_catalog_values', true);
-
-        // Bepaal de sessiesleutel van deze component.
-        $sessionKey = 'catalog_edition_duplication_pending.'
-            .$component->instance()->getId();
-
-        // Bereid de duplicatie voor.
-        $component
-            ->call('save')
-            ->assertHasNoErrors();
-
-        // Controleer dat de bevestigingshash aanwezig is.
-        expect(session()->has($sessionKey))->toBeTrue();
-
-        // Controleer dat vóór bevestiging niets is opgeslagen.
-        expect(CatalogEdition::count())->toBe(1);
-        expect(StampCatalogEntry::count())->toBe(1);
-        expect(StampCatalogValue::count())->toBe(2);
-        expect(CatalogChangeBatch::count())->toBe(0);
-        expect(CatalogChangeLog::count())->toBe(0);
-
-        // Bevestig de duplicatie als gewone gebruiker.
-        $component
-            ->call('confirmSave')
-            ->assertHasNoErrors()
-            ->assertRedirect(
-                route('backend.catalogs.editions.index', $this->catalog)
-            );
-
-        // Controleer dat de bevestigingshash is verwijderd.
-        expect(session()->has($sessionKey))->toBeFalse();
-
-        // Controleer dat dezelfde gewone gebruiker ingelogd blijft.
-        $this->assertAuthenticatedAs($this->user);
-
-        expect(auth()->check())->toBeTrue();
-        expect(auth()->id())->toBe($this->user->id);
-        expect(auth()->user()->is_admin)->toBeFalse();
-
-        // Controleer de nieuwe databasesituatie.
-        expect(Catalog::count())->toBe(1);
-        expect(CatalogEdition::count())->toBe(2);
-        expect(StampCatalogEntry::count())->toBe(2);
-        expect(StampCatalogValue::count())->toBe(4);
-        expect(CatalogChangeBatch::count())->toBe(1);
-        expect(CatalogChangeLog::count())->toBe(3);
-
-        // Haal de nieuw aangemaakte doeleditie op.
-        $targetEdition = $this->catalog->editions()
-            ->where('edition_name', 'Editie 2027')
-            ->where('edition_year', 2027)
-            ->sole();
-
-        // Controleer de gegevens van de doeleditie.
-        expect($targetEdition->id)
-            ->not->toBe($this->sourceEdition->id);
-
-        expect($targetEdition->catalog_id)
-            ->toBe($this->catalog->id);
-
-        expect($targetEdition->edition_name)->toBe('Editie 2027');
-        expect($targetEdition->edition_year)->toBe(2027);
-        expect($targetEdition->currency)->toBe('EUR');
-
-        expect($targetEdition->notes)
-            ->toBe('Duplicatie uitgevoerd door een gewone gebruiker.');
-
-        expect(
-            Carbon::parse(
-                $targetEdition->getRawOriginal('publication_date')
-            )->toDateString()
-        )->toBe('2027-08-15');
-
-        // Controleer het aantal vermeldingen en waarden.
-        expect($targetEdition->stampEntries()->count())->toBe(1);
-        expect($targetEdition->stampValues()->count())->toBe(2);
-
-        // Haal de gekopieerde catalogusvermelding op.
-        $targetEntry = $targetEdition->stampEntries()
-            ->where('stamp_id', $stamp->id)
-            ->sole();
-
-        // Controleer de gekopieerde catalogusvermelding.
-        expect($targetEntry->id)->not->toBe($sourceEntry->id);
-
-        expect($targetEntry->catalog_edition_id)
-            ->toBe($targetEdition->id);
-
-        expect($targetEntry->stamp_id)->toBe($stamp->id);
-        expect($targetEntry->catalog_number)->toBe('LW-022');
-        expect($targetEntry->notes)->toBe($sourceEntry->notes);
-
-        // Haal de geschiedenisbatch op.
-        $batch = CatalogChangeBatch::query()->sole();
-
-        // Controleer de gegevens van de geschiedenisbatch.
-        expect($batch->catalog_edition_id)
-            ->toBe($targetEdition->id);
-
-        expect($batch->user_id)->toBe($this->user->id);
-        expect($batch->user_id)->not->toBe($this->admin->id);
-        expect($batch->user_name)->toBe($this->user->name);
-        expect($batch->operation)->toBe('duplicate');
-        expect($batch->catalog_name)->toBe($this->catalog->name);
-        expect($batch->catalog_edition_name)->toBe('Editie 2027');
-
-        expect($batch->description)
-            ->toBe('Duplicatie van catalogusvermeldingen vanuit Editie 2026');
-
-        // Controleer de gebruikersrelatie van de geschiedenisbatch.
-        expect($batch->user->id)->toBe($this->user->id);
-        expect($batch->user->is_admin)->toBeFalse();
-
-        // Controleer het aantal wijzigingslogs.
-        expect($batch->logs()->count())->toBe(3);
-
-        expect(
-            $batch->logs()
-                ->where('record_type', 'stamp_catalog_entry')
-                ->count()
-        )->toBe(1);
-
-        expect(
-            $batch->logs()
-                ->where('record_type', 'stamp_catalog_value')
-                ->count()
-        )->toBe(2);
-
-        expect(
-            $batch->logs()
-                ->where('action', 'created')
-                ->count()
-        )->toBe(3);
-
-        // Haal het wijzigingslog van de catalogusvermelding op.
-        $entryLog = $batch->logs()
-            ->where('record_type', 'stamp_catalog_entry')
-            ->where('record_id', $targetEntry->id)
-            ->sole();
-
-        // Controleer de geschiedenisregistratie van de vermelding.
-        expect($entryLog->catalog_change_batch_id)->toBe($batch->id);
-        expect($entryLog->catalog_edition_id)->toBe($targetEdition->id);
-        expect($entryLog->stamp_id)->toBe($stamp->id);
-        expect($entryLog->condition_id)->toBeNull();
-        expect($entryLog->action)->toBe('created');
-        expect($entryLog->old_values)->toBeNull();
-
-        expect($entryLog->new_values)
-            ->toEqual($targetEntry->fresh()->getAttributes());
-
-        // Controleer beide gekopieerde cataloguswaarden.
-        $sourceValues = [
-            $sourceValuePostfris,
-            $sourceValueGestempeld,
-        ];
-
-        foreach ($sourceValues as $sourceValue) {
-            // Haal de overeenkomstige gekopieerde waarde op.
-            $targetValue = $targetEntry->values()
-                ->where('condition_id', $sourceValue->condition_id)
-                ->sole();
-
-            // Controleer de gekopieerde cataloguswaarde.
-            expect($targetValue->id)->not->toBe($sourceValue->id);
-
-            expect($targetValue->stamp_catalog_entry_id)
-                ->toBe($targetEntry->id);
-
-            expect($targetValue->condition_id)
-                ->toBe($sourceValue->condition_id);
-
-            expect($targetValue->catalog_value)
-                ->toBe($sourceValue->catalog_value);
-
-            expect($targetValue->currency)
-                ->toBe($sourceValue->currency);
-
-            expect($targetValue->notes)
-                ->toBe($sourceValue->notes);
-
-            expect($targetValue->needs_review)->toBeTrue();
-
-            // Haal het bijbehorende wijzigingslog op.
-            $valueLog = $batch->logs()
-                ->where('record_type', 'stamp_catalog_value')
-                ->where('record_id', $targetValue->id)
-                ->sole();
-
-            // Controleer de geschiedenisregistratie.
-            expect($valueLog->catalog_change_batch_id)
-                ->toBe($batch->id);
-
-            expect($valueLog->catalog_edition_id)
-                ->toBe($targetEdition->id);
-
-            expect($valueLog->stamp_id)->toBe($stamp->id);
-
-            expect($valueLog->condition_id)
-                ->toBe($sourceValue->condition_id);
-
-            expect($valueLog->action)->toBe('created');
-            expect($valueLog->old_values)->toBeNull();
-
-            expect($valueLog->new_values)
-                ->toEqual($targetValue->fresh()->getAttributes());
-        }
-
-        // Controleer dat de administrator geen geschiedenisbatch heeft.
-        expect(
-            CatalogChangeBatch::query()
-                ->where('user_id', $this->admin->id)
-                ->count()
-        )->toBe(0);
-
-        // Controleer dat er geen anonieme geschiedenisbatch bestaat.
-        expect(
-            CatalogChangeBatch::query()
-                ->whereNull('user_id')
-                ->count()
-        )->toBe(0);
-
-        // Controleer dat er geen geschiedenis voor de broneditie bestaat.
-        expect(
-            CatalogChangeBatch::query()
-                ->where('catalog_edition_id', $this->sourceEdition->id)
-                ->count()
-        )->toBe(0);
-
-        expect(
-            CatalogChangeLog::query()
-                ->where('catalog_edition_id', $this->sourceEdition->id)
-                ->count()
-        )->toBe(0);
-
-        // Controleer dat alle oorspronkelijke modellen
-        // volledig ongewijzigd zijn gebleven.
-        foreach ($originalModels as $index => $model) {
-            expect($model->fresh()->getAttributes())
-                ->toEqual($originalSnapshots[$index]);
-        }
-
-        // Controleer dat de oorspronkelijke controlemarkeringen behouden zijn.
-        expect($sourceValuePostfris->fresh()->needs_review)->toBeFalse();
-        expect($sourceValueGestempeld->fresh()->needs_review)->toBeTrue();
-
-        // Controleer dat de gebruikersrechten ongewijzigd zijn.
-        expect($this->user->fresh()->is_admin)->toBeFalse();
-        expect($this->admin->fresh()->is_admin)->toBeTrue();
-
-        // Controleer nogmaals het totale aantal batches en logs.
-        expect(CatalogChangeBatch::count())->toBe(1);
-        expect(CatalogChangeLog::count())->toBe(3);
-
-        // Controleer dat er geen actieve geschiedenisbatch achterblijft.
-        expect(app(CatalogChangeHistoryService::class)->getActiveBatch())
-            ->toBeNull();
-    } finally {
-        // Herstel altijd de oorspronkelijke testtijd.
-        $this->travelBack();
-    }
+    // Controleer dat de gebruikersrechten ongewijzigd zijn.
+    expect($this->user->fresh()->is_admin)->toBeFalse();
+    expect($this->admin->fresh()->is_admin)->toBeTrue();
 });
 
 test('een administrator mag een cataloguseditie dupliceren inclusief geschiedenisregistratie met behoud van de bestaande gebruikersrechten', function () {
@@ -5841,7 +5258,7 @@ test('een administrator mag een cataloguseditie dupliceren inclusief geschiedeni
 });
 
 test('een niet-geauthenticeerd HTTP-updateverzoek naar de Livewire-duplicatiecomponent wordt geweigerd zonder gegevenswijzigingen en geschiedenisregistratie', function () {
-    $this->actingAs($this->user);
+    $this->actingAs($this->admin);
 
     // Maak een postzegel voor de bestaande broneditie aan.
     $stamp = Stamp::factory()->create([
@@ -5886,7 +5303,7 @@ test('een niet-geauthenticeerd HTTP-updateverzoek naar de Livewire-duplicatiecom
         $sourceValuePostfris,
         $sourceValueGestempeld,
         $this->admin,
-        $this->user,
+        $this->admin,
     ];
 
     // Bewaar volledige snapshots van de oorspronkelijke modellen.
@@ -5897,11 +5314,11 @@ test('een niet-geauthenticeerd HTTP-updateverzoek naar de Livewire-duplicatiecom
     }
 
     // Controleer de oorspronkelijke authenticatiesituatie.
-    $this->assertAuthenticatedAs($this->user);
+    $this->assertAuthenticatedAs($this->admin);
 
     expect(auth()->check())->toBeTrue();
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer de oorspronkelijke databasesituatie.
     expect(Catalog::count())->toBe(1);
@@ -6106,11 +5523,11 @@ test('een niet-geauthenticeerd HTTP-updateverzoek naar de Livewire-duplicatiecom
     ]);
 
     // Controleer dat de gebruiker nog steeds ingelogd is.
-    $this->assertAuthenticatedAs($this->user);
+    $this->assertAuthenticatedAs($this->admin);
 
     expect(auth()->check())->toBeTrue();
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer dat de duplicatie daadwerkelijk is voorbereid.
     expect(session()->has($sessionKey))->toBeTrue();
@@ -6214,14 +5631,14 @@ test('een niet-geauthenticeerd HTTP-updateverzoek naar de Livewire-duplicatiecom
     Livewire::flushState();
 
     // Leg de oorspronkelijke gebruikersgegevens vast voordat we uitloggen.
-    $userBeforeLogout = $this->user->fresh()->getAttributes();
+    $userBeforeLogout = $this->admin->fresh()->getAttributes();
 
     // Verwijder uitsluitend de authenticatie van de gebruiker.
     // Behoud de sessie en de voorbereide duplicatiebevestiging.
     auth()->guard('web')->logout();
 
     // Haal de gebruikersgegevens na het uitloggen opnieuw op.
-    $userAfterLogout = $this->user->fresh()->getAttributes();
+    $userAfterLogout = $this->admin->fresh()->getAttributes();
 
     // Laravel vernieuwt bij het uitloggen de remember-token.
     expect($userAfterLogout['remember_token'])->toBeString();
@@ -6246,7 +5663,7 @@ test('een niet-geauthenticeerd HTTP-updateverzoek naar de Livewire-duplicatiecom
     // Actualiseer uitsluitend de verwachte snapshot van de uitgelogde gebruiker.
     // Latere wijzigingen door het geweigerde HTTP-verzoek blijven detecteerbaar.
     foreach ($originalModels as $index => $model) {
-        if ($model instanceof User && $model->is($this->user)) {
+        if ($model instanceof User && $model->is($this->admin)) {
             $originalSnapshots[$index] = $userAfterLogout;
         }
     }
@@ -6320,8 +5737,8 @@ test('een niet-geauthenticeerd HTTP-updateverzoek naar de Livewire-duplicatiecom
 });
 
 test('een fout tijdens het dupliceren van catalogusvermeldingen vanuit Livewire draait de volledige cataloguseditie en geschiedenisregistratie terug', function () {
-    // Authenticeer een gewone gebruiker.
-    $this->actingAs($this->user);
+    // Authenticeer een administrator.
+    $this->actingAs($this->admin);
 
     // Maak drie oorspronkelijke postzegels aan.
     $stampOne = Stamp::factory()->create([
@@ -6383,11 +5800,11 @@ test('een fout tijdens het dupliceren van catalogusvermeldingen vanuit Livewire 
     }
 
     // Controleer de oorspronkelijke authenticatie.
-    $this->assertAuthenticatedAs($this->user);
+    $this->assertAuthenticatedAs($this->admin);
 
     expect(auth()->check())->toBeTrue();
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer de oorspronkelijke databaseaantallen.
     expect(Catalog::count())->toBe(1);
@@ -6444,11 +5861,11 @@ test('een fout tijdens het dupliceren van catalogusvermeldingen vanuit Livewire 
     expect($confirmationHash)->toMatch('/^[a-f0-9]{64}$/');
 
     // Controleer dat de gebruiker nog steeds geauthenticeerd is.
-    $this->assertAuthenticatedAs($this->user);
+    $this->assertAuthenticatedAs($this->admin);
 
     expect(auth()->check())->toBeTrue();
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer dat de voorbereiding geen databasewijzigingen veroorzaakt.
     expect(Catalog::count())->toBe(1);
@@ -6742,10 +6159,10 @@ test('een fout tijdens het dupliceren van catalogusvermeldingen vanuit Livewire 
 
     // Controleer de geregistreerde gebruiker.
     expect((int) $temporaryBatch['user_id'])
-        ->toBe($this->user->id);
+        ->toBe($this->admin->id);
 
     expect($temporaryBatch['user_name'])
-        ->toBe($this->user->name);
+        ->toBe($this->admin->name);
 
     // Controleer het type bewerking en de omschrijving.
     expect($temporaryBatch['operation'])->toBe('duplicate');
@@ -6843,11 +6260,11 @@ test('een fout tijdens het dupliceren van catalogusvermeldingen vanuit Livewire 
     expect($temporaryLog['updated_at'])->not->toBeNull();
 
     // Controleer dat de oorspronkelijke gebruiker geauthenticeerd is gebleven.
-    $this->assertAuthenticatedAs($this->user);
+    $this->assertAuthenticatedAs($this->admin);
 
     expect(auth()->check())->toBeTrue();
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer dat alle oorspronkelijke databaseaantallen zijn hersteld.
     expect(Catalog::count())->toBe(1);
@@ -6956,8 +6373,8 @@ test('een fout tijdens het dupliceren van catalogusvermeldingen vanuit Livewire 
 });
 
 test('een fout tijdens het dupliceren van cataloguswaarden vanuit Livewire draait de volledige cataloguseditie en geschiedenisregistratie terug', function () {
-    // Authenticeer een gewone gebruiker.
-    $this->actingAs($this->user);
+    // Authenticeer een administrator.
+    $this->actingAs($this->admin);
 
     // Maak drie oorspronkelijke postzegels aan.
     $stampOne = Stamp::factory()->create([
@@ -7076,11 +6493,11 @@ test('een fout tijdens het dupliceren van cataloguswaarden vanuit Livewire draai
     }
 
     // Controleer de oorspronkelijke authenticatie.
-    $this->assertAuthenticatedAs($this->user);
+    $this->assertAuthenticatedAs($this->admin);
 
     expect(auth()->check())->toBeTrue();
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer het aantal oorspronkelijke modelsnapshots.
     expect($originalModels)->toHaveCount(19);
@@ -7153,11 +6570,11 @@ test('een fout tijdens het dupliceren van cataloguswaarden vanuit Livewire draai
     expect($confirmationHash)->toMatch('/^[a-f0-9]{64}$/');
 
     // Controleer dat de oorspronkelijke gebruiker geauthenticeerd blijft.
-    $this->assertAuthenticatedAs($this->user);
+    $this->assertAuthenticatedAs($this->admin);
 
     expect(auth()->check())->toBeTrue();
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer dat de voorbereiding geen nieuwe records heeft aangemaakt.
     expect(Catalog::count())->toBe(1);
@@ -7559,10 +6976,10 @@ test('een fout tijdens het dupliceren van cataloguswaarden vanuit Livewire draai
 
     // Controleer de geregistreerde gebruiker.
     expect((int) $temporaryBatch['user_id'])
-        ->toBe($this->user->id);
+        ->toBe($this->admin->id);
 
     expect($temporaryBatch['user_name'])
-        ->toBe($this->user->name);
+        ->toBe($this->admin->name);
 
     // Controleer het type bewerking en de omschrijving.
     expect($temporaryBatch['operation'])->toBe('duplicate');
@@ -7756,8 +7173,8 @@ test('een fout tijdens het dupliceren van cataloguswaarden vanuit Livewire draai
     )->toBeEmpty();
 
     // Controleer dat de oorspronkelijke gebruiker nog steeds is ingelogd.
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer dat alle oorspronkelijke databaseaantallen zijn hersteld.
     expect(Catalog::count())->toBe(1);
@@ -7902,8 +7319,8 @@ test('een fout tijdens het dupliceren van cataloguswaarden vanuit Livewire draai
 });
 
 test('een fout tijdens de geschiedenisregistratie van een duplicatie vanuit Livewire draait de volledige cataloguseditie en geschiedenisregistratie terug', function () {
-    // Meld de gewone gebruiker aan.
-    $this->actingAs($this->user);
+    // Meld de administrator aan.
+    $this->actingAs($this->admin);
 
     // Maak de eerste oorspronkelijke postzegel aan.
     $stampOne = Stamp::factory()->create([
@@ -8029,8 +7446,8 @@ test('een fout tijdens de geschiedenisregistratie van een duplicatie vanuit Live
     }
 
     // Controleer de ingelogde gebruiker en diens gebruikersrechten.
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer het aantal oorspronkelijke modellen en snapshots.
     expect($originalModels)->toHaveCount(19);
@@ -8109,8 +7526,8 @@ test('een fout tijdens de geschiedenisregistratie van een duplicatie vanuit Live
         ->toMatch('/^[a-f0-9]{64}$/');
 
     // Controleer dat de oorspronkelijke gebruiker nog steeds is ingelogd.
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer dat alle oorspronkelijke databaseaantallen ongewijzigd zijn.
     expect(Catalog::count())->toBe(1);
@@ -8570,10 +7987,10 @@ test('een fout tijdens de geschiedenisregistratie van een duplicatie vanuit Live
 
     // Controleer de geregistreerde gebruiker.
     expect($temporaryBatch['user_id'])
-        ->toBe($this->user->id);
+        ->toBe($this->admin->id);
 
     expect($temporaryBatch['user_name'])
-        ->toBe($this->user->name);
+        ->toBe($this->admin->name);
 
     // Controleer het geregistreerde bewerkingstype.
     expect($temporaryBatch['operation'])
@@ -8821,8 +8238,8 @@ test('een fout tijdens de geschiedenisregistratie van een duplicatie vanuit Live
         ->toEqual($persistedLog);
 
     // Controleer dat de oorspronkelijke gebruiker nog steeds is ingelogd.
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer dat alle oorspronkelijke databaseaantallen zijn hersteld.
     expect(Catalog::count())->toBe(1);
@@ -8983,8 +8400,8 @@ test('een fout tijdens de geschiedenisregistratie van een duplicatie vanuit Live
 });
 
 test('de actieve geschiedenisbatch wordt na een succesvolle duplicatie vanuit Livewire volledig opgeruimd', function () {
-    // Log in als gewone gebruiker.
-    $this->actingAs($this->user);
+    // Log in als administrator.
+    $this->actingAs($this->admin);
 
     // Maak de eerste oorspronkelijke postzegel aan.
     $stampOne = Stamp::factory()->create([
@@ -9081,8 +8498,8 @@ test('de actieve geschiedenisbatch wordt na een succesvolle duplicatie vanuit Li
     }
 
     // Controleer de ingelogde gebruiker.
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer het aantal oorspronkelijke modellen en snapshots.
     expect($originalModels)->toHaveCount(15);
@@ -9165,8 +8582,8 @@ test('de actieve geschiedenisbatch wordt na een succesvolle duplicatie vanuit Li
     expect($confirmationHash)->toMatch('/^[a-f0-9]{64}$/');
 
     // Controleer dat de oorspronkelijke gebruiker nog steeds is ingelogd.
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer dat de oorspronkelijke databaseaantallen ongewijzigd zijn.
     expect(Catalog::count())->toBe(1);
@@ -9517,10 +8934,10 @@ test('de actieve geschiedenisbatch wordt na een succesvolle duplicatie vanuit Li
         ->toBe($targetEdition->id);
 
     expect($batch->user_id)
-        ->toBe($this->user->id);
+        ->toBe($this->admin->id);
 
     expect($batch->user_name)
-        ->toBe($this->user->name);
+        ->toBe($this->admin->name);
 
     expect($batch->operation)
         ->toBe('duplicate');
@@ -9934,8 +9351,8 @@ test('de actieve geschiedenisbatch wordt na een succesvolle duplicatie vanuit Li
         ->toBe($capturedHistory);
 
     // Controleer dat de oorspronkelijke gebruiker nog is ingelogd.
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // Controleer dat de oorspronkelijke eventdispatcher actief is.
     expect(CatalogChangeLog::getEventDispatcher())
@@ -9947,7 +9364,7 @@ test('de actieve geschiedenisbatch wordt na een mislukte duplicatie vanuit Livew
     // Oorspronkelijke testgegevens voorbereiden.
     // ---------------------------------------------------------
 
-    $this->actingAs($this->user);
+    $this->actingAs($this->admin);
 
     $stampOne = Stamp::factory()->create([
         'country_id' => $this->country->id,
@@ -10038,8 +9455,8 @@ test('de actieve geschiedenisbatch wordt na een mislukte duplicatie vanuit Livew
     expect($originalModels)->toHaveCount(15);
     expect($originalSnapshots)->toHaveCount(15);
 
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     expect(Catalog::count())->toBe(1);
     expect(CatalogEdition::count())->toBe(1);
@@ -10519,10 +9936,10 @@ test('de actieve geschiedenisbatch wordt na een mislukte duplicatie vanuit Livew
         ->toBe($temporaryTargetEditionId);
 
     expect($temporaryBatch['user_id'])
-        ->toBe($this->user->id);
+        ->toBe($this->admin->id);
 
     expect($temporaryBatch['user_name'])
-        ->toBe($this->user->name);
+        ->toBe($this->admin->name);
 
     expect($temporaryBatch['operation'])
         ->toBe('duplicate');
@@ -10792,8 +10209,8 @@ test('de actieve geschiedenisbatch wordt na een mislukte duplicatie vanuit Livew
     expect(session()->has($sessionKey))->toBeFalse();
     expect(session()->has('success'))->toBeFalse();
 
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     // ---------------------------------------------------------
     // Rechtstreekse modelwijziging na de mislukte duplicatie.
@@ -10948,8 +10365,8 @@ test('de actieve geschiedenisbatch wordt na een mislukte duplicatie vanuit Livew
     expect(session()->has($sessionKey))->toBeFalse();
     expect(session()->has('success'))->toBeFalse();
 
-    expect(auth()->id())->toBe($this->user->id);
-    expect(auth()->user()->is_admin)->toBeFalse();
+    expect(auth()->id())->toBe($this->admin->id);
+    expect(auth()->user()->is_admin)->toBeTrue();
 
     expect(CatalogChangeLog::getEventDispatcher())
         ->toBe($originalDispatcher);

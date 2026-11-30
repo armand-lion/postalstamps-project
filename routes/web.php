@@ -11,6 +11,7 @@ use App\Http\Controllers\Backend\CatalogEditionImportController;
 use App\Http\Controllers\Backend\CatalogEditionReviewController;
 use App\Http\Controllers\Backend\CollectibleController;
 use App\Http\Controllers\Backend\CollectibleCopyController;
+use App\Http\Controllers\Backend\CollectibleCopyImageController;
 use App\Http\Controllers\Backend\CollectibleTypeController;
 use App\Http\Controllers\Backend\CountryController;
 use App\Http\Controllers\Backend\StampBulkEditController;
@@ -50,9 +51,32 @@ Route::middleware(['auth'])->group(function () { //
     Route::prefix('backend')
         ->name('backend.')
         ->group(function () {
-            Route::resource('countries', CountryController::class);
-            Route::resource('themes', ThemeController::class);
-            Route::resource('watermarks', WatermarkController::class);
+            // Landen beheren: uitsluitend administrators.
+            Route::resource('countries', CountryController::class)
+                ->except(['index', 'show'])
+                ->middleware('admin');
+
+            // Landen raadplegen: alle ingelogde gebruikers.
+            Route::resource('countries', CountryController::class)
+                ->only(['index', 'show']);
+
+            // Thema's beheren: uitsluitend administrators.
+            Route::resource('themes', ThemeController::class)
+                ->except(['index', 'show'])
+                ->middleware('admin');
+
+            // Thema's raadplegen: alle ingelogde gebruikers.
+            Route::resource('themes', ThemeController::class)
+                ->only(['index', 'show']);
+
+            // Watermerken beheren: uitsluitend administrators.
+            Route::resource('watermarks', WatermarkController::class)
+                ->except(['index', 'show'])
+                ->middleware('admin');
+
+            // Watermerken raadplegen: alle ingelogde gebruikers.
+            Route::resource('watermarks', WatermarkController::class)
+                ->only(['index', 'show']);
 
             // Bulkbewerking van algemene postzegelgegevens.
             Route::middleware(EnsureUserIsAdmin::class)->group(function () {
@@ -118,7 +142,14 @@ Route::middleware(['auth'])->group(function () { //
                 [StampChangeHistoryController::class, 'show']
             )->whereNumber('batch')->name('stamps.history.show');
 
-            Route::resource('stamps', StampController::class);
+            // Postzegels beheren: uitsluitend administrators.
+            Route::resource('stamps', StampController::class)
+                ->except(['index', 'show'])
+                ->middleware('admin');
+
+            // Postzegels raadplegen: alle ingelogde gebruikers.
+            Route::resource('stamps', StampController::class)
+                ->only(['index', 'show']);
 
             Route::patch(
                 'stamp-catalog-values/{stampCatalogValue}/review',
@@ -131,7 +162,7 @@ Route::middleware(['auth'])->group(function () { //
                 ->parameters(['stamp-copies' => 'stampCopy']);
 
             Route::resource('stamp-copies.images', StampCopyImageController::class)
-                ->only(['store', 'update', 'destroy'])
+                ->only(['show', 'store', 'update', 'destroy'])
                 ->parameters(['stamp-copies' => 'stampCopy']);
 
             Route::resource('stamp-copies.valuations', StampCopyValuationController::class)
@@ -141,30 +172,63 @@ Route::middleware(['auth'])->group(function () { //
                     'valuations' => 'valuation',
                 ]);
 
-            Route::resource('collectibles', CollectibleController::class);
+            // Verzamelobjecten beheren: uitsluitend administrators.
+            Route::resource('collectibles', CollectibleController::class)
+                ->except(['index', 'show'])
+                ->middleware('admin');
+
+            // Verzamelobjecten raadplegen: alle ingelogde gebruikers.
+            Route::resource('collectibles', CollectibleController::class)
+                ->only(['index', 'show']);
 
             Route::resource('collectible-copies', CollectibleCopyController::class)
                 ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
                 ->parameters(['collectible-copies' => 'collectibleCopy']);
 
-            // Overzicht van verzamelobjecttypen.
+            Route::resource('collectible-copies.images', CollectibleCopyImageController::class)
+                ->only(['show', 'store', 'update', 'destroy'])
+                ->parameters(['collectible-copies' => 'collectibleCopy']);
+
+            // Verzamelobjecttypen beheren: uitsluitend administrators.
             Route::resource('collectible-types', CollectibleTypeController::class)
-                ->except(['show'])
+                ->except(['index', 'show'])
+                ->parameters(['collectible-types' => 'collectibleType'])
+                ->middleware('admin');
+
+            // Verzamelobjecttypen raadplegen: alle ingelogde gebruikers.
+            Route::resource('collectible-types', CollectibleTypeController::class)
+                ->only(['index'])
                 ->parameters(['collectible-types' => 'collectibleType']);
 
             // Postzegelseries dynamisch ophalen op basis van land en uitgiftejaar.
             Route::get('stamp-series/lookup', [StampSeriesController::class, 'lookup'])
                 ->name('stamp-series.lookup');
 
-            Route::resource('stamp-series', StampSeriesController::class);
-            Route::resource('catalogs', CatalogController::class);
+            // Postzegelseries beheren: uitsluitend administrators.
+            Route::resource('stamp-series', StampSeriesController::class)
+                ->except(['index', 'show'])
+                ->middleware('admin');
+
+            // Postzegelseries raadplegen: alle ingelogde gebruikers.
+            Route::resource('stamp-series', StampSeriesController::class)
+                ->only(['index', 'show']);
+
+            // Catalogi beheren: uitsluitend administrators.
+            Route::resource('catalogs', CatalogController::class)
+                ->except(['index', 'show'])
+                ->middleware('admin');
+
+            // Catalogi raadplegen: alle ingelogde gebruikers.
+            Route::resource('catalogs', CatalogController::class)
+                ->only(['index', 'show']);
 
             // Algemeen overzicht van catalogusedities
             Route::get('catalog-editions', [CatalogEditionController::class, 'all'])
                 ->name('catalog-editions.index');
 
             Route::resource('stamps.images', StampImageController::class)
-                ->only(['store', 'update', 'destroy']);
+                ->only(['store', 'update', 'destroy'])
+                ->middleware('admin');
 
             // Catalogusedities
 
@@ -183,15 +247,18 @@ Route::middleware(['auth'])->group(function () { //
                 ->name('catalogs.editions.review');
 
             // Bulkbewerking van catalogusnummers en cataloguswaarden.
-            Route::get(
-                'catalogs/{catalog}/editions/{edition}/bulk-edit',
-                [CatalogEditionBulkEditController::class, 'edit']
-            )->name('catalogs.editions.bulk-edit');
+            // Uitsluitend toegankelijk voor administrators.
+            Route::middleware('admin')->group(function () {
+                Route::get(
+                    'catalogs/{catalog}/editions/{edition}/bulk-edit',
+                    [CatalogEditionBulkEditController::class, 'edit']
+                )->name('catalogs.editions.bulk-edit');
 
-            Route::patch(
-                'catalogs/{catalog}/editions/{edition}/bulk-edit',
-                [CatalogEditionBulkEditController::class, 'update']
-            )->name('catalogs.editions.bulk-update');
+                Route::patch(
+                    'catalogs/{catalog}/editions/{edition}/bulk-edit',
+                    [CatalogEditionBulkEditController::class, 'update']
+                )->name('catalogs.editions.bulk-update');
+            });
 
             // Excel-export van een cataloguseditie.
             Route::get(
@@ -243,7 +310,14 @@ Route::middleware(['auth'])->group(function () { //
                 [CatalogEditionHistoryController::class, 'show']
             )->name('catalogs.editions.history.show');
 
-            Route::resource('catalogs.editions', CatalogEditionController::class);
+            // Catalogusedities beheren: uitsluitend administrators.
+            Route::resource('catalogs.editions', CatalogEditionController::class)
+                ->except(['index', 'show'])
+                ->middleware('admin');
+
+            // Catalogusedities raadplegen: alle ingelogde gebruikers.
+            Route::resource('catalogs.editions', CatalogEditionController::class)
+                ->only(['index', 'show']);
         });
 });
 

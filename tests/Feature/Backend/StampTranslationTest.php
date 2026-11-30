@@ -47,7 +47,7 @@ test('een postzegel kan vijf vertalingen hebben', function () {
 test('de backend slaat een postzegel met vijf vertalingen op', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $country = Country::factory()->create();
 
@@ -105,7 +105,7 @@ test('de backend slaat een postzegel met vijf vertalingen op', function () {
 test('de backend koppelt meerdere thema’s aan een nieuwe postzegel', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $country = Country::factory()->create();
 
     $theme1 = Theme::create([
@@ -158,7 +158,7 @@ test('de backend koppelt meerdere thema’s aan een nieuwe postzegel', function 
 test('de backend kan themakoppelingen van een postzegel wijzigen en verwijderen', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $theme1 = Theme::create([
@@ -230,7 +230,7 @@ test('de backend kan themakoppelingen van een postzegel wijzigen en verwijderen'
 test('de backend werkt bestaande postzegelvertalingen bij', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create([
         'name' => 'Oorspronkelijke Nederlandse naam',
     ]);
@@ -294,7 +294,7 @@ test('de backend werkt bestaande postzegelvertalingen bij', function () {
 test('de backend behoudt bestaande vertalingen bij lege taalvelden', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $stamp = Stamp::factory()->create([
         'name' => 'Oorspronkelijke Nederlandse naam',
@@ -357,7 +357,7 @@ test('de backend behoudt bestaande vertalingen bij lege taalvelden', function ()
 test('een Engelstalige gebruiker kan een postzegel zonder Nederlandse naam toevoegen', function () {
     app()->setLocale('en');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $country = Country::factory()->create();
 
     $response = $this
@@ -406,7 +406,7 @@ test('een Engelstalige gebruiker kan een postzegel zonder Nederlandse naam toevo
 test('de backend vereist een naam in de actieve applicatietaal', function () {
     app()->setLocale('en');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $country = Country::factory()->create();
 
     $response = $this
@@ -441,7 +441,7 @@ test('de backend vereist een naam in de actieve applicatietaal', function () {
 test('een Engelstalige gebruiker kan een postzegel zonder Nederlandse naam wijzigen', function () {
     app()->setLocale('en');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $stamp = Stamp::factory()->create([
         'name' => 'Oorspronkelijke Nederlandse naam',
@@ -622,7 +622,7 @@ test('postzegelvertalingen worden automatisch verwijderd met de postzegel', func
 });
 
 test('de backend kan een postzegel zonder gekoppelde gegevens verwijderen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $stamp = Stamp::factory()->create([
         'name' => 'Testpostzegel voor verwijderen',
@@ -659,7 +659,7 @@ test('de backend kan een postzegel zonder gekoppelde gegevens verwijderen', func
 });
 
 test('de backend weigert een postzegel met gekoppelde exemplaren te verwijderen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $stamp = Stamp::factory()->create([
         'name' => 'Postzegel met exemplaar',
@@ -705,7 +705,7 @@ test('de backend weigert een postzegel met gekoppelde exemplaren te verwijderen'
 });
 
 test('de backend weigert een postzegel met gekoppelde afbeeldingen te verwijderen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $stamp = Stamp::factory()->create([
         'name' => 'Postzegel met afbeelding',
@@ -753,7 +753,7 @@ test('de backend weigert een postzegel met gekoppelde afbeeldingen te verwijdere
 });
 
 test('de backend weigert een postzegel met catalogusvermeldingen te verwijderen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $stamp = Stamp::factory()->create([
         'name' => 'Postzegel met catalogusvermelding',
@@ -825,7 +825,7 @@ test('de backend weigert een postzegel met catalogusvermeldingen te verwijderen'
 });
 
 test('de backend weigert een postzegel met gekoppelde waarderingen te verwijderen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $stamp = Stamp::factory()->create([
         'name' => 'Postzegel met waardering',
@@ -879,7 +879,7 @@ test('de backend weigert een postzegel met gekoppelde waarderingen te verwijdere
 });
 
 test('de backend weigert een hoofdpostzegel met gekoppelde varianten te verwijderen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     // Maak een hoofdpostzegel aan.
     $stamp = Stamp::factory()->create([
@@ -930,7 +930,7 @@ test('de backend weigert een hoofdpostzegel met gekoppelde varianten te verwijde
 test('de backend slaat een officieel catalogusnummer bij een nieuwe postzegel op', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $country = Country::factory()->create();
 
     $catalog = Catalog::create([
@@ -979,7 +979,7 @@ test('de backend slaat een officieel catalogusnummer bij een nieuwe postzegel op
 test('de backend voegt een tweede cataloguskoppeling toe zonder de eerste te verwijderen', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -1046,7 +1046,7 @@ test('de backend voegt een tweede cataloguskoppeling toe zonder de eerste te ver
 test('de backend werkt meerdere bestaande catalogusnummers tegelijk bij', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -1124,7 +1124,7 @@ test('de backend werkt meerdere bestaande catalogusnummers tegelijk bij', functi
 test('de backend werkt cataloguswaarden van meerdere edities tegelijk bij', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -1249,7 +1249,7 @@ test('de backend werkt cataloguswaarden van meerdere edities tegelijk bij', func
 test('de backend behoudt bestaande cataloguswaarden bij lege invoervelden', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -1342,7 +1342,7 @@ test('de backend behoudt bestaande cataloguswaarden bij lege invoervelden', func
 test('de backend werkt een bestaande cataloguskoppeling bij zonder duplicaat', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -1412,7 +1412,7 @@ test('de backend koppelt een variant aan een hoofdpostzegel', function () {
         'parent_stamp_id' => null,
     ]);
 
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
 
     $response = $this->post(route('backend.stamps.store'), [
         'country_id' => $country->id,
@@ -1449,7 +1449,7 @@ test('de backend weigert een hoofdpostzegel uit een ander land', function () {
         'parent_stamp_id' => null,
     ]);
 
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
 
     $response = $this->post(route('backend.stamps.store'), [
         'country_id' => $germany->id,
@@ -1485,7 +1485,7 @@ test('de backend weigert een variant als hoofdpostzegel', function () {
         'parent_stamp_id' => $parentStamp->id,
     ]);
 
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
 
     $response = $this->post(route('backend.stamps.store'), [
         'country_id' => $country->id,
@@ -1529,7 +1529,7 @@ test('de backend weigert een hoofdpostzegel met varianten om te zetten naar een 
         'parent_stamp_id' => null,
     ]);
 
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
 
     // Probeer de eerste hoofdpostzegel zelf een variant te maken.
     $response = $this->put(
@@ -1581,7 +1581,7 @@ test('de backend kan een bestaande variant aan een andere hoofdpostzegel koppele
         'parent_stamp_id' => $firstParent->id,
     ]);
 
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
 
     $response = $this->put(
         route('backend.stamps.update', $variant),
@@ -1628,7 +1628,7 @@ test('de backend kan een bestaande variant zelfstandig maken', function () {
         'parent_stamp_id' => $parentStamp->id,
     ]);
 
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
 
     $response = $this->put(
         route('backend.stamps.update', $variant),
@@ -1658,7 +1658,7 @@ test('de backend kan een bestaande variant zelfstandig maken', function () {
 test('de backend slaat cataloguswaarden op bij een nieuwe postzegel', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $country = Country::factory()->create();
 
     $catalog = Catalog::create([
@@ -1750,7 +1750,7 @@ test('de backend slaat cataloguswaarden op bij een nieuwe postzegel', function (
 test('de backend weigert cataloguswaarden zonder geselecteerde catalogus', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $country = Country::factory()->create();
 
     $response = $this

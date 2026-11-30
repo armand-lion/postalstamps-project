@@ -20,7 +20,9 @@
                     </flux:sidebar.item>
                 </flux:sidebar.group>
 
-                <flux:sidebar.group :heading="__('Catalogusbeheer')" class="grid">
+                <flux:sidebar.group
+                    :heading="auth()->user()?->is_admin === true ? __('Catalogusbeheer') : __('Algemene catalogus')"
+                    class="mt-8 grid">
 
                     <flux:sidebar.item icon="globe-alt" :href="route('backend.countries.index')"
                         :current="request()->routeIs('backend.countries.*')"
@@ -81,6 +83,12 @@
                         {{ __('Mijn postzegels') }}
                     </flux:sidebar.item>
 
+                    <flux:sidebar.item icon="archive-box" :href="route('backend.collectible-copies.index')"
+                        :current="request()->routeIs('backend.collectible-copies.*')"
+                        class="hover:bg-brown-5! data-current:bg-brown-4! border-transparent!" wire:navigate>
+                        {{ __('Mijn verzamelobjecten') }}
+                    </flux:sidebar.item>
+
                 </flux:sidebar.group>
 
             </flux:sidebar.nav>
@@ -106,7 +114,7 @@
                     <flux:button icon-trailing="chevron-down"
                         class="w-full justify-between border-theme-accent-3! bg-brown-4! text-zinc-900! hover:bg-brown-5!">
 
-                        {{ $currentLanguage['flag'] }} {{ $currentLanguage['name'] }}
+                        {{ $currentLanguage['flag'] }}&nbsp;&nbsp;{{ $currentLanguage['name'] }}
 
                     </flux:button>
 
@@ -120,7 +128,7 @@
                                 <flux:menu.item as="button" type="submit"
                                     class="w-full cursor-pointer text-zinc-900! hover:bg-brown-5!">
 
-                                    {{ $language['flag'] }} {{ $language['name'] }}
+                                    {{ $language['flag'] }}&nbsp;&nbsp;{{ $language['name'] }}
 
                                 </flux:menu.item>
                             </form>

@@ -19,7 +19,7 @@ beforeEach(function () {
 
     // Maak een gewone gebruiker aan die de bulkbewerking uitvoert.
     $this->user = User::factory()->create([
-        'is_admin' => false,
+        'is_admin' => true,
     ]);
 
     // Maak een land aan voor de geschiedenisregistratietests.
@@ -259,9 +259,8 @@ test('de uitvoerende gebruiker wordt inclusief gebruikers-ID en gebruikersnaam c
     $this->assertDatabaseHas('users', [
         'id' => $this->user->id,
         'name' => 'Testgebruiker Bulkbewerkingsgeschiedenis',
-        'is_admin' => false,
+        'is_admin' => true,
     ]);
-
     $this->assertDatabaseHas('users', [
         'id' => $otherUser->id,
         'name' => 'Andere Testgebruiker',

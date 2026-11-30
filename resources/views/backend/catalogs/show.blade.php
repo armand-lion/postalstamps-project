@@ -21,26 +21,17 @@
                     {{ __('Terug naar overzicht') }}
                 </flux:button>
 
-                <flux:button :href="route('backend.catalogs.edit', $catalog)" variant="primary" icon="pencil">
-                    {{ __('Bewerken') }}
-                </flux:button>
+                @if (auth()->user()?->is_admin === true)
+                    <flux:button :href="route('backend.catalogs.edit', $catalog)" variant="primary" icon="pencil">
+                        {{ __('Bewerken') }}
+                    </flux:button>
+                @endif
 
             </div>
         </div>
 
-        {{-- Succesmelding --}}
-        @if (session('success'))
-            <div role="status"
-                class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
-                <div class="flex items-center gap-2">
-                    <flux:icon.check-circle class="size-5 shrink-0" />
-
-                    <span>
-                        {{ session('success') }}
-                    </span>
-                </div>
-            </div>
-        @endif
+        {{-- Succesmelding en foutmelding --}}
+        @include('partials.flash-messages')
 
         {{-- Basisgegevens --}}
         <section class="rounded-xl border border-theme-accent-1 bg-brown-6 dark:border-neutral-700">
@@ -302,8 +293,9 @@
                 {{-- Catalogusedities beheren --}}
                 <div class="mt-4 flex justify-end">
                     <flux:button :href="route('backend.catalogs.editions.index', $catalog)" variant="primary"
-                        icon="book-open" class="border border-theme-accent-3 bg-brown-3! text-zinc-900 hover:bg-brown-5!">
-                        {{ __('Catalogusedities beheren') }}
+                        icon="book-open"
+                        class="border border-theme-accent-3 bg-brown-3! text-zinc-900 hover:bg-brown-5!">
+                        {{ auth()->user()?->is_admin === true ? __('Catalogusedities beheren') : __('Catalogusedities bekijken') }}
                     </flux:button>
                 </div>
             </div>
@@ -318,12 +310,14 @@
                 {{ __('Terug naar overzicht') }}
             </flux:button>
 
-            <flux:button :href="route('backend.catalogs.edit', $catalog)" variant="primary" icon="pencil"
-                class="border border-theme-accent-3 bg-brown-3! text-zinc-900 hover:bg-brown-5!">
-                {{ __('Bewerken') }}
-            </flux:button>
+            @if (auth()->user()?->is_admin === true)
+                <flux:button :href="route('backend.catalogs.edit', $catalog)" variant="primary" icon="pencil"
+                    class="border border-theme-accent-3 bg-brown-3! text-zinc-900 hover:bg-brown-5!">
+                    {{ __('Bewerken') }}
+                </flux:button>
+            @endif
         </div>
     </div>
-    </div>
+
 
 </x-layouts::app>

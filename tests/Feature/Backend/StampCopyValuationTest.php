@@ -1,6 +1,12 @@
 <?php
 
+use App\Enums\PersonalCollectionChangeAction;
+use App\Enums\PersonalCollectionCopyType;
+use App\Enums\PersonalCollectionEntityType;
+use App\Enums\PersonalCollectionOperation;
 use App\Models\Condition;
+use App\Models\PersonalCollectionChangeBatch;
+use App\Models\PersonalCollectionChangeLog;
 use App\Models\Stamp;
 use App\Models\StampCopy;
 use App\Models\StampCopyValuation;
@@ -51,6 +57,35 @@ test('een gebruiker kan een persoonlijke waardering toevoegen', function () {
         'source' => 'Eigen taxatie',
         'notes' => 'Postzegel in uitstekende staat.',
     ]);
+
+    $valuation = $stampCopy->valuations()->sole();
+
+    $this->assertDatabaseCount('personal_collection_change_batches', 1);
+    $this->assertDatabaseCount('personal_collection_change_logs', 1);
+
+    $batch = PersonalCollectionChangeBatch::sole();
+
+    expect($batch->user_id)->toBe($user->id)
+        ->and($batch->operation)->toBe(PersonalCollectionOperation::ValuationCreate)
+        ->and($batch->copy_count)->toBe(1);
+
+    $log = PersonalCollectionChangeLog::sole();
+
+    expect($log->personal_collection_change_batch_id)->toBe($batch->id)
+        ->and($log->copy_type)->toBe(PersonalCollectionCopyType::StampCopy)
+        ->and($log->copy_id)->toBe($stampCopy->id)
+        ->and($log->object_id)->toBe($stamp->id)
+        ->and($log->entity_type)->toBe(PersonalCollectionEntityType::Valuation)
+        ->and($log->entity_id)->toBe($valuation->id)
+        ->and($log->action)->toBe(PersonalCollectionChangeAction::Created)
+        ->and($log->old_values)->toBeNull()
+        ->and($log->new_values)->toEqual([
+            'valuation_date' => '2026-11-07',
+            'value' => '25.50',
+            'currency' => 'EUR',
+            'source' => 'Eigen taxatie',
+            'notes' => 'Postzegel in uitstekende staat.',
+        ]);
 });
 
 test('een gebruiker kan een persoonlijke waardering wijzigen', function () {
@@ -70,6 +105,7 @@ test('een gebruiker kan een persoonlijke waardering wijzigen', function () {
         'condition_id' => $condition->id,
         'quantity' => 1,
     ]);
+
     $valuation = StampCopyValuation::create([
         'stamp_copy_id' => $stampCopy->id,
         'valuation_date' => '2026-11-01',
@@ -107,6 +143,37 @@ test('een gebruiker kan een persoonlijke waardering wijzigen', function () {
         'source' => 'Nieuwe taxatie',
         'notes' => 'Waardering aangepast.',
     ]);
+
+    $this->assertDatabaseCount('personal_collection_change_batches', 1);
+    $this->assertDatabaseCount('personal_collection_change_logs', 1);
+
+    $batch = PersonalCollectionChangeBatch::sole();
+
+    expect($batch->user_id)->toBe($user->id)
+        ->and($batch->operation)->toBe(PersonalCollectionOperation::ValuationUpdate)
+        ->and($batch->copy_count)->toBe(1);
+
+    $log = PersonalCollectionChangeLog::sole();
+
+    expect($log->personal_collection_change_batch_id)->toBe($batch->id)
+        ->and($log->copy_type)->toBe(PersonalCollectionCopyType::StampCopy)
+        ->and($log->copy_id)->toBe($stampCopy->id)
+        ->and($log->object_id)->toBe($stamp->id)
+        ->and($log->entity_type)->toBe(PersonalCollectionEntityType::Valuation)
+        ->and($log->entity_id)->toBe($valuation->id)
+        ->and($log->action)->toBe(PersonalCollectionChangeAction::Updated)
+        ->and($log->old_values)->toEqual([
+            'valuation_date' => '2026-11-01',
+            'value' => '20.00',
+            'source' => 'Eerste taxatie',
+            'notes' => 'Oorspronkelijke waardering.',
+        ])
+        ->and($log->new_values)->toEqual([
+            'valuation_date' => '2026-11-07',
+            'value' => '35.50',
+            'source' => 'Nieuwe taxatie',
+            'notes' => 'Waardering aangepast.',
+        ]);
 });
 
 test('een gebruiker kan een persoonlijke waardering verwijderen', function () {
@@ -126,6 +193,7 @@ test('een gebruiker kan een persoonlijke waardering verwijderen', function () {
         'condition_id' => $condition->id,
         'quantity' => 1,
     ]);
+
     $valuation = StampCopyValuation::create([
         'stamp_copy_id' => $stampCopy->id,
         'valuation_date' => '2026-11-07',
@@ -159,6 +227,33 @@ test('een gebruiker kan een persoonlijke waardering verwijderen', function () {
     $this->assertDatabaseHas('stamps', [
         'id' => $stamp->id,
     ]);
+
+    $this->assertDatabaseCount('personal_collection_change_batches', 1);
+    $this->assertDatabaseCount('personal_collection_change_logs', 1);
+
+    $batch = PersonalCollectionChangeBatch::sole();
+
+    expect($batch->user_id)->toBe($user->id)
+        ->and($batch->operation)->toBe(PersonalCollectionOperation::ValuationDelete)
+        ->and($batch->copy_count)->toBe(1);
+
+    $log = PersonalCollectionChangeLog::sole();
+
+    expect($log->personal_collection_change_batch_id)->toBe($batch->id)
+        ->and($log->copy_type)->toBe(PersonalCollectionCopyType::StampCopy)
+        ->and($log->copy_id)->toBe($stampCopy->id)
+        ->and($log->object_id)->toBe($stamp->id)
+        ->and($log->entity_type)->toBe(PersonalCollectionEntityType::Valuation)
+        ->and($log->entity_id)->toBe($valuation->id)
+        ->and($log->action)->toBe(PersonalCollectionChangeAction::Deleted)
+        ->and($log->old_values)->toEqual([
+            'valuation_date' => '2026-11-07',
+            'value' => '25.50',
+            'currency' => 'EUR',
+            'source' => 'Eigen taxatie',
+            'notes' => 'Persoonlijke waardering.',
+        ])
+        ->and($log->new_values)->toBeNull();
 });
 
 test('een gebruiker kan geen negatieve persoonlijke waardering toevoegen', function () {
@@ -590,4 +685,117 @@ test('een gebruiker kan de persoonlijke waardering van een andere gebruiker niet
         'source' => 'Eigen taxatie',
         'notes' => 'Oorspronkelijke waardering.',
     ]);
+});
+
+test('een ongewijzigde persoonlijke waardering veroorzaakt geen wijzigingsgeschiedenis', function () {
+    $user = User::factory()->create();
+
+    $stamp = Stamp::factory()->create();
+
+    $stampCopy = StampCopy::create([
+        'user_id' => $user->id,
+        'stamp_id' => $stamp->id,
+        'quantity' => 1,
+    ]);
+
+    $valuation = $stampCopy->valuations()->create([
+        'valuation_date' => '2026-11-07',
+        'value' => 25.50,
+        'currency' => 'EUR',
+        'source' => 'Eigen taxatie',
+        'notes' => 'Persoonlijke waardering.',
+    ]);
+
+    $response = $this
+        ->actingAs($user)
+        ->put(route('backend.stamp-copies.valuations.update', [
+            $stampCopy,
+            $valuation,
+        ]), [
+            'valuation_date' => '2026-11-07',
+            'value' => 25.50,
+            'currency' => 'EUR',
+            'source' => 'Eigen taxatie',
+            'notes' => 'Persoonlijke waardering.',
+        ]);
+
+    $response->assertRedirect(
+        route('backend.stamp-copies.show', $stampCopy)
+    );
+
+    $response->assertSessionHasNoErrors();
+
+    $this->assertDatabaseCount('personal_collection_change_batches', 0);
+    $this->assertDatabaseCount('personal_collection_change_logs', 0);
+});
+
+test('een persoonlijke waardering wordt teruggedraaid wanneer de geschiedenisregistratie mislukt', function () {
+    $user = User::factory()->create();
+
+    $stamp = Stamp::factory()->create();
+
+    $stampCopy = StampCopy::create([
+        'user_id' => $user->id,
+        'stamp_id' => $stamp->id,
+        'quantity' => 1,
+    ]);
+
+    $valuation = $stampCopy->valuations()->create([
+        'valuation_date' => '2026-11-07',
+        'value' => 25.50,
+        'currency' => 'EUR',
+        'source' => 'Eigen taxatie',
+        'notes' => 'Oorspronkelijke waardering.',
+    ]);
+
+    $originalDispatcher = PersonalCollectionChangeLog::getEventDispatcher();
+
+    PersonalCollectionChangeLog::setEventDispatcher(
+        clone $originalDispatcher
+    );
+
+    PersonalCollectionChangeLog::creating(function () {
+        throw new RuntimeException(
+            'Gesimuleerde fout bij geschiedenisregistratie.'
+        );
+    });
+
+    $this->withoutExceptionHandling();
+
+    try {
+        expect(fn () => $this
+            ->actingAs($user)
+            ->put(route('backend.stamp-copies.valuations.update', [
+                $stampCopy,
+                $valuation,
+            ]), [
+                'valuation_date' => '2026-11-30',
+                'value' => 50.00,
+                'currency' => 'EUR',
+                'source' => 'Nieuwe taxatie',
+                'notes' => 'Gewijzigde waardering.',
+            ]))
+            ->toThrow(
+                RuntimeException::class,
+                'Gesimuleerde fout bij geschiedenisregistratie.'
+            );
+    } finally {
+        PersonalCollectionChangeLog::setEventDispatcher(
+            $originalDispatcher
+        );
+    }
+
+    $this->assertDatabaseHas('stamp_copy_valuations', [
+        'id' => $valuation->id,
+        'stamp_copy_id' => $stampCopy->id,
+        'valuation_date' => '2026-11-07 00:00:00',
+        'value' => 25.50,
+        'currency' => 'EUR',
+        'source' => 'Eigen taxatie',
+        'notes' => 'Oorspronkelijke waardering.',
+    ]);
+
+    $this->assertDatabaseCount('stamp_copy_valuations', 1);
+    $this->assertDatabaseCount('personal_collection_change_batches', 0);
+    $this->assertDatabaseCount('personal_collection_change_logs', 0);
 });

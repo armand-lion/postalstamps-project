@@ -15,7 +15,9 @@ beforeEach(function () {
     app()->setLocale('nl');
 
     // Gebruiker.
-    $this->user = User::factory()->create();
+    $this->user = User::factory()->create([
+        'is_admin' => true,
+    ]);
 
     // Postzegel en landen.
     $this->stamp = Stamp::factory()->create([

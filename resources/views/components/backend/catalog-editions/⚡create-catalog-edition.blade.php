@@ -25,6 +25,14 @@ new class extends Component {
 
     public bool $duplication_confirmed = false;
 
+    /**
+     * Controleer bij iedere Livewire-aanvraag de administratorrechten.
+     */
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->is_admin === true, 403, __('Je hebt geen toestemming om deze pagina te bekijken.'));
+    }
+
     public function mount(Catalog $catalog): void
     {
         $this->catalog = $catalog;

@@ -23,13 +23,13 @@ beforeEach(function () {
     // Maak de gebruiker aan die de cataloguswijzigingen uitvoert.
     $this->user = User::factory()->create([
         'name' => 'Testgebruiker catalogusgeschiedenis',
-        'is_admin' => false,
+        'is_admin' => true,
     ]);
 
     // Maak een tweede gebruiker aan voor isolatiecontroles.
     $this->otherUser = User::factory()->create([
         'name' => 'Andere testgebruiker',
-        'is_admin' => false,
+        'is_admin' => true,
     ]);
 
     // Maak de oorspronkelijke postzegel aan.
@@ -2514,7 +2514,7 @@ test('de backend behoudt de oorspronkelijke gebruikers catalogus en editiesnapsh
         ->not->toBe($this->user->id);
 
     expect($this->otherUser->is_admin)
-        ->toBeFalse();
+        ->toBeTrue();
 
     // Controleer de uitgangssituatie.
     $this->assertDatabaseCount('stamps', 1);

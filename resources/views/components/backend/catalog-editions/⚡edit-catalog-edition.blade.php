@@ -21,6 +21,14 @@ new class extends Component {
     public string $notes = '';
 
     /**
+     * Controleer bij iedere Livewire-aanvraag de administratorrechten.
+     */
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->is_admin === true, 403, __('Je hebt geen toestemming om deze pagina te bekijken.'));
+    }
+
+    /**
      * Vul het formulier met de bestaande editiegegevens.
      */
     public function mount(Catalog $catalog, CatalogEdition $edition): void

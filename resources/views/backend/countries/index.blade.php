@@ -13,26 +13,15 @@
                 </flux:text>
             </div>
 
-            <flux:button :href="route('backend.countries.create')" variant="primary" icon="plus">
-                {{ __('Land of gebied toevoegen') }}
-            </flux:button>
+            @if (auth()->user()?->is_admin === true)
+                <flux:button :href="route('backend.countries.create')" variant="primary" icon="plus">
+                    {{ __('Land of gebied toevoegen') }}
+                </flux:button>
+            @endif
         </div>
 
-        {{-- Succesmelding --}}
-        @if (session('success'))
-            <div
-                class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        {{-- Foutmelding --}}
-        @if (session('error'))
-            <div
-                class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-                {{ session('error') }}
-            </div>
-        @endif
+        {{-- Succesmelding en foutmelding --}}
+        @include('partials.flash-messages')
 
         {{-- Filters --}}
         <form method="GET" action="{{ route('backend.countries.index') }}"
@@ -111,11 +100,13 @@
                         {{ __('Voeg een land of gebied toe of pas de filters aan.') }}
                     </flux:text>
 
-                    <div class="mt-4">
-                        <flux:button :href="route('backend.countries.create')" variant="primary">
-                            {{ __('Eerste land of gebied toevoegen') }}
-                        </flux:button>
-                    </div>
+                    @if (auth()->user()?->is_admin === true)
+                        <div class="mt-4">
+                            <flux:button :href="route('backend.countries.create')" variant="primary">
+                                {{ __('Eerste land of gebied toevoegen') }}
+                            </flux:button>
+                        </div>
+                    @endif
                 </div>
             @else
                 <div class="overflow-x-auto">
@@ -198,46 +189,32 @@
                                         <div class="flex flex-wrap justify-end gap-2">
 
                                             {{-- Bekijken --}}
-                                            <flux:button
-                                                :href="route('backend.countries.show', $country)"
-                                                size="sm"
-                                                variant="ghost"
-                                                icon="eye"
-                                            >
+                                            <flux:button :href="route('backend.countries.show', $country)"
+                                                size="sm" variant="ghost" icon="eye">
                                                 {{ __('Bekijken') }}
                                             </flux:button>
 
-                                            {{-- Bewerken --}}
-                                            <flux:button
-                                                :href="route('backend.countries.edit', $country)"
-                                                size="sm"
-                                                variant="ghost"
-                                                icon="pencil"
-                                            >
-                                                {{ __('Bewerken') }}
-                                            </flux:button>
-
-                                            {{-- Verwijderen --}}
-                                            <form
-                                                method="POST"
-                                                action="{{ route('backend.countries.destroy', $country) }}"
-                                                class="delete-confirm-form"
-                                            >
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <flux:button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    icon="trash"
-                                                    class="text-red-600 dark:text-red-400"
-                                                    onclick="openDeleteModal(this.closest('form'))"
-                                                >
-                                                    {{ __('Verwijderen') }}
+                                            @if (auth()->user()?->is_admin === true)
+                                                {{-- Bewerken --}}
+                                                <flux:button :href="route('backend.countries.edit', $country)"
+                                                    size="sm" variant="ghost" icon="pencil">
+                                                    {{ __('Bewerken') }}
                                                 </flux:button>
 
-                                            </form>
+                                                {{-- Verwijderen --}}
+                                                <form method="POST"
+                                                    action="{{ route('backend.countries.destroy', $country) }}"
+                                                    class="delete-confirm-form">
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <flux:button type="button" size="sm" variant="ghost"
+                                                        icon="trash" class="text-red-600 dark:text-red-400"
+                                                        onclick="openDeleteModal(this.closest('form'))">
+                                                        {{ __('Verwijderen') }}
+                                                    </flux:button>
+                                                </form>
+                                            @endif
 
                                         </div>
                                     </td>
@@ -255,5 +232,7 @@
         </div>
     </div>
 
-    @include('components.delete-confirm-modal')
+    @if (auth()->user()?->is_admin === true)
+        @include('components.delete-confirm-modal')
+    @endif
 </x-layouts::app>

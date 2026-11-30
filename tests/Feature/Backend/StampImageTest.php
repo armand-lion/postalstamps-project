@@ -18,7 +18,9 @@ class StampImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $stamp = Stamp::factory()->create([
@@ -59,7 +61,9 @@ class StampImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $stamp = Stamp::factory()->create([
@@ -120,7 +124,9 @@ class StampImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $stamp = Stamp::factory()->create([
@@ -169,7 +175,9 @@ class StampImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $stamp = Stamp::factory()->create([
@@ -218,7 +226,9 @@ class StampImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $stampA = Stamp::factory()->create([
@@ -266,7 +276,9 @@ class StampImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $stampA = Stamp::factory()->create([
@@ -314,7 +326,9 @@ class StampImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $stamp = Stamp::factory()->create([
@@ -351,7 +365,9 @@ class StampImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $stamp = Stamp::factory()->create([
@@ -389,7 +405,9 @@ class StampImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $stamp = Stamp::factory()->create([
@@ -452,7 +470,9 @@ class StampImageTest extends TestCase
 
         app()->setLocale('nl');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $translations = [
@@ -531,7 +551,9 @@ class StampImageTest extends TestCase
 
         app()->setLocale('nl');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'is_admin' => true,
+        ]);
         $country = Country::factory()->create();
 
         $response = $this->actingAs($user)->post(
@@ -569,6 +591,76 @@ class StampImageTest extends TestCase
         // Er mag geen afbeeldingsbestand zijn opgeslagen.
         $this->assertSame(
             [],
+            Storage::disk('public')->allFiles('stamps')
+        );
+    }
+
+    public function test_een_gewone_gebruiker_kan_geen_algemene_afbeeldingen_beheren(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create([
+            'is_admin' => false,
+        ]);
+
+        $country = Country::factory()->create();
+
+        $stamp = Stamp::factory()->create([
+            'country_id' => $country->id,
+        ]);
+
+        $path = UploadedFile::fake()
+            ->image('bestaande-postzegel.jpg')
+            ->store('stamps', 'public');
+
+        $stampImage = $stamp->images()->create([
+            'path' => $path,
+            'image_type' => 'front',
+            'alt_text' => 'Oorspronkelijke beschrijving',
+            'is_primary' => false,
+        ]);
+
+        // Toevoegen is niet toegestaan.
+        $this->actingAs($user)->post(
+            route('backend.stamps.images.store', $stamp),
+            [
+                'image' => UploadedFile::fake()->image('nieuwe-postzegel.jpg'),
+                'image_type' => 'front',
+            ]
+        )->assertForbidden();
+
+        // Wijzigen en vervangen zijn niet toegestaan.
+        $this->actingAs($user)->patch(
+            route('backend.stamps.images.update', [$stamp, $stampImage]),
+            [
+                'image' => UploadedFile::fake()->image('vervangende-postzegel.jpg'),
+                'image_type' => 'back',
+                'alt_text' => 'Ongeoorloofde wijziging',
+            ]
+        )->assertForbidden();
+
+        // Verwijderen is niet toegestaan.
+        $this->actingAs($user)->delete(
+            route('backend.stamps.images.destroy', [$stamp, $stampImage])
+        )->assertForbidden();
+
+        // De oorspronkelijke databasegegevens moeten behouden blijven.
+        $this->assertDatabaseHas('stamp_images', [
+            'id' => $stampImage->id,
+            'stamp_id' => $stamp->id,
+            'path' => $path,
+            'image_type' => 'front',
+            'alt_text' => 'Oorspronkelijke beschrijving',
+        ]);
+
+        $this->assertDatabaseCount('stamp_images', 1);
+
+        // Het oorspronkelijke bestand moet behouden blijven.
+        Storage::disk('public')->assertExists($path);
+
+        // Er mogen geen extra bestanden zijn opgeslagen.
+        $this->assertSame(
+            [$path],
             Storage::disk('public')->allFiles('stamps')
         );
     }

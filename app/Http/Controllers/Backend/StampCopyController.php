@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Backend;
 
+use App\Enums\PersonalCollectionOperation;
 use App\Http\Controllers\Controller;
 use App\Models\AcquisitionMethod;
 use App\Models\Catalog;
@@ -14,10 +15,14 @@ use App\Models\Stamp;
 use App\Models\StampCatalogEntry;
 use App\Models\StampCopy;
 use App\Models\Watermark;
+use App\Services\PersonalCollectionChangeHistoryService;
+use App\Services\PersonalCopyDeletionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
 
 class StampCopyController extends Controller
 {
@@ -95,6 +100,7 @@ class StampCopyController extends Controller
             'stamp.series',
             'stamp.translations',
             'stamp.images',
+            'images',
             'stamp.catalogEntries.catalogEdition.catalog',
             'stamp.catalogEntries.values.condition',
             'condition.translations',
@@ -505,18 +511,42 @@ class StampCopyController extends Controller
         ));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        PersonalCollectionChangeHistoryService $historyService
+    ): RedirectResponse {
         $validated = $request->validate([
             'stamp_id' => ['required', 'integer', 'exists:stamps,id'],
             'condition_id' => ['required', 'integer', 'exists:conditions,id'],
             'quantity' => ['required', 'integer', 'min:1'],
         ]);
 
-        $request->user()->stampCopies()->create($validated);
+        $user = $request->user();
+
+        DB::transaction(function () use ($user, $validated, $historyService) {
+            $batch = $historyService->createBatch(
+                $user,
+                PersonalCollectionOperation::Create
+            );
+
+            $stampCopy = $user->stampCopies()->create($validated);
+
+            if (! $stampCopy->exists) {
+                throw new RuntimeException(
+                    'Het persoonlijke postzegelexemplaar kon niet worden aangemaakt.'
+                );
+            }
+
+            $stampCopy->refresh();
+
+            $historyService->recordCreation(
+                $batch,
+                $stampCopy,
+                $stampCopy
+            );
+
+            $historyService->finalizeBatch($batch);
+        });
 
         return redirect()
             ->route('backend.stamp-copies.index')
@@ -608,8 +638,11 @@ class StampCopyController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, StampCopy $stampCopy): RedirectResponse
-    {
+    public function update(
+        Request $request,
+        StampCopy $stampCopy,
+        PersonalCollectionChangeHistoryService $historyService
+    ): RedirectResponse {
         abort_unless(
             $stampCopy->user_id === auth()->id(),
             404
@@ -702,22 +735,104 @@ class StampCopyController extends Controller
         // De meertalige beschrijvingen worden apart beheerd.
         unset($validated['variant_description']);
 
-        // Sla de gewone gegevens van het postzegelexemplaar op.
-        $stampCopy->update($validated);
+        $user = $request->user();
 
-        // Sla de vertalingen alleen op als het een bijzondere variant is.
-        if ($validated['is_variant']) {
-            foreach (['nl', 'en', 'de', 'fr', 'es'] as $locale) {
-                $description = trim(
-                    $translations[$locale]['variant_description'] ?? ''
-                );
+        DB::transaction(function () use (
+            $user,
+            $stampCopy,
+            $validated,
+            $translations,
+            $historyService
+        ) {
+            // Vergrendel het persoonlijke exemplaar.
+            $lockedCopy = $user->stampCopies()
+                ->whereKey($stampCopy->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-                $stampCopy->translations()->updateOrCreate(
-                    ['locale' => $locale],
-                    ['variant_description' => $description !== '' ? $description : null]
+            $batch = $historyService->createBatch(
+                $user,
+                PersonalCollectionOperation::Update
+            );
+
+            // Leg de oorspronkelijke gegevens vast.
+            $before = $historyService->snapshot($lockedCopy);
+
+            if (! $lockedCopy->update($validated)) {
+                throw new RuntimeException(
+                    'Het persoonlijke postzegelexemplaar kon niet worden bijgewerkt.'
                 );
             }
-        }
+
+            $lockedCopy->refresh();
+
+            $historyService->recordUpdate(
+                $batch,
+                $lockedCopy,
+                $lockedCopy,
+                $before
+            );
+
+            // Registreer wijzigingen aan de meertalige variant beschrijvingen.
+            if ($validated['is_variant']) {
+                foreach (['nl', 'en', 'de', 'fr', 'es'] as $locale) {
+                    $description = trim(
+                        $translations[$locale]['variant_description'] ?? ''
+                    );
+
+                    $translation = $lockedCopy->translations()
+                        ->where('locale', $locale)
+                        ->lockForUpdate()
+                        ->first();
+
+                    $attributes = [
+                        'variant_description' => $description !== '' ? $description : null,
+                    ];
+
+                    if ($translation === null) {
+                        $translation = $lockedCopy->translations()->create([
+                            'locale' => $locale,
+                            ...$attributes,
+                        ]);
+
+                        if (! $translation->exists) {
+                            throw new RuntimeException(
+                                'De variantbeschrijving kon niet worden aangemaakt.'
+                            );
+                        }
+
+                        $translation->refresh();
+
+                        $historyService->recordCreation(
+                            $batch,
+                            $lockedCopy,
+                            $translation
+                        );
+                    } else {
+                        $translationBefore = $historyService->snapshot(
+                            $translation
+                        );
+
+                        if (! $translation->update($attributes)) {
+                            throw new RuntimeException(
+                                'De variantbeschrijving kon niet worden bijgewerkt.'
+                            );
+                        }
+
+                        $translation->refresh();
+
+                        $historyService->recordUpdate(
+                            $batch,
+                            $lockedCopy,
+                            $translation,
+                            $translationBefore
+                        );
+                    }
+                }
+            }
+
+            $historyService->finalizeBatch($batch);
+        });
 
         return redirect()
             ->route('backend.stamp-copies.index')
@@ -727,14 +842,16 @@ class StampCopyController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(StampCopy $stampCopy): RedirectResponse
-    {
+    public function destroy(
+        StampCopy $stampCopy,
+        PersonalCopyDeletionService $deletionService
+    ): RedirectResponse {
         abort_unless(
             $stampCopy->user_id === auth()->id(),
             404
         );
 
-        $stampCopy->delete();
+        $deletionService->delete($stampCopy, auth()->user());
 
         return redirect()
             ->route('backend.stamp-copies.index')

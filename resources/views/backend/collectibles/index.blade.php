@@ -18,36 +18,25 @@
             {{-- Actieknoppen --}}
             <div class="flex flex-wrap items-center gap-3">
 
-                {{-- Verzamelobjecttypen beheren --}}
-                <flux:button :href="route('backend.collectible-types.index')" variant="primary" icon="cog-6-tooth"
-                    class="bg-brown-2!" wire:navigate>
-                    {{ __('Verzamelobjecttypen beheren') }}
-                </flux:button>
+                @if (auth()->user()?->is_admin === true)
+                    {{-- Verzamelobjecttypen beheren --}}
+                    <flux:button :href="route('backend.collectible-types.index')" variant="primary" icon="cog-6-tooth"
+                        class="bg-brown-2!" wire:navigate>
+                        {{ __('Verzamelobjecttypen beheren') }}
+                    </flux:button>
 
-                {{-- Verzamelobject toevoegen --}}
-                <flux:button :href="route('backend.collectibles.create')" variant="primary" icon="plus"
-                    class="bg-brown-2!" wire:navigate>
-                    {{ __('Verzamelobject toevoegen') }}
-                </flux:button>
+                    {{-- Verzamelobject toevoegen --}}
+                    <flux:button :href="route('backend.collectibles.create')" variant="primary" icon="plus"
+                        class="bg-brown-2!" wire:navigate>
+                        {{ __('Verzamelobject toevoegen') }}
+                    </flux:button>
+                @endif
 
             </div>
         </div>
 
-        {{-- Succesmelding --}}
-        @if (session('success'))
-            <div
-                class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        {{-- Foutmelding --}}
-        @if (session('error'))
-            <div
-                class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-                {{ session('error') }}
-            </div>
-        @endif
+        {{-- Succesmelding en foutmelding --}}
+        @include('partials.flash-messages')
 
         {{-- Filters --}}
         <form method="GET" action="{{ route('backend.collectibles.index') }}"
@@ -250,11 +239,14 @@
                         {{ __('Voeg een bijzonder verzamelobject toe of pas de filters aan.') }}
                     </flux:text>
 
-                    <div class="mt-4">
-                        <flux:button :href="route('backend.collectibles.create')" class="bg-brown-2!" variant="primary">
-                            {{ __('Eerste verzamelobject toevoegen') }}
-                        </flux:button>
-                    </div>
+                    @if (auth()->user()?->is_admin === true)
+                        <div class="mt-4">
+                            <flux:button :href="route('backend.collectibles.create')" class="bg-brown-2!"
+                                variant="primary">
+                                {{ __('Eerste verzamelobject toevoegen') }}
+                            </flux:button>
+                        </div>
+                    @endif
 
                 </div>
             @else
@@ -323,26 +315,29 @@
                                                 {{ __('Bekijken') }}
                                             </flux:button>
 
-                                            {{-- Bewerken --}}
-                                            <flux:button :href="route('backend.collectibles.edit', $collectible)"
-                                                variant="ghost" size="sm" icon="pencil">
-                                                {{ __('Bewerken') }}
-                                            </flux:button>
-
-                                            {{-- Verwijderen --}}
-                                            <form method="POST"
-                                                action="{{ route('backend.collectibles.destroy', $collectible) }}"
-                                                class="delete-confirm-form">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <flux:button type="button" variant="ghost" size="sm"
-                                                    icon="trash" onclick="openDeleteModal(this.closest('form'))">
-                                                    {{ __('Verwijderen') }}
+                                            @if (auth()->user()?->is_admin === true)
+                                                {{-- Bewerken --}}
+                                                <flux:button :href="route('backend.collectibles.edit', $collectible)"
+                                                    variant="ghost" size="sm" icon="pencil">
+                                                    {{ __('Bewerken') }}
                                                 </flux:button>
 
-                                            </form>
+                                                {{-- Verwijderen --}}
+                                                <form method="POST"
+                                                    action="{{ route('backend.collectibles.destroy', $collectible) }}"
+                                                    class="delete-confirm-form">
+
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <flux:button type="button" variant="ghost" size="sm"
+                                                        icon="trash"
+                                                        onclick="openDeleteModal(this.closest('form'))">
+                                                        {{ __('Verwijderen') }}
+                                                    </flux:button>
+
+                                                </form>
+                                            @endif
 
                                         </div>
 
@@ -363,6 +358,8 @@
         </div>
     </div>
 
-    {{-- Bevestigingsvenster voor verwijderen --}}
-    @include('components.delete-confirm-modal')
+    @if (auth()->user()?->is_admin === true)
+        {{-- Bevestigingsvenster voor verwijderen --}}
+        @include('components.delete-confirm-modal')
+    @endif
 </x-layouts::app>

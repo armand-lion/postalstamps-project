@@ -5,7 +5,7 @@ use App\Models\Theme;
 use App\Models\User;
 
 test('de backend kan een thema zonder gekoppelde postzegels verwijderen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $theme = Theme::create([
         'name' => 'Testthema verwijderen',
@@ -36,7 +36,7 @@ test('de backend kan een thema zonder gekoppelde postzegels verwijderen', functi
 });
 
 test('de backend weigert een thema met gekoppelde postzegels te verwijderen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $theme = Theme::create([
         'name' => 'Testthema met postzegel',

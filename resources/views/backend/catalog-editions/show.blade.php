@@ -62,35 +62,19 @@
                     {{ __('Wijzigingsgeschiedenis') }}
                 </flux:button>
 
-                <flux:button :href="route('backend.catalogs.editions.edit', [$catalog, $edition])" variant="primary"
-                    icon="pencil" class="bg-brown-1 hover:bg-brown-2">
-                    {{ __('Bewerken') }}
-                </flux:button>
+                @if (auth()->user()?->is_admin === true)
+                    <flux:button :href="route('backend.catalogs.editions.edit', [$catalog, $edition])" variant="primary"
+                        icon="pencil" class="bg-brown-1 hover:bg-brown-2">
+                        {{ __('Bewerken') }}
+                    </flux:button>
+                @endif
 
             </div>
 
         </div>
 
-        {{-- Succesmelding --}}
-        @if (session('success'))
-            <div role="status"
-                class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
-                <div class="flex items-center gap-2">
-                    <flux:icon.check-circle class="size-5 shrink-0" />
-
-                    <span>
-                        {{ session('success') }}
-                    </span>
-                </div>
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div role="alert"
-                class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">
-                {{ session('error') }}
-            </div>
-        @endif
+        {{-- Succesmelding en foutmelding --}}
+        @include('partials.flash-messages')
 
         {{-- Gegevens cataloguseditie --}}
         <section class="overflow-hidden rounded-xl border border-theme-accent-3 bg-brown-5">
@@ -238,16 +222,18 @@
                 {{ __('Terug naar catalogusedities') }}
             </flux:button>
 
-            {{-- Catalogusvolledigheid --}}
+            {{-- Catalogus volledigheid --}}
             <flux:button :href="route('backend.catalogs.editions.completeness', [$catalog, $edition])" icon="chart-bar"
                 class="border border-theme-accent-3! bg-brown-5! text-zinc-900! hover:bg-brown-6!">
                 {{ __('Volledigheid bekijken') }}
             </flux:button>
 
-            <flux:button :href="route('backend.catalogs.editions.edit', [$catalog, $edition])" variant="primary"
-                icon="pencil" class="bg-brown-1 hover:bg-brown-2">
-                {{ __('Bewerken') }}
-            </flux:button>
+            @if (auth()->user()?->is_admin === true)
+                <flux:button :href="route('backend.catalogs.editions.edit', [$catalog, $edition])" variant="primary"
+                    icon="pencil" class="bg-brown-1 hover:bg-brown-2">
+                    {{ __('Bewerken') }}
+                </flux:button>
+            @endif
 
         </div>
 

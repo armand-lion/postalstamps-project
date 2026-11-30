@@ -11,13 +11,15 @@
                     {{ __('Catalogus volledigheid') }}
                 </flux:heading>
 
-                <flux:button :href="route('backend.catalogs.editions.bulk-edit', [$catalog, $edition])"
-                    icon="pencil-square"
-                    class="border border-theme-accent-3! bg-brown-5! text-zinc-900! hover:bg-brown-6!">
+                @if (auth()->user()?->is_admin === true)
+                    <flux:button :href="route('backend.catalogs.editions.bulk-edit', [$catalog, $edition])"
+                        icon="pencil-square"
+                        class="border border-theme-accent-3! bg-brown-5! text-zinc-900! hover:bg-brown-6!">
 
-                    {{ __('Catalogusgegevens in bulk bewerken') }}
+                        {{ __('Catalogusgegevens in bulk bewerken') }}
 
-                </flux:button>
+                    </flux:button>
+                @endif
 
             </div>
 
@@ -330,7 +332,7 @@
                                     <tr>
                                         <td class="px-4 py-3 text-sm text-zinc-900">
 
-                                            <a href="{{ route('backend.stamps.edit', $stamp) }}"
+                                            <a href="{{ route(auth()->user()?->is_admin === true ? 'backend.stamps.edit' : 'backend.stamps.show', $stamp) }}"
                                                 class="font-medium text-zinc-900 underline decoration-theme-accent-3 underline-offset-4 hover:text-theme-accent-1">
 
                                                 {{ $stamp->name }}
@@ -394,7 +396,7 @@
                                     <tr>
                                         <td class="px-4 py-3 text-sm text-zinc-900">
 
-                                            <a href="{{ route('backend.stamps.edit', $detail['stamp_id']) }}"
+                                            <a href="{{ route(auth()->user()?->is_admin === true ? 'backend.stamps.edit' : 'backend.stamps.show', $detail['stamp_id']) }}"
                                                 class="font-medium text-zinc-900 underline decoration-theme-accent-3 underline-offset-4 hover:text-theme-accent-1">
 
                                                 {{ $detail['stamp_name'] }}

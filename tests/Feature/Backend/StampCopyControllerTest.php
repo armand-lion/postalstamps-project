@@ -1,9 +1,15 @@
 <?php
 
+use App\Enums\PersonalCollectionChangeAction;
+use App\Enums\PersonalCollectionCopyType;
+use App\Enums\PersonalCollectionEntityType;
+use App\Enums\PersonalCollectionOperation;
 use App\Models\Catalog;
 use App\Models\CatalogEdition;
 use App\Models\Condition;
 use App\Models\Country;
+use App\Models\PersonalCollectionChangeBatch;
+use App\Models\PersonalCollectionChangeLog;
 use App\Models\Stamp;
 use App\Models\StampCopy;
 use App\Models\StampSeries;
@@ -41,6 +47,32 @@ test('een gebruiker kan een postzegel aan de persoonlijke verzameling toevoegen'
         'condition_id' => $condition->id,
         'quantity' => 3,
     ]);
+
+    $stampCopy = $user->stampCopies()->sole();
+
+    $this->assertDatabaseCount('personal_collection_change_batches', 1);
+    $this->assertDatabaseCount('personal_collection_change_logs', 1);
+
+    $batch = PersonalCollectionChangeBatch::sole();
+
+    expect((int) $batch->user_id)->toBe($user->id)
+        ->and($batch->operation)->toBe(PersonalCollectionOperation::Create)
+        ->and($batch->copy_count)->toBe(1);
+
+    $log = PersonalCollectionChangeLog::sole();
+
+    expect((int) $log->personal_collection_change_batch_id)->toBe($batch->id)
+        ->and($log->copy_type)->toBe(PersonalCollectionCopyType::StampCopy)
+        ->and($log->copy_id)->toBe($stampCopy->id)
+        ->and($log->object_id)->toBe($stamp->id)
+        ->and($log->object_name)->toBe($stamp->name)
+        ->and($log->entity_type)->toBe(PersonalCollectionEntityType::Copy)
+        ->and($log->entity_id)->toBe($stampCopy->id)
+        ->and($log->action)->toBe(PersonalCollectionChangeAction::Created)
+        ->and($log->old_values)->toBeNull()
+        ->and($log->new_values['stamp_id'])->toBe($stamp->id)
+        ->and($log->new_values['condition_id'])->toBe($condition->id)
+        ->and($log->new_values['quantity'])->toBe(3);
 });
 
 test('een gebruiker kan een verzamelexemplaar wijzigen', function () {
@@ -84,6 +116,36 @@ test('een gebruiker kan een verzamelexemplaar wijzigen', function () {
         'condition_id' => $newCondition->id,
         'quantity' => 5,
     ]);
+
+    $this->assertDatabaseCount('personal_collection_change_batches', 1);
+    $this->assertDatabaseCount('personal_collection_change_logs', 1);
+
+    $batch = PersonalCollectionChangeBatch::sole();
+
+    expect((int) $batch->user_id)->toBe($user->id)
+        ->and($batch->operation)->toBe(PersonalCollectionOperation::Update)
+        ->and($batch->copy_count)->toBe(1);
+
+    $log = PersonalCollectionChangeLog::sole();
+
+    expect((int) $log->personal_collection_change_batch_id)->toBe($batch->id)
+        ->and($log->copy_type)->toBe(PersonalCollectionCopyType::StampCopy)
+        ->and($log->copy_id)->toBe($stampCopy->id)
+        ->and($log->object_id)->toBe($stamp->id)
+        ->and($log->object_name)->toBe($stamp->name)
+        ->and($log->entity_type)->toBe(PersonalCollectionEntityType::Copy)
+        ->and($log->entity_id)->toBe($stampCopy->id)
+        ->and($log->action)->toBe(PersonalCollectionChangeAction::Updated);
+
+    expect($log->old_values)->toEqual([
+        'condition_id' => $condition->id,
+        'quantity' => 1,
+    ]);
+
+    expect($log->new_values)->toEqual([
+        'condition_id' => $newCondition->id,
+        'quantity' => 5,
+    ]);
 });
 
 test('een gebruiker kan een verzamelexemplaar verwijderen', function () {
@@ -119,6 +181,30 @@ test('een gebruiker kan een verzamelexemplaar verwijderen', function () {
     $this->assertDatabaseHas('stamps', [
         'id' => $stamp->id,
     ]);
+
+    $this->assertDatabaseCount('personal_collection_change_batches', 1);
+    $this->assertDatabaseCount('personal_collection_change_logs', 1);
+
+    $batch = PersonalCollectionChangeBatch::sole();
+
+    expect((int) $batch->user_id)->toBe($user->id)
+        ->and($batch->operation)->toBe(PersonalCollectionOperation::Delete)
+        ->and($batch->copy_count)->toBe(1);
+
+    $log = PersonalCollectionChangeLog::sole();
+
+    expect((int) $log->personal_collection_change_batch_id)->toBe($batch->id)
+        ->and($log->copy_type)->toBe(PersonalCollectionCopyType::StampCopy)
+        ->and($log->copy_id)->toBe($stampCopy->id)
+        ->and($log->object_id)->toBe($stamp->id)
+        ->and($log->object_name)->toBe($stamp->name)
+        ->and($log->entity_type)->toBe(PersonalCollectionEntityType::Copy)
+        ->and($log->entity_id)->toBe($stampCopy->id)
+        ->and($log->action)->toBe(PersonalCollectionChangeAction::Deleted)
+        ->and($log->old_values['stamp_id'])->toBe($stamp->id)
+        ->and($log->old_values['condition_id'])->toBe($condition->id)
+        ->and($log->old_values['quantity'])->toBe(3)
+        ->and($log->new_values)->toBeNull();
 });
 
 test('een gebruiker kan geen postzegel toevoegen met een aantal van nul', function () {

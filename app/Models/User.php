@@ -95,4 +95,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(CollectibleCopy::class);
     }
+
+    /**
+     * De persoonlijke wijzigingsgeschiedenis van deze gebruiker.
+     *
+     * @return HasMany<PersonalCollectionChangeBatch, $this>
+     */
+    public function personalCollectionChangeBatches(): HasMany
+    {
+        return $this->hasMany(PersonalCollectionChangeBatch::class);
+    }
 }

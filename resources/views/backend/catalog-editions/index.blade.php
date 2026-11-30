@@ -26,16 +26,19 @@
                     {{ __('Terug naar catalogus') }}
                 </flux:button>
 
-                <flux:button :href="route('backend.catalogs.editions.create', $catalog)"
-                    class="bg-brown-1 hover:bg-brown-2" variant="primary" icon="plus">
-                    {{ __('Editie toevoegen') }}
-                </flux:button>
+                @if (auth()->user()?->is_admin === true)
+                    <flux:button :href="route('backend.catalogs.editions.create', $catalog)"
+                        class="bg-brown-1 hover:bg-brown-2" variant="primary" icon="plus">
+                        {{ __('Editie toevoegen') }}
+                    </flux:button>
 
-                {{-- Excel-import --}}
-                <flux:button :href="route('backend.catalogs.editions.import.create', $catalog)" icon="arrow-down-tray"
-                    class="border border-theme-accent-3! bg-brown-6! text-zinc-900! hover:bg-brown-5!">
-                    {{ __('Excel importeren') }}
-                </flux:button>
+                    {{-- Excel-import --}}
+                    <flux:button :href="route('backend.catalogs.editions.import.create', $catalog)"
+                        icon="arrow-down-tray"
+                        class="border border-theme-accent-3! bg-brown-6! text-zinc-900! hover:bg-brown-5!">
+                        {{ __('Excel importeren') }}
+                    </flux:button>
+                @endif
 
                 {{-- Catalogusedities vergelijken --}}
                 @if ($editions->count() >= 2)
@@ -51,19 +54,8 @@
 
 
         </div>
-        {{-- Succesmelding --}}
-        @if (session('success'))
-            <div role="status"
-                class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
-                <div class="flex items-center gap-2">
-                    <flux:icon.check-circle class="size-5 shrink-0" />
-
-                    <span>
-                        {{ session('success') }}
-                    </span>
-                </div>
-            </div>
-        @endif
+        {{-- Succesmelding en foutmelding --}}
+        @include('partials.flash-messages')
 
         {{-- Overzicht catalogusedities --}}
         <section
@@ -168,25 +160,27 @@
                                                     {{ __('Bekijken') }}
                                                 </flux:button>
 
-                                                {{-- Bewerken --}}
-                                                <flux:button
-                                                    :href="route('backend.catalogs.editions.edit', [$catalog, $edition])"
-                                                    size="sm" variant="ghost" icon="pencil">
-                                                    {{ __('Bewerken') }}
-                                                </flux:button>
-
-                                                {{-- Verwijderen --}}
-                                                <div x-data>
-                                                    <flux:button type="button" size="sm" variant="ghost"
-                                                        icon="trash" class="text-red-600!"
-                                                        x-on:click="$dispatch('open-delete-edition-modal', {
-                                    id: {{ $edition->id }},
-                                    name: @js($edition->edition_name),
-                                    url: @js(route('backend.catalogs.editions.destroy', [$catalog, $edition]))
-                                })">
-                                                        {{ __('Verwijderen') }}
+                                                @if (auth()->user()?->is_admin === true)
+                                                    {{-- Bewerken --}}
+                                                    <flux:button
+                                                        :href="route('backend.catalogs.editions.edit', [$catalog, $edition])"
+                                                        size="sm" variant="ghost" icon="pencil">
+                                                        {{ __('Bewerken') }}
                                                     </flux:button>
-                                                </div>
+
+                                                    {{-- Verwijderen --}}
+                                                    <form method="POST"
+                                                        action="{{ route('backend.catalogs.editions.destroy', [$catalog, $edition]) }}"
+                                                        onsubmit="event.preventDefault(); openDeleteModal(this);">
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <flux:button type="submit" size="sm" variant="ghost"
+                                                            icon="trash" class="text-red-600!">
+                                                            {{ __('Verwijderen') }}
+                                                        </flux:button>
+                                                    </form>
+                                                @endif
 
                                             </div>
 
@@ -207,63 +201,9 @@
 
         </section>
 
-        {{-- Bevestigingsvenster cataloguseditie verwijderen --}}
-        <section x-data="{
-            open: false,
-            editionName: '',
-            deleteUrl: ''
-        }"
-            x-on:open-delete-edition-modal.window="
-                editionName = $event.detail.name;
-                deleteUrl = $event.detail.url;
-                open = true;
-            "
-            x-on:keydown.escape.window="open = false">
-
-            <div x-cloak x-show="open" x-transition.opacity
-                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-                x-on:click.self="open = false" role="presentation">
-
-                <div role="dialog" aria-modal="true" aria-labelledby="delete-edition-title"
-                    class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-zinc-900">
-
-                    <flux:heading id="delete-edition-title" size="lg">
-                        {{ __('Cataloguseditie verwijderen') }}
-                    </flux:heading>
-
-                    <flux:text class="mt-3">
-                        {{ __('Weet je zeker dat je deze cataloguseditie wilt verwijderen?') }}
-                    </flux:text>
-
-                    <p class="mt-2 font-semibold text-zinc-900 dark:text-white" x-text="editionName"></p>
-
-                    <flux:text class="mt-3">
-                        {{ __('Deze actie kan niet ongedaan worden gemaakt.') }}
-                    </flux:text>
-
-                    <form method="POST" x-bind:action="deleteUrl" class="mt-6">
-                        @csrf
-                        @method('DELETE')
-
-                        <div class="flex flex-wrap justify-end gap-3">
-
-                            <flux:button type="button" variant="ghost" icon="x-mark" x-on:click="open = false">
-                                {{ __('Annuleren') }}
-                            </flux:button>
-
-                            <flux:button type="submit" variant="danger" icon="trash">
-                                {{ __('Verwijderen') }}
-                            </flux:button>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
-            </div>
-
-        </section>
+        @if (auth()->user()?->is_admin === true)
+            @include('components.delete-confirm-modal')
+        @endif
 
     </div>
 

@@ -67,6 +67,14 @@ class CollectibleCopy extends Model
     }
 
     /**
+     * @return HasMany<CollectibleCopyImage, $this>
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(CollectibleCopyImage::class);
+    }
+
+    /**
      * De vertalingen van de beschrijving van
      * bijzondere varianten en afwijkingen.
      *

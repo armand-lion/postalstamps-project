@@ -9,15 +9,9 @@
             </div>
         @endif
 
-        {{-- Foutmelding --}}
-        @if (session('error'))
-            <div
-                class="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
-                {{ session('error') }}
-            </div>
-        @endif
+        {{-- Succesmelding en foutmelding --}}
+        @include('partials.flash-messages')
 
-        {{-- Paginakop --}}
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <flux:heading size="xl">
@@ -34,20 +28,22 @@
                     {{ __('Terug naar overzicht') }}
                 </flux:button>
 
-                <flux:button :href="route('backend.themes.edit', $theme)" variant="primary">
-                    {{ __('Bewerken') }}
-                </flux:button>
-
-                {{-- Thema verwijderen --}}
-                <form method="POST" action="{{ route('backend.themes.destroy', $theme) }}" class="delete-confirm-form"
-                    onsubmit="event.preventDefault(); openDeleteModal(this);">
-                    @csrf
-                    @method('DELETE')
-
-                    <flux:button type="submit" variant="danger">
-                        {{ __('Verwijderen') }}
+                @if (auth()->user()?->is_admin === true)
+                    <flux:button :href="route('backend.themes.edit', $theme)" variant="primary">
+                        {{ __('Bewerken') }}
                     </flux:button>
-                </form>
+
+                    {{-- Thema verwijderen --}}
+                    <form method="POST" action="{{ route('backend.themes.destroy', $theme) }}" class="delete-confirm-form"
+                        onsubmit="event.preventDefault(); openDeleteModal(this);">
+                        @csrf
+                        @method('DELETE')
+
+                        <flux:button type="submit" variant="danger">
+                            {{ __('Verwijderen') }}
+                        </flux:button>
+                    </form>
+                @endif
 
             </div>
         </div>
@@ -143,5 +139,7 @@
 
     </div>
 
-    @include('components.delete-confirm-modal')
+    @if (auth()->user()?->is_admin === true)
+        @include('components.delete-confirm-modal')
+    @endif
 </x-layouts::app>

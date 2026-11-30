@@ -13,26 +13,15 @@
                 </flux:text>
             </div>
 
-            <flux:button :href="route('backend.themes.create')" variant="primary" icon="plus">
-                {{ __('Thema toevoegen') }}
-            </flux:button>
+            @if (auth()->user()?->is_admin === true)
+                <flux:button :href="route('backend.themes.create')" variant="primary" icon="plus">
+                    {{ __('Thema toevoegen') }}
+                </flux:button>
+            @endif
         </div>
 
-        {{-- Succesmelding --}}
-        @if (session('success'))
-            <div
-                class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        {{-- Foutmelding --}}
-        @if (session('error'))
-            <div
-                class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-                {{ session('error') }}
-            </div>
-        @endif
+        {{-- Succesmelding en foutmelding --}}
+        @include('partials.flash-messages')
 
         {{-- Overzicht --}}
         <div class="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
@@ -57,11 +46,13 @@
                         {{ __('Voeg een thema toe om te beginnen.') }}
                     </flux:text>
 
-                    <div class="mt-4">
-                        <flux:button :href="route('backend.themes.create')" variant="primary">
-                            {{ __('Eerste thema toevoegen') }}
-                        </flux:button>
-                    </div>
+                    @if (auth()->user()?->is_admin === true)
+                        <div class="mt-4">
+                            <flux:button :href="route('backend.themes.create')" variant="primary">
+                                {{ __('Eerste thema toevoegen') }}
+                            </flux:button>
+                        </div>
+                    @endif
                 </div>
             @else
                 <div class="overflow-x-auto">
@@ -106,10 +97,12 @@
                                                 {{ __('Bekijken') }}
                                             </flux:button>
 
-                                            <flux:button :href="route('backend.themes.edit', $theme)" size="sm"
-                                                variant="ghost" icon="pencil">
-                                                {{ __('Bewerken') }}
-                                            </flux:button>
+                                            @if (auth()->user()?->is_admin === true)
+                                                <flux:button :href="route('backend.themes.edit', $theme)" size="sm"
+                                                    variant="ghost" icon="pencil">
+                                                    {{ __('Bewerken') }}
+                                                </flux:button>
+                                            @endif
 
                                         </div>
                                     </td>

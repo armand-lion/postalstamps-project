@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Backend;
 
+use App\Enums\PersonalCollectionOperation;
 use App\Http\Controllers\Controller;
 use App\Models\AcquisitionMethod;
 use App\Models\Collectible;
@@ -9,11 +10,14 @@ use App\Models\CollectibleCopy;
 use App\Models\CollectibleType;
 use App\Models\Condition;
 use App\Models\Country;
+use App\Services\PersonalCollectionChangeHistoryService;
+use App\Services\PersonalCopyDeletionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
 
 class CollectibleCopyController extends Controller
 {
@@ -27,7 +31,9 @@ class CollectibleCopyController extends Controller
             ->with([
                 'collectible.collectibleType.translations',
                 'collectible.country.translations',
+                'collectible.images',
                 'condition.translations',
+                'images',
             ])
             ->latest()
             ->paginate(20);
@@ -88,8 +94,10 @@ class CollectibleCopyController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        PersonalCollectionChangeHistoryService $historyService
+    ): RedirectResponse {
         $validated = $request->validate([
             'collectible_id' => [
                 'required',
@@ -162,11 +170,30 @@ class CollectibleCopyController extends Controller
 
         unset($validated['translations']);
 
-        DB::transaction(function () use ($request, $validated, $translations) {
+        $user = $request->user();
 
-            $collectibleCopy = $request->user()
-                ->collectibleCopies()
-                ->create($validated);
+        DB::transaction(function () use ($user, $validated, $translations, $historyService) {
+
+            $batch = $historyService->createBatch(
+                $user,
+                PersonalCollectionOperation::Create
+            );
+
+            $collectibleCopy = $user->collectibleCopies()->create($validated);
+
+            if (! $collectibleCopy->exists) {
+                throw new RuntimeException(
+                    'Het persoonlijke verzamelobject kon niet worden aangemaakt.'
+                );
+            }
+
+            $collectibleCopy->refresh();
+
+            $historyService->recordCreation(
+                $batch,
+                $collectibleCopy,
+                $collectibleCopy
+            );
 
             if ($collectibleCopy->is_variant) {
 
@@ -180,12 +207,28 @@ class CollectibleCopyController extends Controller
                         continue;
                     }
 
-                    $collectibleCopy->translations()->create([
+                    $translation = $collectibleCopy->translations()->create([
                         'locale' => $locale,
                         'variant_description' => $description,
                     ]);
+
+                    if (! $translation->exists) {
+                        throw new RuntimeException(
+                            'De variant vertaling kon niet worden aangemaakt.'
+                        );
+                    }
+
+                    $translation->refresh();
+
+                    $historyService->recordCreation(
+                        $batch,
+                        $collectibleCopy,
+                        $translation
+                    );
                 }
             }
+
+            $historyService->finalizeBatch($batch);
         });
 
         return redirect()
@@ -218,6 +261,7 @@ class CollectibleCopyController extends Controller
             'collectible',
             'condition',
             'translations',
+            'images',
         ]);
 
         $collectibles = Collectible::query()
@@ -267,8 +311,11 @@ class CollectibleCopyController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, CollectibleCopy $collectibleCopy): RedirectResponse
-    {
+    public function update(
+        Request $request,
+        CollectibleCopy $collectibleCopy,
+        PersonalCollectionChangeHistoryService $historyService
+    ): RedirectResponse {
         abort_unless(
             $collectibleCopy->user_id === $request->user()->id,
             403
@@ -346,12 +393,59 @@ class CollectibleCopyController extends Controller
 
         unset($validated['translations']);
 
-        DB::transaction(function () use ($collectibleCopy, $validated, $translations) {
+        $user = $request->user();
 
-            $collectibleCopy->update($validated);
+        DB::transaction(function () use ($user, $collectibleCopy, $validated, $translations, $historyService) {
+
+            $collectibleCopy = $user->collectibleCopies()
+                ->whereKey($collectibleCopy->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $batch = $historyService->createBatch(
+                $user,
+                PersonalCollectionOperation::Update
+            );
+
+            $before = $historyService->snapshot($collectibleCopy);
+
+            if (! $collectibleCopy->update($validated)) {
+                throw new RuntimeException(
+                    'Het persoonlijke verzamelobject kon niet worden bijgewerkt.'
+                );
+            }
+
+            $collectibleCopy->refresh();
+
+            $historyService->recordUpdate(
+                $batch,
+                $collectibleCopy,
+                $collectibleCopy,
+                $before
+            );
 
             if (! $collectibleCopy->is_variant) {
-                $collectibleCopy->translations()->delete();
+
+                $existingTranslations = $collectibleCopy->translations()
+                    ->lockForUpdate()
+                    ->get();
+
+                foreach ($existingTranslations as $translation) {
+
+                    $historyService->recordDeletion(
+                        $batch,
+                        $collectibleCopy,
+                        $translation
+                    );
+
+                    if (! $translation->delete()) {
+                        throw new RuntimeException(
+                            'De variantvertaling kon niet worden verwijderd.'
+                        );
+                    }
+                }
+
+                $historyService->finalizeBatch($batch);
 
                 return;
             }
@@ -362,20 +456,76 @@ class CollectibleCopyController extends Controller
                     $translations[$locale]['variant_description'] ?? ''
                 );
 
+                $translation = $collectibleCopy->translations()
+                    ->where('locale', $locale)
+                    ->lockForUpdate()
+                    ->first();
+
                 if ($description === '') {
-                    $collectibleCopy->translations()
-                        ->where('locale', $locale)
-                        ->delete();
+
+                    if ($translation !== null) {
+
+                        $historyService->recordDeletion(
+                            $batch,
+                            $collectibleCopy,
+                            $translation
+                        );
+
+                        if (! $translation->delete()) {
+                            throw new RuntimeException(
+                                'De variant vertaling kon niet worden verwijderd.'
+                            );
+                        }
+                    }
 
                     continue;
                 }
 
-                $collectibleCopy->translations()->updateOrCreate(
-                    ['locale' => $locale],
-                    ['variant_description' => $description]
+                if ($translation === null) {
+
+                    $translation = $collectibleCopy->translations()->create([
+                        'locale' => $locale,
+                        'variant_description' => $description,
+                    ]);
+
+                    if (! $translation->exists) {
+                        throw new RuntimeException(
+                            'De variant vertaling kon niet worden aangemaakt.'
+                        );
+                    }
+
+                    $translation->refresh();
+
+                    $historyService->recordCreation(
+                        $batch,
+                        $collectibleCopy,
+                        $translation
+                    );
+
+                    continue;
+                }
+
+                $beforeTranslation = $historyService->snapshot($translation);
+
+                if (! $translation->update([
+                    'variant_description' => $description,
+                ])) {
+                    throw new RuntimeException(
+                        'De variant vertaling kon niet worden bijgewerkt.'
+                    );
+                }
+
+                $translation->refresh();
+
+                $historyService->recordUpdate(
+                    $batch,
+                    $collectibleCopy,
+                    $translation,
+                    $beforeTranslation
                 );
             }
 
+            $historyService->finalizeBatch($batch);
         });
 
         return redirect()
@@ -389,14 +539,16 @@ class CollectibleCopyController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(CollectibleCopy $collectibleCopy): RedirectResponse
-    {
+    public function destroy(
+        CollectibleCopy $collectibleCopy,
+        PersonalCopyDeletionService $deletionService
+    ): RedirectResponse {
         abort_unless(
             $collectibleCopy->user_id === auth()->id(),
             404
         );
 
-        $collectibleCopy->delete();
+        $deletionService->delete($collectibleCopy, auth()->user());
 
         return redirect()
             ->route('backend.collectible-copies.index')

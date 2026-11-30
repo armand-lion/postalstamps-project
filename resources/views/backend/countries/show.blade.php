@@ -18,9 +18,11 @@
                     {{ __('Terug naar overzicht') }}
                 </flux:button>
 
-                <flux:button :href="route('backend.countries.edit', $country)" variant="primary" icon="pencil">
-                    {{ __('Bewerken') }}
-                </flux:button>
+                @if (auth()->user()?->is_admin === true)
+                    <flux:button :href="route('backend.countries.edit', $country)" variant="primary" icon="pencil">
+                        {{ __('Bewerken') }}
+                    </flux:button>
+                @endif
             </div>
         </div>
 
@@ -257,9 +259,11 @@
                 {{ __('Terug naar overzicht') }}
             </flux:button>
 
-            <flux:button :href="route('backend.countries.edit', $country)" variant="primary" icon="pencil">
-                {{ __('Land of gebied bewerken') }}
-            </flux:button>
+            @if (auth()->user()?->is_admin === true)
+                <flux:button :href="route('backend.countries.edit', $country)" variant="primary" icon="pencil">
+                    {{ __('Land of gebied bewerken') }}
+                </flux:button>
+            @endif
         </div>
 
     </div>

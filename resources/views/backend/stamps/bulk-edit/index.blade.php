@@ -25,6 +25,7 @@
 
         </div>
 
+        {{-- Succesmelding en foutmelding --}}
         @include('partials.flash-messages')
 
         <div>

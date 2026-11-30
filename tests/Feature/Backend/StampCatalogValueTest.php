@@ -132,7 +132,7 @@ test('een conditie met cataloguswaarden mag niet worden verwijderd', function ()
 test('de backend verwijdert een lege cataloguswaarde via catalogusedities', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -242,7 +242,7 @@ test('de backend verwijdert een lege cataloguswaarde via catalogusedities', func
 test('de backend maakt een nieuwe catalogusvermelding met meerdere waarden aan', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -345,7 +345,7 @@ test('de backend maakt een nieuwe catalogusvermelding met meerdere waarden aan',
 test('de backend werkt bestaande cataloguswaarden via catalogusedities bij', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -463,7 +463,7 @@ test('de backend werkt bestaande cataloguswaarden via catalogusedities bij', fun
 test('de backend weigert ongeldige cataloguswaarden via catalogusedities', function (string $invalidValue) {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -538,7 +538,7 @@ test('de backend weigert ongeldige cataloguswaarden via catalogusedities', funct
 test('de backend weigert een niet-toegestane waarderingscategorie via catalogusedities', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -617,7 +617,7 @@ test('de backend weigert een niet-toegestane waarderingscategorie via cataloguse
 test('de backend weigert een cataloguswaarde buiten de toegestane uitgiftejaren', function (int $issueYear) {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $stamp = Stamp::factory()->create([
         'issue_year' => $issueYear,
@@ -695,7 +695,7 @@ test('de backend weigert een cataloguswaarde buiten de toegestane uitgiftejaren'
 test('de backend accepteert cataloguswaarden op de grensjaren', function (int $issueYear) {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     $stamp = Stamp::factory()->create([
         'issue_year' => $issueYear,
@@ -782,7 +782,7 @@ test('de backend accepteert cataloguswaarden op de grensjaren', function (int $i
 test('de backend weigert een cataloguswaarde voor een ander land', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     // Maak twee verschillende landen aan.
     $countryA = Country::factory()->create();
@@ -868,7 +868,7 @@ test('de backend weigert een cataloguswaarde voor een ander land', function () {
 test('de backend accepteert een cataloguswaarde voor het juiste land', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     // Maak twee verschillende landen aan.
     $countryA = Country::factory()->create();
@@ -964,7 +964,7 @@ test('de backend accepteert een cataloguswaarde voor het juiste land', function 
 test('de backend weigert een cataloguseditie van een ander land', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
 
     // Maak twee verschillende landen aan.
     $countryA = Country::factory()->create();
@@ -1032,7 +1032,7 @@ test('de backend weigert een cataloguseditie van een ander land', function () {
 test('de backend slaat een volledig lege niet-gekoppelde cataloguseditie over', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -1091,7 +1091,7 @@ test('de backend slaat een volledig lege niet-gekoppelde cataloguseditie over', 
 test('de backend weigert cataloguswaarden zonder catalogusnummer bij een nieuwe koppeling', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -1164,7 +1164,7 @@ test('de backend weigert cataloguswaarden zonder catalogusnummer bij een nieuwe 
 test('de backend behoudt een bestaand catalogusnummer wanneer het veld leeg is', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -1261,7 +1261,7 @@ test('de backend behoudt een bestaand catalogusnummer wanneer het veld leeg is',
 test('de backend behoudt een bestaande cataloguskoppeling bij volledig lege invoer', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([
@@ -1326,7 +1326,7 @@ test('de backend behoudt een bestaande cataloguskoppeling bij volledig lege invo
 test('de backend slaat meerdere catalogusedities tegelijk correct op', function () {
     app()->setLocale('nl');
 
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $stamp = Stamp::factory()->create();
 
     $catalog = Catalog::create([

@@ -18,6 +18,14 @@ new class extends Component {
         'other_issuer' => 'Overige postzegeluitgever',
     ];
 
+    /**
+     * Controleer bij iedere Livewire-aanvraag de administratorrechten.
+     */
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->is_admin === true, 403, __('Je hebt geen toestemming om deze pagina te bekijken.'));
+    }
+
     public function getEntityTypesProperty(): array
     {
         return self::ENTITY_TYPES;

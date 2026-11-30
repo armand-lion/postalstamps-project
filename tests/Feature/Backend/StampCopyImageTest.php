@@ -16,7 +16,7 @@ class StampCopyImageTest extends TestCase
 
     public function test_een_afbeelding_kan_worden_toegevoegd_aan_een_verzamelexemplaar(): void
     {
-        Storage::fake('public');
+        Storage::fake('personal-images');
 
         $user = User::factory()->create();
 
@@ -49,7 +49,7 @@ class StampCopyImageTest extends TestCase
 
         $storedImage = $stampCopy->images()->firstOrFail();
 
-        Storage::disk('public')->assertExists($storedImage->path);
+        Storage::disk('personal-images')->assertExists($storedImage->path);
 
         $this->assertStringStartsWith(
             'stamp-copies/'
@@ -62,7 +62,7 @@ class StampCopyImageTest extends TestCase
 
     public function test_een_afbeelding_van_een_verzamelexemplaar_kan_worden_vervangen(): void
     {
-        Storage::fake('public');
+        Storage::fake('personal-images');
 
         $user = User::factory()->create();
 
@@ -77,7 +77,7 @@ class StampCopyImageTest extends TestCase
         // Bestaande afbeelding opslaan.
         $oldPath = UploadedFile::fake()
             ->image('oude-afbeelding.jpg')
-            ->store('stamp-copies', 'public');
+            ->store('stamp-copies', 'personal-images');
 
         $stampCopyImage = $stampCopy->images()->create([
             'path' => $oldPath,
@@ -86,7 +86,7 @@ class StampCopyImageTest extends TestCase
             'is_primary' => false,
         ]);
 
-        Storage::disk('public')->assertExists($oldPath);
+        Storage::disk('personal-images')->assertExists($oldPath);
 
         // Bestaande afbeelding vervangen.
         $response = $this->actingAs($user)->put(
@@ -118,7 +118,7 @@ class StampCopyImageTest extends TestCase
         ]);
 
         // De nieuwe afbeelding moet bestaan.
-        Storage::disk('public')->assertExists($stampCopyImage->path);
+        Storage::disk('personal-images')->assertExists($stampCopyImage->path);
 
         // De nieuwe afbeelding moet in de juiste map staan.
         $this->assertStringStartsWith(
@@ -130,12 +130,12 @@ class StampCopyImageTest extends TestCase
         );
 
         // De oude afbeelding moet verwijderd zijn.
-        Storage::disk('public')->assertMissing($oldPath);
+        Storage::disk('personal-images')->assertMissing($oldPath);
     }
 
     public function test_een_afbeelding_van_een_verzamelexemplaar_kan_worden_verwijderd(): void
     {
-        Storage::fake('public');
+        Storage::fake('personal-images');
 
         $user = User::factory()->create();
 
@@ -150,7 +150,7 @@ class StampCopyImageTest extends TestCase
         // Afbeelding opslaan.
         $path = UploadedFile::fake()
             ->image('mijn-postzegel.jpg')
-            ->store('stamp-copies', 'public');
+            ->store('stamp-copies', 'personal-images');
 
         $stampCopyImage = $stampCopy->images()->create([
             'path' => $path,
@@ -159,7 +159,7 @@ class StampCopyImageTest extends TestCase
             'is_primary' => false,
         ]);
 
-        Storage::disk('public')->assertExists($path);
+        Storage::disk('personal-images')->assertExists($path);
 
         // Afbeelding verwijderen via de backend.
         $response = $this->actingAs($user)->delete(
@@ -181,7 +181,7 @@ class StampCopyImageTest extends TestCase
         ]);
 
         // Het afbeeldingsbestand moet verwijderd zijn.
-        Storage::disk('public')->assertMissing($path);
+        Storage::disk('personal-images')->assertMissing($path);
 
         // Het verzamelexemplaar zelf moet behouden blijven.
         $this->assertDatabaseHas('stamp_copies', [
@@ -191,7 +191,7 @@ class StampCopyImageTest extends TestCase
 
     public function test_een_afbeelding_van_een_ander_verzamelexemplaar_kan_niet_worden_gewijzigd(): void
     {
-        Storage::fake('public');
+        Storage::fake('personal-images');
 
         $user = User::factory()->create();
 
@@ -212,7 +212,7 @@ class StampCopyImageTest extends TestCase
         // Afbeelding koppelen aan het eerste verzamelexemplaar.
         $path = UploadedFile::fake()
             ->image('origineel.jpg')
-            ->store('stamp-copies', 'public');
+            ->store('stamp-copies', 'personal-images');
 
         $image = $firstCopy->images()->create([
             'path' => $path,
@@ -246,12 +246,12 @@ class StampCopyImageTest extends TestCase
         ]);
 
         // Het oorspronkelijke afbeeldingsbestand moet blijven bestaan.
-        Storage::disk('public')->assertExists($path);
+        Storage::disk('personal-images')->assertExists($path);
     }
 
     public function test_een_afbeelding_van_een_ander_verzamelexemplaar_kan_niet_worden_verwijderd(): void
     {
-        Storage::fake('public');
+        Storage::fake('personal-images');
 
         $user = User::factory()->create();
 
@@ -272,7 +272,7 @@ class StampCopyImageTest extends TestCase
         // Afbeelding koppelen aan het eerste verzamelexemplaar.
         $path = UploadedFile::fake()
             ->image('origineel.jpg')
-            ->store('stamp-copies', 'public');
+            ->store('stamp-copies', 'personal-images');
 
         $image = $firstCopy->images()->create([
             'path' => $path,
@@ -300,12 +300,12 @@ class StampCopyImageTest extends TestCase
         ]);
 
         // Het afbeeldingsbestand moet blijven bestaan.
-        Storage::disk('public')->assertExists($path);
+        Storage::disk('personal-images')->assertExists($path);
     }
 
     public function test_een_ongeldig_afbeeldingsbestand_wordt_geweigerd(): void
     {
-        Storage::fake('public');
+        Storage::fake('personal-images');
 
         $user = User::factory()->create();
 
@@ -339,13 +339,13 @@ class StampCopyImageTest extends TestCase
         // Er mogen geen bestanden zijn opgeslagen.
         $this->assertSame(
             [],
-            Storage::disk('public')->allFiles()
+            Storage::disk('personal-images')->allFiles()
         );
     }
 
     public function test_een_gebruiker_kan_geen_afbeelding_toevoegen_aan_het_verzamelexemplaar_van_een_andere_gebruiker(): void
     {
-        Storage::fake('public');
+        Storage::fake('personal-images');
 
         $owner = User::factory()->create();
 
@@ -374,13 +374,13 @@ class StampCopyImageTest extends TestCase
 
         $this->assertSame(
             [],
-            Storage::disk('public')->allFiles()
+            Storage::disk('personal-images')->allFiles()
         );
     }
 
     public function test_een_gebruiker_kan_geen_afbeelding_van_een_andere_gebruiker_wijzigen(): void
     {
-        Storage::fake('public');
+        Storage::fake('personal-images');
 
         $owner = User::factory()->create();
 
@@ -397,7 +397,7 @@ class StampCopyImageTest extends TestCase
         // Een bestaande afbeelding van gebruiker A opslaan.
         $path = UploadedFile::fake()
             ->image('origineel.jpg')
-            ->store('stamp-copies', 'public');
+            ->store('stamp-copies', 'personal-images');
 
         $image = $stampCopy->images()->create([
             'path' => $path,
@@ -430,12 +430,12 @@ class StampCopyImageTest extends TestCase
         ]);
 
         // Het oorspronkelijke afbeeldingsbestand moet blijven bestaan.
-        Storage::disk('public')->assertExists($path);
+        Storage::disk('personal-images')->assertExists($path);
     }
 
     public function test_een_gebruiker_kan_geen_afbeelding_van_een_andere_gebruiker_verwijderen(): void
     {
-        Storage::fake('public');
+        Storage::fake('personal-images');
 
         $owner = User::factory()->create();
 
@@ -452,7 +452,7 @@ class StampCopyImageTest extends TestCase
         // Een bestaande afbeelding van gebruiker A opslaan.
         $path = UploadedFile::fake()
             ->image('origineel.jpg')
-            ->store('stamp-copies', 'public');
+            ->store('stamp-copies', 'personal-images');
 
         $image = $stampCopy->images()->create([
             'path' => $path,
@@ -481,6 +481,6 @@ class StampCopyImageTest extends TestCase
         ]);
 
         // Het oorspronkelijke afbeeldingsbestand moet blijven bestaan.
-        Storage::disk('public')->assertExists($path);
+        Storage::disk('personal-images')->assertExists($path);
     }
 }

@@ -23,13 +23,19 @@
                     {{ __('Terug naar overzicht') }}
                 </flux:button>
 
-                <flux:button :href="route('backend.collectibles.edit', $collectible)" variant="primary" icon="pencil"
-                    class="bg-brown-2!">
-                    {{ __('Bewerken') }}
-                </flux:button>
+                @if (auth()->user()?->is_admin === true)
+                    <flux:button :href="route('backend.collectibles.edit', $collectible)" variant="primary" icon="pencil"
+                        class="bg-brown-2!">
+                        {{ __('Bewerken') }}
+                    </flux:button>
+                @endif
 
             </div>
         </div>
+
+        {{-- Succesmelding en foutmelding --}}
+        @include('partials.flash-messages')
+
 
         {{-- Algemene gegevens --}}
         <div class="rounded-xl border border-theme-accent-1 bg-brown-6 p-5">

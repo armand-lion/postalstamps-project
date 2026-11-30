@@ -31,12 +31,12 @@
                         {{ __('Bulkbewerking') }}
 
                     </flux:button>
-                @endif
 
-                <flux:button :href="route('backend.stamps.create')" variant="primary" icon="plus"
-                    class="bg-brown-2 hover:bg-brown-1">
-                    {{ __('Postzegel toevoegen') }}
-                </flux:button>
+                    <flux:button :href="route('backend.stamps.create')" variant="primary" icon="plus"
+                        class="bg-brown-2 hover:bg-brown-1">
+                        {{ __('Postzegel toevoegen') }}
+                    </flux:button>
+                @endif
 
             </div>
         </div>
@@ -69,11 +69,13 @@
                         {{ __('Voeg een postzegel toe of pas de filters aan.') }}
                     </flux:text>
 
-                    <div class="mt-4">
-                        <flux:button :href="route('backend.stamps.create')" variant="primary">
-                            {{ __('Eerste postzegel toevoegen') }}
-                        </flux:button>
-                    </div>
+                    @if (auth()->user()?->is_admin === true)
+                        <div class="mt-4">
+                            <flux:button :href="route('backend.stamps.create')" variant="primary">
+                                {{ __('Eerste postzegel toevoegen') }}
+                            </flux:button>
+                        </div>
+                    @endif
                 </div>
             @else
                 <div class="overflow-x-auto">
@@ -223,24 +225,27 @@
                                                 {{ __('Bekijken') }}
                                             </flux:button>
 
-                                            {{-- Bewerken --}}
-                                            <flux:button :href="route('backend.stamps.edit', $stamp)" size="sm"
-                                                variant="ghost" icon="pencil">
-                                                {{ __('Bewerken') }}
-                                            </flux:button>
-
-                                            {{-- Verwijderen --}}
-                                            <form method="POST" action="{{ route('backend.stamps.destroy', $stamp) }}"
-                                                class="delete-confirm-form">
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <flux:button type="button" size="sm" variant="ghost"
-                                                    icon="trash" class="text-red-600 dark:text-red-400"
-                                                    onclick="openDeleteModal(this.closest('form'))">
-                                                    {{ __('Verwijderen') }}
+                                            @if (auth()->user()?->is_admin === true)
+                                                {{-- Bewerken --}}
+                                                <flux:button :href="route('backend.stamps.edit', $stamp)" size="sm"
+                                                    variant="ghost" icon="pencil">
+                                                    {{ __('Bewerken') }}
                                                 </flux:button>
-                                            </form>
+
+                                                {{-- Verwijderen --}}
+                                                <form method="POST"
+                                                    action="{{ route('backend.stamps.destroy', $stamp) }}"
+                                                    class="delete-confirm-form">
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <flux:button type="button" size="sm" variant="ghost"
+                                                        icon="trash" class="text-red-600 dark:text-red-400"
+                                                        onclick="openDeleteModal(this.closest('form'))">
+                                                        {{ __('Verwijderen') }}
+                                                    </flux:button>
+                                                </form>
+                                            @endif
 
                                         </div>
                                     </td>
@@ -258,7 +263,9 @@
         </div>
     </div>
 
-    @include('components.delete-confirm-modal')
+    @if (auth()->user()?->is_admin === true)
+        @include('components.delete-confirm-modal')
+    @endif
 
     <script>
         const catalogSelect = document.querySelector('select[name="catalog_id"]');

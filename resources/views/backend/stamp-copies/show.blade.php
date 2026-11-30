@@ -2,12 +2,8 @@
 
     <div class="flex flex-col gap-6 p-4 md:p-6">
 
-        {{-- Succesmelding --}}
-        @if (session('success'))
-            <div role="status" class="rounded-lg border border-green-300 bg-green-50 p-4 text-sm text-green-800">
-                {{ session('success') }}
-            </div>
-        @endif
+        {{-- Succes of fout melding --}}
+        @include('partials.flash-messages')
 
         {{-- Validatiefouten --}}
         @if ($errors->any())
@@ -483,7 +479,7 @@
                         <div class="rounded-lg border border-theme-accent-1 bg-brown-6 p-4">
 
                             {{-- Afbeelding --}}
-                            <img src="{{ asset('storage/' . $image->path) }}"
+                            <img src="{{ route('backend.stamp-copies.images.show', [$stampCopy, $image]) }}"
                                 alt="{{ $image->alt_text ?: __('Afbeelding van mijn postzegel') }}"
                                 class="h-64 w-full rounded-lg object-contain" loading="lazy" />
 

@@ -14,7 +14,7 @@ beforeEach(function () {
 
     // Maak een gewone gebruiker zonder beheerdersrechten aan.
     $this->user = User::factory()->create([
-        'is_admin' => false,
+        'is_admin' => true,
     ]);
 
     // Maak een testland aan.
@@ -80,17 +80,19 @@ test('een niet-ingelogde bezoeker wordt doorgestuurd naar de inlogpagina bij bul
     $response->assertRedirect(route('login'));
 });
 
-test('een ingelogde gewone gebruiker kan de bulkbewerkingspagina openen', function () {
-    // Open de bulkbewerkingspagina als ingelogde gewone gebruiker.
+test('een ingelogde gewone gebruiker kan de bulkbewerkingspagina niet openen', function () {
+    $user = User::factory()->create([
+        'is_admin' => false,
+    ]);
+
     $response = $this
-        ->actingAs($this->user)
+        ->actingAs($user)
         ->get(route('backend.catalogs.editions.bulk-edit', [
             $this->catalog,
             $this->edition,
         ]));
 
-    // Controleer of de bulkbewerkingspagina succesvol wordt weergegeven.
-    $response->assertOk();
+    $response->assertForbidden();
 });
 
 test('een ingelogde beheerder kan de bulkbewerkingspagina openen', function () {
@@ -149,8 +151,40 @@ test('een niet-ingelogde bezoeker kan geen bulkbewerking opslaan', function () {
     $this->assertDatabaseCount('catalog_change_logs', 0);
 });
 
-test('een ingelogde gewone gebruiker kan via een bulkbewerking een catalogusnummer en cataloguswaarde aanmaken', function () {
-    // Sla een catalogusnummer en cataloguswaarde op als gewone gebruiker.
+test('een ingelogde gewone gebruiker kan geen bulkbewerking opslaan', function () {
+    $user = User::factory()->create([
+        'is_admin' => false,
+    ]);
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(
+            route('backend.catalogs.editions.bulk-update', [
+                $this->catalog,
+                $this->edition,
+            ]),
+            [
+                'stamps' => [
+                    $this->stamp->id => [
+                        'catalog_number' => 'TEST-001',
+                        'values' => [
+                            $this->condition->id => '12.50',
+                        ],
+                    ],
+                ],
+            ]
+        );
+
+    $response->assertForbidden();
+
+    $this->assertDatabaseCount('stamp_catalog_entries', 0);
+    $this->assertDatabaseCount('stamp_catalog_values', 0);
+    $this->assertDatabaseCount('catalog_change_batches', 0);
+    $this->assertDatabaseCount('catalog_change_logs', 0);
+});
+
+test('een ingelogde beheerder kan via een bulkbewerking een catalogusnummer en cataloguswaarde aanmaken', function () {
+    // Sla een catalogusnummer en cataloguswaarde op als beheerder.
     $response = $this
         ->actingAs($this->user)
         ->patch(

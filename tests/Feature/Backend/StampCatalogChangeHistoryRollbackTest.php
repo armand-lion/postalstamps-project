@@ -33,7 +33,7 @@ beforeEach(function () {
 
     $this->user = User::factory()->create([
         'name' => 'Testgebruiker catalogusgeschiedenis rollback',
-        'is_admin' => false,
+        'is_admin' => true,
     ]);
 
     $this->otherUser = User::factory()->create([

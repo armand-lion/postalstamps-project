@@ -1,9 +1,15 @@
 <?php
 
+use App\Enums\PersonalCollectionChangeAction;
+use App\Enums\PersonalCollectionCopyType;
+use App\Enums\PersonalCollectionEntityType;
+use App\Enums\PersonalCollectionOperation;
 use App\Models\Collectible;
 use App\Models\CollectibleType;
 use App\Models\Condition;
 use App\Models\Country;
+use App\Models\PersonalCollectionChangeBatch;
+use App\Models\PersonalCollectionChangeLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -52,6 +58,33 @@ test('een gebruiker kan een verzamelobject aan de persoonlijke verzameling toevo
         'quantity' => 3,
         'is_variant' => false,
     ]);
+
+    $collectibleCopy = $user->collectibleCopies()->sole();
+
+    $this->assertDatabaseCount('personal_collection_change_batches', 1);
+    $this->assertDatabaseCount('personal_collection_change_logs', 1);
+
+    $batch = PersonalCollectionChangeBatch::sole();
+
+    expect($batch->user_id)->toBe($user->id)
+        ->and($batch->operation)->toBe(PersonalCollectionOperation::Create)
+        ->and($batch->copy_count)->toBe(1);
+
+    $log = PersonalCollectionChangeLog::sole();
+
+    expect($log->personal_collection_change_batch_id)->toBe($batch->id)
+        ->and($log->copy_type)->toBe(PersonalCollectionCopyType::CollectibleCopy)
+        ->and($log->copy_id)->toBe($collectibleCopy->id)
+        ->and($log->object_id)->toBe($collectible->id)
+        ->and($log->object_name)->toBe('Test FDC')
+        ->and($log->entity_type)->toBe(PersonalCollectionEntityType::Copy)
+        ->and($log->entity_id)->toBe($collectibleCopy->id)
+        ->and($log->action)->toBe(PersonalCollectionChangeAction::Created)
+        ->and($log->old_values)->toBeNull()
+        ->and($log->new_values['collectible_id'])->toBe($collectible->id)
+        ->and($log->new_values['condition_id'])->toBe($condition->id)
+        ->and($log->new_values['quantity'])->toBe(3)
+        ->and($log->new_values['is_variant'])->toBeFalse();
 });
 
 test('een gebruiker kan een verzamelexemplaar van een verzamelobject wijzigen', function () {
@@ -106,6 +139,36 @@ test('een gebruiker kan een verzamelexemplaar van een verzamelobject wijzigen', 
         'id' => $collectibleCopy->id,
         'user_id' => $user->id,
         'collectible_id' => $collectible->id,
+        'condition_id' => $newCondition->id,
+        'quantity' => 5,
+    ]);
+
+    $this->assertDatabaseCount('personal_collection_change_batches', 1);
+    $this->assertDatabaseCount('personal_collection_change_logs', 1);
+
+    $batch = PersonalCollectionChangeBatch::sole();
+
+    expect($batch->user_id)->toBe($user->id)
+        ->and($batch->operation)->toBe(PersonalCollectionOperation::Update)
+        ->and($batch->copy_count)->toBe(1);
+
+    $log = PersonalCollectionChangeLog::sole();
+
+    expect($log->personal_collection_change_batch_id)->toBe($batch->id)
+        ->and($log->copy_type)->toBe(PersonalCollectionCopyType::CollectibleCopy)
+        ->and($log->copy_id)->toBe($collectibleCopy->id)
+        ->and($log->object_id)->toBe($collectible->id)
+        ->and($log->object_name)->toBe('Test FDC')
+        ->and($log->entity_type)->toBe(PersonalCollectionEntityType::Copy)
+        ->and($log->entity_id)->toBe($collectibleCopy->id)
+        ->and($log->action)->toBe(PersonalCollectionChangeAction::Updated);
+
+    expect($log->old_values)->toEqual([
+        'condition_id' => $condition->id,
+        'quantity' => 1,
+    ]);
+
+    expect($log->new_values)->toEqual([
         'condition_id' => $newCondition->id,
         'quantity' => 5,
     ]);
@@ -729,6 +792,31 @@ test('een gebruiker kan een eigen verzamelexemplaar verwijderen', function () {
         'id' => $collectible->id,
         'name' => 'Test FDC',
     ]);
+
+    $this->assertDatabaseCount('personal_collection_change_batches', 1);
+    $this->assertDatabaseCount('personal_collection_change_logs', 1);
+
+    $batch = PersonalCollectionChangeBatch::sole();
+
+    expect($batch->user_id)->toBe($user->id)
+        ->and($batch->operation)->toBe(PersonalCollectionOperation::Delete)
+        ->and($batch->copy_count)->toBe(1);
+
+    $log = PersonalCollectionChangeLog::sole();
+
+    expect($log->personal_collection_change_batch_id)->toBe($batch->id)
+        ->and($log->copy_type)->toBe(PersonalCollectionCopyType::CollectibleCopy)
+        ->and($log->copy_id)->toBe($collectibleCopy->id)
+        ->and($log->object_id)->toBe($collectible->id)
+        ->and($log->object_name)->toBe('Test FDC')
+        ->and($log->entity_type)->toBe(PersonalCollectionEntityType::Copy)
+        ->and($log->entity_id)->toBe($collectibleCopy->id)
+        ->and($log->action)->toBe(PersonalCollectionChangeAction::Deleted)
+        ->and($log->old_values['collectible_id'])->toBe($collectible->id)
+        ->and($log->old_values['condition_id'])->toBe($condition->id)
+        ->and($log->old_values['quantity'])->toBe(1)
+        ->and($log->old_values['is_variant'])->toBeFalse()
+        ->and($log->new_values)->toBeNull();
 });
 
 test('een gebruiker kan het verzamelexemplaar van een andere gebruiker niet verwijderen', function () {

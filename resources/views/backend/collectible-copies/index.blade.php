@@ -37,6 +37,7 @@
 
                     <thead class="border-b border-theme-accent-1 dark:border-neutral-700">
                         <tr>
+                            <th class="px-4 py-3">{{ __('Afbeelding') }}</th>
                             <th class="px-4 py-3">{{ __('Verzamelobject') }}</th>
                             <th class="px-4 py-3">{{ __('Type') }}</th>
                             <th class="px-4 py-3">{{ __('Land') }}</th>
@@ -51,6 +52,38 @@
                             <tr
                                 class="border-b border-theme-accent-1 hover:bg-brown-5! dark:border-neutral-700 dark:hover:bg-brown-5!">
 
+                                {{-- Thumbnail --}}
+                                <td class="px-4 py-3">
+                                    @php
+                                        $personalImage =
+                                            $collectibleCopy->images->firstWhere('is_primary', true) ??
+                                            $collectibleCopy->images->first();
+
+                                        $catalogImage =
+                                            $collectibleCopy->collectible?->images?->firstWhere('is_primary', true) ??
+                                            $collectibleCopy->collectible?->images?->first();
+
+                                        $thumbnail = $personalImage ?? $catalogImage;
+
+                                        $imageUrl = $personalImage
+                                            ? route('backend.collectible-copies.images.show', [
+                                                $collectibleCopy,
+                                                $personalImage,
+                                            ])
+                                            : ($catalogImage
+                                                ? asset('storage/' . $catalogImage->path)
+                                                : null);
+                                    @endphp
+
+                                    @include('partials.image-thumbnail', [
+                                        'imageUrl' => $imageUrl,
+                                        'detailUrl' => route('backend.collectible-copies.edit', $collectibleCopy),
+                                        'altText' =>
+                                            $thumbnail?->alt_text ?: $collectibleCopy->collectible?->name ?? '',
+                                    ])
+                                </td>
+
+                                {{-- Naam verzamelobject --}}
                                 <td class="px-4 py-3">
                                     {{ $collectibleCopy->collectible?->name ?? '—' }}
                                 </td>
@@ -109,7 +142,7 @@
                         @empty
 
                             <tr>
-                                <td colspan="7" class="px-4 py-8 text-center">
+                                <td colspan="8" class="px-4 py-8 text-center">
 
                                     <flux:text>
                                         {{ __('Je hebt nog geen verzamelobjecten aan je verzameling toegevoegd.') }}
