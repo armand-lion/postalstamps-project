@@ -1,0 +1,427 @@
+<?php
+
+namespace App\Services;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use RuntimeException;
+
+class TimestampCorrectionRestoreVerificationService
+{
+    private const SCHEMA_VERSION = 1;
+
+    private const VERIFICATION_FILENAME = 'restore-verification.json';
+
+    public function __construct(
+        private readonly TimestampCorrectionFileService $fileService,
+    ) {}
+
+    private function validateRequiredKeys(
+        array $data,
+        array $expectedKeys,
+        string $context,
+    ): void {
+        $actualKeys = array_keys($data);
+
+        sort($actualKeys, SORT_STRING);
+        sort($expectedKeys, SORT_STRING);
+
+        if ($actualKeys !== $expectedKeys) {
+            throw new RuntimeException(
+                'Ontbrekende of onverwachte velden in '.$context.'.'
+            );
+        }
+    }
+
+    private function parseUtcTimestamp(
+        mixed $timestamp,
+    ): DateTimeImmutable {
+        if (! is_string($timestamp)) {
+            throw new RuntimeException(
+                'Ongeldig tijdstip in de herstelverificatie.'
+            );
+        }
+
+        $date = DateTimeImmutable::createFromFormat(
+            '!Y-m-d H:i:s',
+            $timestamp,
+            new DateTimeZone('UTC'),
+        );
+
+        if (
+            $date === false
+            || $date->format('Y-m-d H:i:s') !== $timestamp
+        ) {
+            throw new RuntimeException(
+                'Ongeldig UTC-tijdstip in de herstelverificatie.'
+            );
+        }
+
+        return $date;
+    }
+
+    private function validateVerificationMetadata(
+        array $manifest,
+        int $expectedTimestampCount,
+    ): void {
+        $verification = $manifest['restore_verification'];
+
+        $this->validateRequiredKeys(
+            $verification,
+            [
+                'status',
+                'verified_at',
+                'verified_by',
+                'restore_database_name',
+                'schema_matches',
+                'record_counts_match',
+                'foreign_keys_valid',
+                'timestamps_match',
+                'verified_timestamp_count',
+                'verification_report_sha256',
+            ],
+            'de herstelverificatiemetadata',
+        );
+
+        if ($verification['status'] !== 'verified') {
+            throw new RuntimeException(
+                'De herstelverificatie is niet succesvol afgerond.'
+            );
+        }
+
+        foreach ([
+            'verified_by',
+            'restore_database_name',
+        ] as $field) {
+            if (
+                ! is_string($verification[$field])
+                || trim($verification[$field]) === ''
+                || trim($verification[$field]) !== $verification[$field]
+                || mb_strlen($verification[$field]) > 255
+            ) {
+                throw new RuntimeException(
+                    'Ongeldige herstelverificatiemetadata: '.$field
+                );
+            }
+        }
+
+        if (
+            strcasecmp(
+                $verification['restore_database_name'],
+                $manifest['database_name'],
+            ) === 0
+        ) {
+            throw new RuntimeException(
+                'De hersteldatabase mag niet de oorspronkelijke database zijn.'
+            );
+        }
+
+        foreach ([
+            'schema_matches',
+            'record_counts_match',
+            'foreign_keys_valid',
+            'timestamps_match',
+        ] as $field) {
+            if ($verification[$field] !== true) {
+                throw new RuntimeException(
+                    'Een verplichte herstelcontrole is niet geslaagd: '.$field
+                );
+            }
+        }
+
+        if (
+            $expectedTimestampCount < 1
+            || ! is_int($verification['verified_timestamp_count'])
+            || $verification['verified_timestamp_count']
+                !== $expectedTimestampCount
+        ) {
+            throw new RuntimeException(
+                'Het aantal geverifieerde timestamps is ongeldig.'
+            );
+        }
+
+        if (
+            ! is_string($verification['verification_report_sha256'])
+            || ! preg_match(
+                '/^[a-f0-9]{64}$/D',
+                $verification['verification_report_sha256'],
+            )
+        ) {
+            throw new RuntimeException(
+                'De hash van het herstelverificatierapport is ongeldig.'
+            );
+        }
+
+        $createdAt = $this->parseUtcTimestamp(
+            $manifest['created_at'],
+        );
+
+        $verifiedAt = $this->parseUtcTimestamp(
+            $verification['verified_at'],
+        );
+
+        $now = new DateTimeImmutable(
+            'now',
+            new DateTimeZone('UTC'),
+        );
+
+        if (
+            $verifiedAt < $createdAt
+            || $verifiedAt > $now
+        ) {
+            throw new RuntimeException(
+                'Het herstelverificatietijdstip is chronologisch ongeldig.'
+            );
+        }
+    }
+
+    private function readVerificationReport(
+        string $backupPath,
+        string $expectedHash,
+    ): array {
+        $path = $backupPath.'/'.self::VERIFICATION_FILENAME;
+
+        $this->fileService->ensurePathHasNoSymlinks($path);
+
+        $this->fileService->ensureSecureFilePermissions($path);
+
+        if (! is_file($path)) {
+            throw new RuntimeException(
+                'Het herstelverificatierapport is geen regulier bestand.'
+            );
+        }
+
+        $content = file_get_contents($path);
+
+        if (
+            $content === false
+            || ! hash_equals(
+                $expectedHash,
+                hash('sha256', $content),
+            )
+        ) {
+            throw new RuntimeException(
+                'De integriteit van het herstelverificatierapport is ongeldig.'
+            );
+        }
+
+        $report = json_decode(
+            $content,
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+
+        if (! is_array($report)) {
+            throw new RuntimeException(
+                'Het herstelverificatierapport heeft een ongeldige structuur.'
+            );
+        }
+
+        return $report;
+    }
+
+    private function validateReportContext(
+        array $report,
+        array $manifest,
+    ): void {
+        $this->validateRequiredKeys(
+            $report,
+            [
+                'schema_version',
+                'document_type',
+                'backup_uuid',
+                'batch_uuid',
+                'purpose',
+                'connection_name',
+                'database_name',
+                'database_version',
+                'database_session_timezone',
+                'backup_created_at',
+                'files',
+                'status',
+                'verified_at',
+                'verified_by',
+                'restore_database_name',
+                'schema_matches',
+                'record_counts_match',
+                'foreign_keys_valid',
+                'timestamps_match',
+                'verified_timestamp_count',
+            ],
+            'het herstelverificatierapport',
+        );
+
+        if (
+            $report['schema_version'] !== self::SCHEMA_VERSION
+            || $report['document_type']
+                !== 'timestamp_correction_restore_verification'
+        ) {
+            throw new RuntimeException(
+                'Ongeldige versie of documentsoort van het herstelverificatierapport.'
+            );
+        }
+
+        foreach ([
+            'backup_uuid',
+            'batch_uuid',
+            'purpose',
+            'connection_name',
+            'database_name',
+            'database_version',
+            'database_session_timezone',
+        ] as $field) {
+            if ($report[$field] !== $manifest[$field]) {
+                throw new RuntimeException(
+                    'Het herstelverificatierapport wijkt af van het back-upmanifest: '
+                    .$field
+                );
+            }
+        }
+
+        if (
+            $report['backup_created_at']
+                !== $manifest['created_at']
+        ) {
+            throw new RuntimeException(
+                'Het oorspronkelijke back-uptijdstip komt niet overeen.'
+            );
+        }
+
+        $verification = $manifest['restore_verification'];
+
+        foreach ([
+            'status',
+            'verified_at',
+            'verified_by',
+            'restore_database_name',
+            'schema_matches',
+            'record_counts_match',
+            'foreign_keys_valid',
+            'timestamps_match',
+            'verified_timestamp_count',
+        ] as $field) {
+            if ($report[$field] !== $verification[$field]) {
+                throw new RuntimeException(
+                    'Het herstelverificatieresultaat wijkt af van het manifest: '
+                    .$field
+                );
+            }
+        }
+    }
+
+    private function validateReportFiles(
+        array $report,
+        array $manifest,
+    ): void {
+        if (! is_array($report['files'])) {
+            throw new RuntimeException(
+                'De bestandsmetadata in het herstelverificatierapport is ongeldig.'
+            );
+        }
+
+        $this->validateRequiredKeys(
+            $report['files'],
+            [
+                'database.sql',
+                'selected-timestamps.jsonl',
+            ],
+            'de geverifieerde back-upbestanden',
+        );
+
+        foreach ($report['files'] as $filename => $metadata) {
+            if (! is_array($metadata)) {
+                throw new RuntimeException(
+                    'Ongeldige verificatiemetadata voor '.$filename
+                );
+            }
+
+            $this->validateRequiredKeys(
+                $metadata,
+                ['sha256', 'size_bytes'],
+                'de verificatiemetadata van '.$filename,
+            );
+
+            $this->fileService->validateFileMetadata(
+                $metadata,
+            );
+
+            $expectedMetadata = $manifest['files'][$filename];
+
+            if (
+                $metadata['size_bytes']
+                    !== $expectedMetadata['size_bytes']
+                || ! hash_equals(
+                    $expectedMetadata['sha256'],
+                    $metadata['sha256'],
+                )
+            ) {
+                throw new RuntimeException(
+                    'De herstelverificatie hoort niet bij het exacte back-upbestand: '
+                    .$filename
+                );
+            }
+        }
+    }
+
+    public function validateRestoreVerification(
+        array $validatedBackup,
+        int $expectedTimestampCount,
+    ): array {
+        if (
+            ! is_array($validatedBackup['manifest'] ?? null)
+            || ! is_string($validatedBackup['backup_path'] ?? null)
+        ) {
+            throw new RuntimeException(
+                'De gevalideerde back-upgegevens ontbreken.'
+            );
+        }
+
+        $manifest = $validatedBackup['manifest'];
+
+        $backupPath = $validatedBackup['backup_path'];
+
+        if (
+            ! is_array($manifest['restore_verification'] ?? null)
+            || ! is_array($manifest['files'] ?? null)
+        ) {
+            throw new RuntimeException(
+                'De vereiste herstelverificatiegegevens ontbreken.'
+            );
+        }
+
+        $this->validateVerificationMetadata(
+            $manifest,
+            $expectedTimestampCount,
+        );
+
+        $expectedHash = $manifest['restore_verification']['verification_report_sha256'];
+
+        $report = $this->readVerificationReport(
+            $backupPath,
+            $expectedHash,
+        );
+
+        $this->validateReportContext(
+            $report,
+            $manifest,
+        );
+
+        $this->validateReportFiles(
+            $report,
+            $manifest,
+        );
+
+        $metadata = $this->fileService->calculateFileMetadata(
+            $backupPath.'/'.self::VERIFICATION_FILENAME,
+        );
+
+        if (! hash_equals($expectedHash, $metadata['sha256'])) {
+            throw new RuntimeException(
+                'Het herstelverificatierapport is tijdens de controle gewijzigd.'
+            );
+        }
+
+        return $report;
+    }
+}
