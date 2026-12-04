@@ -16,6 +16,9 @@ class TimestampClassificationService
         private readonly TimestampEvidenceVerificationService $evidenceVerificationService,
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     private function createEvidence(): array
     {
         return [
@@ -219,6 +222,9 @@ class TimestampClassificationService
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function createHistoricalEvidence(
         TimestampHistoricalEvidence $historicalEvidence
     ): array {

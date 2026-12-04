@@ -195,6 +195,9 @@ class TimestampCorrectionRecoveryService
         return $verifiedCount;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function recoverExecution(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,
@@ -244,6 +247,9 @@ class TimestampCorrectionRecoveryService
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function recoverReversion(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,
@@ -360,6 +366,9 @@ class TimestampCorrectionRecoveryService
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function recoverApprovalDocuments(
         TimestampCorrectionBatch $batch,
     ): array {
@@ -391,6 +400,9 @@ class TimestampCorrectionRecoveryService
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function recoverCancellationDocuments(
         TimestampCorrectionBatch $batch,
     ): array {
@@ -414,6 +426,9 @@ class TimestampCorrectionRecoveryService
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function recoverReversionDocuments(
         TimestampCorrectionBatch $batch,
     ): array {
@@ -475,6 +490,10 @@ class TimestampCorrectionRecoveryService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $result
+     * @return array<string, mixed>
+     */
     private function publishRecoveredDocuments(array $result): array
     {
         $path = match ($result['recovery_action']) {
@@ -519,6 +538,9 @@ class TimestampCorrectionRecoveryService
             ."Toelichting: {$notes}";
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function recover(
         string $connectionName,
         string $batchUuid,

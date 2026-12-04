@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\TimestampCorrectionFileService;
 use App\Services\TimestampCorrectionReportService;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -196,10 +197,9 @@ test('bestandsgrootte en SHA256-hash worden correct berekend', function () {
 });
 
 test('ongeldige bestandsmetadata wordt geweigerd', function (array $metadata) {
-    expect(fn () => ($this->invokeReportMethod)(
-        'validateFileMetadata',
-        $metadata,
-    ))->toThrow(RuntimeException::class);
+    expect(fn () => app(TimestampCorrectionFileService::class)
+        ->validateFileMetadata($metadata)
+    )->toThrow(RuntimeException::class);
 })->with([
     'ontbrekende metadata' => [[]],
     'negatieve bestandsgrootte' => [[

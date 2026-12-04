@@ -92,6 +92,12 @@ class TimestampCorrectionReversionDocumentService
         return $temporaryPath;
     }
 
+    /**
+     * @param  array<string, mixed>  $reversionStart
+     * @param  array<string, mixed>  $reversions
+     * @param  array<string, mixed>  $chronology
+     * @return array<string, mixed>
+     */
     private function buildDocument(
         TimestampCorrectionBatch $batch,
         array $reversionStart,
@@ -288,6 +294,9 @@ class TimestampCorrectionReversionDocumentService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $document
+     */
     private function buildTextDocument(array $document): string
     {
         $lines = [
@@ -371,6 +380,12 @@ class TimestampCorrectionReversionDocumentService
         $this->fileService->finalizeFile($handle);
     }
 
+    /**
+     * @param  array<string, mixed>  $reversionStart
+     * @param  array<string, mixed>  $reversions
+     * @param  array<string, mixed>  $chronology
+     * @return array<string, mixed>
+     */
     public function prepareDocuments(
         TimestampCorrectionBatch $batch,
         array $reversionStart,
@@ -480,6 +495,9 @@ class TimestampCorrectionReversionDocumentService
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function verifyDocumentIntegrity(
         string $path,
         string $batchUuid,
@@ -609,6 +627,9 @@ class TimestampCorrectionReversionDocumentService
         return $finalPath;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function validatePartialDocuments(
         string $batchUuid,
         string $attemptUuid,
@@ -643,6 +664,9 @@ class TimestampCorrectionReversionDocumentService
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function validatePublishedDocuments(
         string $batchUuid,
         string $attemptUuid,
@@ -677,6 +701,10 @@ class TimestampCorrectionReversionDocumentService
         );
     }
 
+    /**
+     * @param  iterable<array-key, mixed>  $logs
+     * @return array<string, mixed>
+     */
     public function validateRevertedBatch(
         TimestampCorrectionBatch $batch,
         TimestampCorrectionReversionAttempt $attempt,
@@ -746,7 +774,7 @@ class TimestampCorrectionReversionDocumentService
                 || $log->reverted_at === null
                 || $log->reverted_utc === null
                 || $log->reverted_unix_timestamp === null
-                || $log->original_utc === null
+                || $log->getAttribute('original_utc') === null
                 || $log->reverted_utc->getTimestamp()
                     !== $log->original_utc->getTimestamp()
                 || $log->reverted_unix_timestamp

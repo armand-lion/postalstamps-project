@@ -8,6 +8,13 @@ use InvalidArgumentException;
 
 final readonly class TimestampHistoricalEvidence
 {
+    /**
+     * @param  array<array-key, mixed>  $sources
+     * @param  array<array-key, mixed>  $identityChecks
+     * @param  array<array-key, mixed>  $chronologyChecks
+     * @param  array<array-key, mixed>  $contradictions
+     * @param  array<array-key, mixed>  $limitations
+     */
     public function __construct(
         public TimestampInventoryItem $inventoryItem,
         public string $verifiedUtc,

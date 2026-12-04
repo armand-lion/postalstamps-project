@@ -20,6 +20,10 @@ class TimestampCorrectionApprovalService
         private readonly TimestampCorrectionApprovalDocumentService $documentService,
     ) {}
 
+    /**
+     * @param  array<array-key, mixed>  $approvedIdentityHashes
+     * @return array<string, mixed>
+     */
     public function approve(
         string $connectionName,
         string $batchUuid,
@@ -252,6 +256,10 @@ class TimestampCorrectionApprovalService
         return $result;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $hashes
+     * @return array<array-key, bool>
+     */
     private function validateSelection(array $hashes): array
     {
         if ($hashes === []) {
@@ -304,6 +312,9 @@ class TimestampCorrectionApprovalService
         return $batch;
     }
 
+    /**
+     * @param  array<string, mixed>  $schema
+     */
     private function validateBatch(
         TimestampCorrectionBatch $batch,
         string $connectionName,

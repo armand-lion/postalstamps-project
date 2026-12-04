@@ -10,6 +10,9 @@ class TimestampCorrectionFileService
 
     private const FILE_PERMISSIONS = 0600;
 
+    /**
+     * @param  array<array-key, mixed>  $data
+     */
     public function encodeJson(array $data, bool $prettyPrint = false): string
     {
         $flags = JSON_THROW_ON_ERROR
@@ -24,6 +27,9 @@ class TimestampCorrectionFileService
         return json_encode($data, $flags);
     }
 
+    /**
+     * @param  array<array-key, mixed>  $data
+     */
     public function calculateDataHash(array $data): string
     {
         return hash(
@@ -274,6 +280,9 @@ class TimestampCorrectionFileService
         }
     }
 
+    /**
+     * @return array{size_bytes: int, sha256: string}
+     */
     public function calculateFileMetadata(string $path): array
     {
         $this->ensureSecureFilePermissions($path);
@@ -302,6 +311,9 @@ class TimestampCorrectionFileService
         ];
     }
 
+    /**
+     * @param  array<array-key, mixed>  $metadata
+     */
     public function validateFileMetadata(array $metadata): void
     {
         if (
@@ -325,6 +337,9 @@ class TimestampCorrectionFileService
         }
     }
 
+    /**
+     * @param  array<array-key, mixed>  $expectedMetadata
+     */
     public function verifyFileIntegrity(
         string $path,
         array $expectedMetadata,

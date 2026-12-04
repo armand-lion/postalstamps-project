@@ -6,10 +6,13 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 
+/**
+ * @property-read array<string, string> $recordKey
+ */
 final readonly class TimestampInventoryItem
 {
     /**
-     * @param  array<string, string>  $recordKey
+     * @param  array<array-key, mixed>  $recordKey
      */
     public function __construct(
         public string $connectionName,

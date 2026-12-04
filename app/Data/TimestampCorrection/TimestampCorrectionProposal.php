@@ -9,6 +9,9 @@ use InvalidArgumentException;
 
 final readonly class TimestampCorrectionProposal
 {
+    /**
+     * @param  array<string, mixed>  $evidence
+     */
     public function __construct(
         public TimestampInventoryItem $inventoryItem,
         public TimestampCorrectionClassification $classification,

@@ -18,6 +18,10 @@ class TimestampCorrectionRegistrationService
         private readonly TimestampCorrectionValidationService $validationService,
     ) {}
 
+    /**
+     * @param  array<array-key, mixed>  $selectedIdentityHashes
+     * @return array<string, mixed>
+     */
     public function register(
         string $connectionName,
         string $reportIdentifier,
@@ -140,6 +144,10 @@ class TimestampCorrectionRegistrationService
         );
     }
 
+    /**
+     * @param  array<array-key, mixed>  $hashes
+     * @return array<array-key, bool>
+     */
     private function validateSelection(array $hashes): array
     {
         if ($hashes === []) {
@@ -172,6 +180,9 @@ class TimestampCorrectionRegistrationService
         return $selection;
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     */
     private function createBatch(
         string $temporaryName,
         array $summary,
@@ -214,6 +225,9 @@ class TimestampCorrectionRegistrationService
         return $batch;
     }
 
+    /**
+     * @param  array<string, mixed>  $record
+     */
     private function createLog(
         TimestampCorrectionBatch $batch,
         array $record,

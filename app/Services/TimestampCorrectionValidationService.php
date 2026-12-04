@@ -20,6 +20,10 @@ class TimestampCorrectionValidationService
         private readonly TimestampInventoryService $inventoryService,
     ) {}
 
+    /**
+     * @param  array<string, mixed>  $summary
+     * @param  array<string, mixed>  $schema
+     */
     public function validateReportDatabase(
         array $summary,
         string $connectionName,
@@ -85,6 +89,9 @@ class TimestampCorrectionValidationService
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $schema
+     */
     public function validateProposal(
         TimestampCorrectionProposal $proposal,
         string $connectionName,
@@ -221,17 +228,19 @@ class TimestampCorrectionValidationService
             );
         }
 
-        $column = $connection
-            ->getQueryGrammar()
-            ->wrap($item->columnName);
+        $expression = match ($item->columnName) {
+            'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS original_unix_timestamp',
+            'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS original_unix_timestamp',
+            default => throw new RuntimeException(
+                'Niet-ondersteunde timestampkolom.'
+            ),
+        };
 
         $record = $connection
             ->table($item->tableName)
             ->where('id', $item->recordKey['id'])
             ->select($item->columnName)
-            ->selectRaw(
-                "UNIX_TIMESTAMP({$column}) AS original_unix_timestamp"
-            )
+            ->selectRaw($expression)
             ->lockForUpdate()
             ->first();
 
@@ -283,17 +292,19 @@ class TimestampCorrectionValidationService
             );
         }
 
-        $column = $connection
-            ->getQueryGrammar()
-            ->wrap($item->columnName);
+        $expression = match ($item->columnName) {
+            'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS applied_unix_timestamp',
+            'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS applied_unix_timestamp',
+            default => throw new RuntimeException(
+                'Niet-ondersteunde timestampkolom.'
+            ),
+        };
 
         $record = $connection
             ->table($item->tableName)
             ->where('id', $item->recordKey['id'])
             ->select($item->columnName)
-            ->selectRaw(
-                "UNIX_TIMESTAMP({$column}) AS applied_unix_timestamp"
-            )
+            ->selectRaw($expression)
             ->lockForUpdate()
             ->first();
 
@@ -314,6 +325,9 @@ class TimestampCorrectionValidationService
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     */
     public function validateBatchReport(
         TimestampCorrectionBatch $batch,
         array $summary,
@@ -324,7 +338,7 @@ class TimestampCorrectionValidationService
             || $batch->inventory_count !== $summary['inventory_count']
             || $batch->source_timezone !== $summary['source_timezone']
             || $batch->git_commit !== $summary['git_commit']
-            || $batch->inventory_at?->format('Y-m-d H:i:s')
+            || $batch->inventory_at->format('Y-m-d H:i:s')
                 !== CarbonImmutable::parse(
                     $summary['timing']['completed_at'],
                 )->utc()->format('Y-m-d H:i:s')
@@ -335,6 +349,9 @@ class TimestampCorrectionValidationService
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $record
+     */
     public function validateLogAgainstReport(
         TimestampCorrectionLog $log,
         array $record,
@@ -344,9 +361,9 @@ class TimestampCorrectionValidationService
             'record_key' => $log->record_key,
             'column_name' => $log->column_name,
             'identity_hash' => $log->identity_hash,
-            'original_utc' => $log->original_utc?->format('Y-m-d H:i:s'),
+            'original_utc' => $log->original_utc->format('Y-m-d H:i:s'),
             'original_unix_timestamp' => $log->original_unix_timestamp,
-            'proposed_utc' => $log->proposed_utc?->format('Y-m-d H:i:s'),
+            'proposed_utc' => $log->proposed_utc->format('Y-m-d H:i:s'),
             'proposed_unix_timestamp' => $log->proposed_unix_timestamp,
             'difference_seconds' => $log->difference_seconds,
             'source_timezone' => $log->source_timezone,

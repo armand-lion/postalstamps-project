@@ -19,6 +19,9 @@ class TimestampCorrectionExecutionService
         private readonly TimestampCorrectionChronologyService $chronologyService,
     ) {}
 
+    /**
+     * @return array<string, mixed>
+     */
     public function execute(
         string $connectionName,
         string $batchUuid,
@@ -224,6 +227,11 @@ class TimestampCorrectionExecutionService
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $schema
+     * @param  array<array-key, mixed>  $proposals
+     * @return array<string, array<string, non-empty-array<string, TimestampCorrectionProposal>>>
+     */
     private function groupProposals(
         string $connectionName,
         array $schema,
@@ -286,6 +294,9 @@ class TimestampCorrectionExecutionService
         return $groups;
     }
 
+    /**
+     * @param  array<string, array<string, non-empty-array<string, TimestampCorrectionProposal>>>  $groups
+     */
     private function verifyOriginalValues(
         TimestampCorrectionExecutionContext $context,
         array $groups,
@@ -302,6 +313,9 @@ class TimestampCorrectionExecutionService
         }
     }
 
+    /**
+     * @param  non-empty-array<string, TimestampCorrectionProposal>  $proposals
+     */
     private function updateRecord(
         TimestampCorrectionExecutionContext $context,
         string $table,
@@ -342,6 +356,10 @@ class TimestampCorrectionExecutionService
         return count($updates);
     }
 
+    /**
+     * @param  array<string, array<string, non-empty-array<string, TimestampCorrectionProposal>>>  $groups
+     * @return list<array<string, mixed>>
+     */
     private function verifyCorrectedValues(
         TimestampCorrectionExecutionContext $context,
         array $groups,
@@ -366,18 +384,14 @@ class TimestampCorrectionExecutionService
                     ->where('id', $recordId)
                     ->select(array_keys($proposals));
 
-                foreach ($proposals as $column => $proposal) {
-                    $wrappedColumn = $connection
-                        ->getQueryGrammar()
-                        ->wrap($column);
-
-                    $wrappedAlias = $connection
-                        ->getQueryGrammar()
-                        ->wrap($column.'_unix');
-
-                    $query->selectRaw(
-                        "UNIX_TIMESTAMP({$wrappedColumn}) AS {$wrappedAlias}"
-                    );
+                foreach (array_keys($proposals) as $column) {
+                    $query->selectRaw(match ($column) {
+                        'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS `created_at_unix`',
+                        'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS `updated_at_unix`',
+                        default => throw new RuntimeException(
+                            'Ongeldige timestampkolom voor uitvoeringsverificatie.'
+                        ),
+                    });
                 }
 
                 $record = $query->lockForUpdate()->first();
@@ -419,6 +433,10 @@ class TimestampCorrectionExecutionService
         return $verifiedTimestamps;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $approvedProposals
+     * @return array<string, mixed>
+     */
     private function applyCorrections(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,

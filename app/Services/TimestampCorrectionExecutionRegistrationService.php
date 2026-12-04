@@ -242,6 +242,9 @@ class TimestampCorrectionExecutionRegistrationService
         return $approvedLogs;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function registerExecutionStart(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,
@@ -365,6 +368,9 @@ class TimestampCorrectionExecutionRegistrationService
         }
     }
 
+    /**
+     * @param  array<array-key, mixed>  $recordKey
+     */
     private function buildTimestampKey(
         string $table,
         array $recordKey,
@@ -385,6 +391,11 @@ class TimestampCorrectionExecutionRegistrationService
         return $table.':'.$recordKey['id'].':'.$column;
     }
 
+    /**
+     * @param  Collection<int, TimestampCorrectionLog>  $approvedLogs
+     * @param  array<array-key, mixed>  $verifiedTimestamps
+     * @return array<string, array{log: TimestampCorrectionLog, timestamp: array<array-key, mixed>}>
+     */
     private function matchVerifiedTimestamps(
         Collection $approvedLogs,
         array $verifiedTimestamps,
@@ -451,12 +462,12 @@ class TimestampCorrectionExecutionRegistrationService
             $log = $expectedLogs[$key];
 
             if (
-                $log->proposed_utc === null
-                || $log->proposed_unix_timestamp === null
-                || $timestamp['applied_utc'] !==
-                    $log->proposed_utc->utc()->format('Y-m-d H:i:s')
-                || $timestamp['applied_unix_timestamp'] !==
-                    $log->proposed_unix_timestamp
+                $log->getAttribute('proposed_utc') === null
+                || $log->getAttribute('proposed_unix_timestamp') === null
+                                || $timestamp['applied_utc'] !==
+                                    $log->proposed_utc->utc()->format('Y-m-d H:i:s')
+                                || $timestamp['applied_unix_timestamp'] !==
+                                    $log->proposed_unix_timestamp
             ) {
                 throw new RuntimeException(
                     'Een geverifieerde timestamp wijkt af van de goedgekeurde correctielog.'
@@ -472,6 +483,10 @@ class TimestampCorrectionExecutionRegistrationService
         return $matched;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $verifiedTimestamps
+     * @return array<string, mixed>
+     */
     public function registerExecutionSuccess(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,
@@ -539,6 +554,10 @@ class TimestampCorrectionExecutionRegistrationService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $executionStart
+     * @return array<string, mixed>
+     */
     public function registerExecutionFailure(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,

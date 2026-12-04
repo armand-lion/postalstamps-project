@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Data\TimestampCorrection\TimestampInventoryItem;
 use Closure;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
@@ -32,7 +33,7 @@ class TimestampInventoryService
     }
 
     /**
-     * Bouw de leesquery voor een gevalideerde tabel op.
+     * Bouw de lees-query voor een gevalideerde tabel op.
      *
      * @param  array<int, string>  $timestampColumns
      */
@@ -46,17 +47,17 @@ class TimestampInventoryService
         $query = $connection->table($tableName)
             ->select('id');
 
-        $grammar = $connection->getQueryGrammar();
-
         foreach ($timestampColumns as $column) {
-            $wrappedColumn = $grammar->wrap($column);
-            $wrappedAlias = $grammar->wrap($column.'_unix');
+            $expression = match ($column) {
+                'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS `created_at_unix`',
+                'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS `updated_at_unix`',
+                default => throw new RuntimeException(
+                    "Niet-ondersteunde timestampkolom: {$column}"
+                ),
+            };
 
             $query->addSelect($column);
-
-            $query->selectRaw(
-                "UNIX_TIMESTAMP({$wrappedColumn}) AS {$wrappedAlias}"
-            );
+            $query->selectRaw($expression);
         }
 
         return $query;
@@ -245,8 +246,11 @@ class TimestampInventoryService
             );
         }
 
-        $tables = collect(config('timestamp-correction.allowed_tables'))
-            ->map(fn ($group) => collect($group)->sort()->values()->all())
+        /** @var array<string, list<string>> $allowedTableGroups */
+        $allowedTableGroups = config('timestamp-correction.allowed_tables');
+
+        $tables = collect($allowedTableGroups)
+            ->map(fn (array $group) => collect($group)->sort()->values()->all())
             ->flatten()
             ->values()
             ->all();
@@ -656,6 +660,14 @@ class TimestampInventoryService
         }
 
         $connection = DB::connectUsing($temporaryName, $config);
+
+        if (! $connection instanceof Connection) {
+            DB::purge($temporaryName);
+
+            throw new RuntimeException(
+                'De tijdelijke inventarisatieverbinding heeft een niet-ondersteund verbindingstype.'
+            );
+        }
 
         $connection->setReconnector(function () {
             throw new RuntimeException(

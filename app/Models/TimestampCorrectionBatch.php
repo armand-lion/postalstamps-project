@@ -3,9 +3,29 @@
 namespace App\Models;
 
 use App\Enums\TimestampCorrectionBatchStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property TimestampCorrectionBatchStatus $status
+ * @property int $schema_version
+ * @property int $inventory_count
+ * @property int $selected_count
+ * @property int $approved_count
+ * @property int $applied_count
+ * @property int $skipped_count
+ * @property int $reverted_count
+ * @property CarbonImmutable $inventory_at
+ * @property CarbonImmutable|null $approved_at
+ * @property CarbonImmutable|null $execution_started_at
+ * @property CarbonImmutable|null $execution_completed_at
+ * @property CarbonImmutable|null $failed_at
+ * @property CarbonImmutable|null $reverted_at
+ * @property CarbonImmutable|null $cancelled_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class TimestampCorrectionBatch extends Model
 {
     protected $fillable = [
@@ -61,6 +81,9 @@ class TimestampCorrectionBatch extends Model
         'reverted_count' => 0,
     ];
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

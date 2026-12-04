@@ -66,6 +66,10 @@ class TimestampCorrectionExecutionValidationService
         return $batch;
     }
 
+    /**
+     * @param  array<string, mixed>  $schema
+     * @param  array<string, mixed>|null  $executionStart
+     */
     private function validateBatch(
         TimestampCorrectionBatch $batch,
         string $connectionName,
@@ -165,6 +169,9 @@ class TimestampCorrectionExecutionValidationService
         }
     }
 
+    /**
+     * @param  Collection<int, TimestampCorrectionLog>  $logs
+     */
     private function validateLogs(
         TimestampCorrectionBatch $batch,
         Collection $logs,
@@ -242,6 +249,11 @@ class TimestampCorrectionExecutionValidationService
         }
     }
 
+    /**
+     * @param  Collection<int, TimestampCorrectionLog>  $logs
+     * @param  array<string, mixed>  $schema
+     * @return array<array-key, TimestampCorrectionProposal>
+     */
     private function validateRegisteredProposals(
         TimestampCorrectionBatch $batch,
         Collection $logs,
@@ -348,6 +360,19 @@ class TimestampCorrectionExecutionValidationService
         return $approvedProposals;
     }
 
+    /**
+     * @param  array<string, mixed>  $schema
+     * @param  array<string, mixed>|null  $executionStart
+     * @return array{
+     *     batch: TimestampCorrectionBatch,
+     *     logs: Collection<int, TimestampCorrectionLog>,
+     *     approved_proposals: array<array-key, TimestampCorrectionProposal>,
+     *     approval_document: array<string, mixed>,
+     *     backup: array<string, mixed>,
+     *     restore_verification: array<array-key, mixed>,
+     *     selected_backup_verification: array<string, mixed>
+     * }
+     */
     public function validateExecution(
         string $connectionName,
         string $temporaryName,

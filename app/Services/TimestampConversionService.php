@@ -96,6 +96,9 @@ class TimestampConversionService
             - $originalTime->getTimestamp();
     }
 
+    /**
+     * @return list<array{utc: string, unix_timestamp: int, offset_seconds: int}>
+     */
     private function findCandidateInterpretations(
         CarbonImmutable $historicalTime,
         DateTimeZone $sourceTimezone
@@ -142,11 +145,17 @@ class TimestampConversionService
         return $candidates;
     }
 
+    /**
+     * @param  list<array{utc: string, unix_timestamp: int, offset_seconds: int}>  $candidates
+     */
     private function isAmbiguous(array $candidates): bool
     {
         return count($candidates) > 1;
     }
 
+    /**
+     * @param  list<array{utc: string, unix_timestamp: int, offset_seconds: int}>  $candidates
+     */
     private function isNonexistent(array $candidates): bool
     {
         return count($candidates) === 0;

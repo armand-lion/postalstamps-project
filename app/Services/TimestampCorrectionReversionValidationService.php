@@ -68,6 +68,10 @@ class TimestampCorrectionReversionValidationService
         return $batch;
     }
 
+    /**
+     * @param  array<string, mixed>  $schema
+     * @param  array<string, mixed>|null  $reversionStart
+     */
     private function validateBatch(
         TimestampCorrectionBatch $batch,
         string $connectionName,
@@ -142,6 +146,9 @@ class TimestampCorrectionReversionValidationService
         }
     }
 
+    /**
+     * @param  Collection<int, TimestampCorrectionLog>  $logs
+     */
     private function validateLogs(
         TimestampCorrectionBatch $batch,
         Collection $logs,
@@ -176,7 +183,7 @@ class TimestampCorrectionReversionValidationService
                     || $log->applied_utc === null
                     || $log->applied_unix_timestamp === null
                     || $log->applied_utc->format('Y-m-d H:i:s')
-                        !== $log->proposed_utc?->format('Y-m-d H:i:s')
+                        !== $log->getAttribute('proposed_utc')?->format('Y-m-d H:i:s')
                     || $log->applied_unix_timestamp
                         !== $log->proposed_unix_timestamp
                     || $log->applied_utc->getTimestamp()
@@ -235,6 +242,9 @@ class TimestampCorrectionReversionValidationService
         }
     }
 
+    /**
+     * @param  array<string, mixed>|null  $reversionStart
+     */
     private function validateReversionAttempts(
         string $temporaryName,
         TimestampCorrectionBatch $batch,
@@ -333,6 +343,11 @@ class TimestampCorrectionReversionValidationService
         return $activeAttempt;
     }
 
+    /**
+     * @param  Collection<int, TimestampCorrectionLog>  $logs
+     * @param  array<string, mixed>  $schema
+     * @return array<array-key, TimestampCorrectionProposal>
+     */
     private function validateRegisteredProposals(
         TimestampCorrectionBatch $batch,
         Collection $logs,
@@ -435,6 +450,20 @@ class TimestampCorrectionReversionValidationService
         return $appliedProposals;
     }
 
+    /**
+     * @param  array<string, mixed>  $schema
+     * @param  array<string, mixed>|null  $reversionStart
+     * @return array{
+     *     batch: TimestampCorrectionBatch,
+     *     logs: Collection<int, TimestampCorrectionLog>,
+     *     active_attempt: TimestampCorrectionReversionAttempt|null,
+     *     applied_proposals: array<array-key, TimestampCorrectionProposal>,
+     *     approval_document: array<string, mixed>,
+     *     backup: array<string, mixed>,
+     *     restore_verification: array<array-key, mixed>,
+     *     selected_backup_verification: array<string, mixed>
+     * }
+     */
     public function validateReversion(
         string $connectionName,
         string $temporaryName,

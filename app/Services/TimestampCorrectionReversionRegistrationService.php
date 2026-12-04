@@ -74,6 +74,9 @@ class TimestampCorrectionReversionRegistrationService
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildStartRegistration(
         TimestampCorrectionBatch $batch,
         TimestampCorrectionReversionAttempt $attempt,
@@ -95,6 +98,14 @@ class TimestampCorrectionReversionRegistrationService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $reversionStart
+     * @return array{
+     *     batch: TimestampCorrectionBatch,
+     *     attempt: TimestampCorrectionReversionAttempt,
+     *     applied_logs: Collection<int, TimestampCorrectionLog>
+     * }
+     */
     private function findActiveRegistration(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,
@@ -241,12 +252,12 @@ class TimestampCorrectionReversionRegistrationService
                 if (
                     $log->approved_at === null
                     || $log->applied_at === null
-                    || $log->original_utc === null
-                    || $log->original_unix_timestamp === null
+                    || $log->getAttribute('original_utc') === null
+                    || $log->getAttribute('original_unix_timestamp') === null
                     || $log->applied_utc === null
                     || $log->applied_unix_timestamp === null
                     || $log->applied_utc->format('Y-m-d H:i:s')
-                        !== $log->proposed_utc?->format('Y-m-d H:i:s')
+                        !== $log->getAttribute('proposed_utc')?->format('Y-m-d H:i:s')
                     || $log->applied_unix_timestamp
                         !== $log->proposed_unix_timestamp
                     || $log->original_utc->getTimestamp()
@@ -303,6 +314,9 @@ class TimestampCorrectionReversionRegistrationService
         return $appliedLogs;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $recordKey
+     */
     private function buildTimestampKey(
         string $table,
         array $recordKey,
@@ -331,6 +345,11 @@ class TimestampCorrectionReversionRegistrationService
         return $table.':'.$recordKey['id'].':'.$column;
     }
 
+    /**
+     * @param  Collection<int, TimestampCorrectionLog>  $appliedLogs
+     * @param  array<array-key, mixed>  $verifiedTimestamps
+     * @return array<string, array{log: TimestampCorrectionLog, timestamp: array<array-key, mixed>}>
+     */
     private function matchVerifiedTimestamps(
         Collection $appliedLogs,
         array $verifiedTimestamps,
@@ -413,6 +432,9 @@ class TimestampCorrectionReversionRegistrationService
         return $matched;
     }
 
+    /**
+     * @param  Collection<int, TimestampCorrectionLog>  $logs
+     */
     private function verifyDatabaseValues(
         TimestampCorrectionExecutionContext $context,
         Collection $logs,
@@ -443,17 +465,17 @@ class TimestampCorrectionReversionRegistrationService
                 );
             }
 
-            $wrappedColumn = $connection
-                ->getQueryGrammar()
-                ->wrap($column);
-
             $record = $connection
                 ->table($table)
                 ->where('id', $log->record_key['id'])
                 ->select($column)
-                ->selectRaw(
-                    "UNIX_TIMESTAMP({$wrappedColumn}) AS verified_unix_timestamp"
-                )
+                ->selectRaw(match ($column) {
+                    'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS verified_unix_timestamp',
+                    'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS verified_unix_timestamp',
+                    default => throw new RuntimeException(
+                        'Ongeldige timestampkolom voor herstelregistratie.'
+                    ),
+                })
                 ->lockForUpdate()
                 ->first();
 
@@ -479,6 +501,9 @@ class TimestampCorrectionReversionRegistrationService
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function registerReversionStart(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,
@@ -547,6 +572,11 @@ class TimestampCorrectionReversionRegistrationService
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $reversionStart
+     * @param  array<array-key, mixed>  $verifiedTimestamps
+     * @return array<string, mixed>
+     */
     public function registerReversionSuccess(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,
@@ -655,6 +685,10 @@ class TimestampCorrectionReversionRegistrationService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $reversionStart
+     * @return array<string, mixed>
+     */
     public function registerReversionFailure(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,

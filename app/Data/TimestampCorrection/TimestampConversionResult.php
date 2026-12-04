@@ -4,6 +4,9 @@ namespace App\Data\TimestampCorrection;
 
 final readonly class TimestampConversionResult
 {
+    /**
+     * @param  array<int, array<string, mixed>>  $candidateInterpretations
+     */
     public function __construct(
         public string $originalUtc,
         public int $originalUnixTimestamp,

@@ -3,9 +3,18 @@
 namespace App\Models;
 
 use App\Enums\TimestampCorrectionReversionAttemptStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property TimestampCorrectionReversionAttemptStatus $status
+ * @property CarbonImmutable|null $started_at
+ * @property CarbonImmutable|null $completed_at
+ * @property CarbonImmutable|null $failed_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class TimestampCorrectionReversionAttempt extends Model
 {
     protected $fillable = [
@@ -26,6 +35,9 @@ class TimestampCorrectionReversionAttempt extends Model
         'status' => TimestampCorrectionReversionAttemptStatus::Pending->value,
     ];
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

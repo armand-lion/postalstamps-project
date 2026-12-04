@@ -22,6 +22,10 @@ class TimestampCorrectionSelectedBackupService
         private readonly TimestampCorrectionFileService $fileService,
     ) {}
 
+    /**
+     * @param  iterable<array-key, mixed>  $logs
+     * @return array<string, array<string, mixed>>
+     */
     private function buildExpectedRecords(
         iterable $logs,
         string $purpose,
@@ -55,7 +59,7 @@ class TimestampCorrectionSelectedBackupService
                 );
             }
 
-            $identity = $log->identity_hash;
+            $identity = $log->getAttribute('identity_hash');
 
             if (
                 ! is_string($identity)
@@ -104,6 +108,9 @@ class TimestampCorrectionSelectedBackupService
         return $records;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $record
+     */
     private function validateRecordStructure(
         array $record,
         int $lineNumber,
@@ -163,6 +170,11 @@ class TimestampCorrectionSelectedBackupService
         }
     }
 
+    /**
+     * @param  array<array-key, mixed>  $record
+     * @param  array<string, array<string, mixed>>  $expectedRecords
+     * @param  array<array-key, bool>  $seenIdentities
+     */
     private function validateRecord(
         array $record,
         array $expectedRecords,
@@ -196,6 +208,11 @@ class TimestampCorrectionSelectedBackupService
         $seenIdentities[$identity] = true;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $validatedBackup
+     * @param  iterable<array-key, mixed>  $logs
+     * @return array{purpose: string, verified_count: int, size_bytes: int, sha256: string}
+     */
     public function validateSelectedBackup(
         array $validatedBackup,
         iterable $logs,

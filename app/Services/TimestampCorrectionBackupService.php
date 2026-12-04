@@ -138,6 +138,9 @@ class TimestampCorrectionBackupService
         }
     }
 
+    /**
+     * @return array<array-key, mixed>
+     */
     private function readManifest(
         string $path,
         string $expectedHash,
@@ -174,6 +177,9 @@ class TimestampCorrectionBackupService
         return $manifest;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $manifest
+     */
     private function validateManifestStructure(array $manifest): void
     {
         $expectedKeys = [
@@ -272,6 +278,9 @@ class TimestampCorrectionBackupService
         $this->validatePurpose($manifest['purpose']);
     }
 
+    /**
+     * @param  array<array-key, mixed>  $manifest
+     */
     private function validateBatchContext(
         array $manifest,
         TimestampCorrectionBatch $batch,
@@ -296,6 +305,9 @@ class TimestampCorrectionBackupService
         }
     }
 
+    /**
+     * @param  array<array-key, mixed>  $files
+     */
     private function validateBackupFiles(
         string $path,
         array $files,
@@ -349,6 +361,9 @@ class TimestampCorrectionBackupService
         }
     }
 
+    /**
+     * @param  array<array-key, mixed>  $verification
+     */
     private function validateVerificationReportIntegrity(
         string $path,
         array $verification,
@@ -380,6 +395,9 @@ class TimestampCorrectionBackupService
         }
     }
 
+    /**
+     * @return array{backup_uuid: string, backup_sha256: string, backup_path: string, manifest: array<array-key, mixed>}
+     */
     public function validateBackup(
         TimestampCorrectionBatch $batch,
         string $backupUuid,

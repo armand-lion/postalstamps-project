@@ -11,6 +11,9 @@ final class TimestampCorrectionExecutionContext
 
     private ?string $invalidationReason = null;
 
+    /**
+     * @param  array<string, mixed>  $schema
+     */
     public function __construct(
         public readonly string $connectionName,
         public readonly array $schema,

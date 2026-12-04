@@ -79,6 +79,9 @@ class TimestampCorrectionApprovalDocumentService
         return $temporaryPath;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildDecision(
         TimestampCorrectionLog $log,
     ): array {
@@ -97,9 +100,9 @@ class TimestampCorrectionApprovalDocumentService
             'table_name' => $log->table_name,
             'record_key' => $log->record_key,
             'column_name' => $log->column_name,
-            'original_utc' => $log->original_utc?->format('Y-m-d H:i:s'),
+            'original_utc' => $log->original_utc->format('Y-m-d H:i:s'),
             'original_unix_timestamp' => $log->original_unix_timestamp,
-            'proposed_utc' => $log->proposed_utc?->format('Y-m-d H:i:s'),
+            'proposed_utc' => $log->proposed_utc->format('Y-m-d H:i:s'),
             'proposed_unix_timestamp' => $log->proposed_unix_timestamp,
             'difference_seconds' => $log->difference_seconds,
             'classification' => $log->classification->value,
@@ -112,6 +115,10 @@ class TimestampCorrectionApprovalDocumentService
         ];
     }
 
+    /**
+     * @param  iterable<array-key, mixed>  $logs
+     * @return array<string, mixed>
+     */
     private function buildDocument(
         TimestampCorrectionBatch $batch,
         iterable $logs,
@@ -206,6 +213,9 @@ class TimestampCorrectionApprovalDocumentService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $document
+     */
     private function buildTextDocument(array $document): string
     {
         $lines = [
@@ -247,6 +257,9 @@ class TimestampCorrectionApprovalDocumentService
             $lines[] = 'Beslissing: '.match ($decision['status']) {
                 'approved' => 'Goedgekeurd',
                 'skipped' => 'Overgeslagen',
+                default => throw new RuntimeException(
+                    'Ongeldige goedkeuringsbeslissing.'
+                ),
             };
             $lines[] = 'Opmerkingen: '.($decision['approval_notes'] ?? '-');
             $lines[] = 'Overslagreden: '.($decision['skip_reason'] ?? '-');
@@ -280,6 +293,10 @@ class TimestampCorrectionApprovalDocumentService
         $this->fileService->finalizeFile($handle);
     }
 
+    /**
+     * @param  iterable<array-key, mixed>  $logs
+     * @return array<string, mixed>
+     */
     public function prepareDocuments(
         TimestampCorrectionBatch $batch,
         iterable $logs,
@@ -373,6 +390,9 @@ class TimestampCorrectionApprovalDocumentService
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function verifyDocumentIntegrity(
         string $path,
         string $batchUuid,
@@ -498,6 +518,9 @@ class TimestampCorrectionApprovalDocumentService
         return $finalPath;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function validatePartialDocuments(
         string $batchUuid,
         string $expectedHash,
@@ -528,6 +551,9 @@ class TimestampCorrectionApprovalDocumentService
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function validatePublishedDocuments(
         string $batchUuid,
         string $expectedHash,
@@ -558,6 +584,10 @@ class TimestampCorrectionApprovalDocumentService
         );
     }
 
+    /**
+     * @param  iterable<array-key, mixed>  $logs
+     * @return array<string, mixed>
+     */
     public function validatePartialApprovedBatch(
         TimestampCorrectionBatch $batch,
         iterable $logs,
@@ -580,6 +610,10 @@ class TimestampCorrectionApprovalDocumentService
         return $document;
     }
 
+    /**
+     * @param  iterable<array-key, mixed>  $logs
+     * @return array<string, mixed>
+     */
     public function validateApprovedBatch(
         TimestampCorrectionBatch $batch,
         iterable $logs,
@@ -619,6 +653,10 @@ class TimestampCorrectionApprovalDocumentService
         return $publishedDocument;
     }
 
+    /**
+     * @param  iterable<array-key, mixed>  $logs
+     * @return array<string, mixed>
+     */
     public function validateAppliedBatch(
         TimestampCorrectionBatch $batch,
         iterable $logs,

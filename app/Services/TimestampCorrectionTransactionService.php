@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Data\TimestampCorrection\TimestampCorrectionExecutionContext;
 use Closure;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use PDO;
 use RuntimeException;
@@ -302,6 +303,14 @@ class TimestampCorrectionTransactionService
             $temporaryName,
             $config,
         );
+
+        if (! $connection instanceof Connection) {
+            DB::purge($temporaryName);
+
+            throw new RuntimeException(
+                'De tijdelijke correctieverbinding heeft een niet-ondersteund verbindingstype.'
+            );
+        }
 
         $connection->setReconnector(function () {
             throw new RuntimeException(

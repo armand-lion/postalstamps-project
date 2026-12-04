@@ -4,9 +4,33 @@ namespace App\Models;
 
 use App\Enums\TimestampCorrectionClassification;
 use App\Enums\TimestampCorrectionStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property array<string, mixed> $record_key
+ * @property array<string, mixed> $evidence
+ * @property TimestampCorrectionClassification $classification
+ * @property TimestampCorrectionStatus $status
+ * @property CarbonImmutable $original_utc
+ * @property int $original_unix_timestamp
+ * @property CarbonImmutable $proposed_utc
+ * @property int $proposed_unix_timestamp
+ * @property int $difference_seconds
+ * @property int|null $historical_offset_seconds
+ * @property CarbonImmutable|null $applied_utc
+ * @property int|null $applied_unix_timestamp
+ * @property CarbonImmutable|null $reverted_utc
+ * @property int|null $reverted_unix_timestamp
+ * @property CarbonImmutable|null $approved_at
+ * @property CarbonImmutable|null $applied_at
+ * @property CarbonImmutable|null $skipped_at
+ * @property CarbonImmutable|null $failed_at
+ * @property CarbonImmutable|null $reverted_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class TimestampCorrectionLog extends Model
 {
     protected $fillable = [
@@ -47,6 +71,9 @@ class TimestampCorrectionLog extends Model
         'status' => 'pending',
     ];
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

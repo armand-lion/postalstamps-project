@@ -158,7 +158,17 @@ class CorrectHistoricalTimestamps extends Command
             array_merge(...array_values(self::ACTION_OPTIONS)),
         );
 
-        $options = [];
+        $options = [
+            'connection' => null,
+            'source-timezone' => null,
+            'report' => null,
+            'report-sha256' => null,
+            'batch' => null,
+            'operator' => null,
+            'backup' => null,
+            'backup-sha256' => null,
+            'notes' => null,
+        ];
 
         foreach ($optionNames as $name) {
             $value = $this->option($name);
@@ -376,7 +386,8 @@ class CorrectHistoricalTimestamps extends Command
     }
 
     /**
-     * @return array<string, array>
+     * @param  array<string, string|null>  $options
+     * @return array<string, array<string, mixed>>
      */
     private function collectCorrectionProposals(array $options): array
     {
@@ -433,6 +444,9 @@ class CorrectHistoricalTimestamps extends Command
         );
     }
 
+    /**
+     * @param  array<string, array<string, mixed>>  $proposals
+     */
     private function displayCorrectionProposals(array $proposals): void
     {
         $rows = [];
@@ -461,6 +475,10 @@ class CorrectHistoricalTimestamps extends Command
         );
     }
 
+    /**
+     * @param  array<string, array<string, mixed>>  $proposals
+     * @return array<string, array<string, mixed>>
+     */
     private function selectCorrectionProposals(array $proposals): array
     {
         if ($proposals === []) {
@@ -648,6 +666,9 @@ class CorrectHistoricalTimestamps extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * @param  array<string, string|null>  $options
+     */
     private function findCorrectionBatch(array $options): TimestampCorrectionBatch
     {
         $connection = DB::connection($options['connection']);
@@ -694,6 +715,9 @@ class CorrectHistoricalTimestamps extends Command
         );
     }
 
+    /**
+     * @return array<string, array<string, mixed>>
+     */
     private function collectRegisteredProposals(
         TimestampCorrectionBatch $batch,
     ): array {
@@ -956,6 +980,9 @@ class CorrectHistoricalTimestamps extends Command
         return true;
     }
 
+    /**
+     * @param  array<string, string|null>  $options
+     */
     private function displayBackupInformation(array $options): void
     {
         $this->table(
@@ -1127,6 +1154,9 @@ class CorrectHistoricalTimestamps extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * @param  array<string, string|null>  $options
+     */
     private function executeRecovery(array $options): int
     {
         $batch = $this->findCorrectionBatch($options);
@@ -1225,6 +1255,9 @@ class CorrectHistoricalTimestamps extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * @param  array<string, string|null>  $options
+     */
     private function executeStatus(array $options): int
     {
         $batch = $this->findCorrectionBatch($options);
@@ -1255,7 +1288,7 @@ class CorrectHistoricalTimestamps extends Command
         $this->table(
             ['Onderdeel', 'Resultaat'],
             [
-                ['Inventarisatie (UTC)', $batch->inventory_at?->format('Y-m-d H:i:s') ?? '-'],
+                ['Inventarisatie (UTC)', $batch->inventory_at->format('Y-m-d H:i:s')],
                 ['Geregistreerd door', $batch->created_by ?? '-'],
                 ['Geregistreerd op (UTC)', $batch->created_at?->format('Y-m-d H:i:s') ?? '-'],
                 ['Goedgekeurd door', $batch->approved_by ?? '-'],
@@ -1301,7 +1334,7 @@ class CorrectHistoricalTimestamps extends Command
             ->get()
             ->mapWithKeys(
                 fn ($log) => [
-                    $log->status->value => (int) $log->total,
+                    $log->status->value => (int) $log->getAttribute('total'),
                 ],
             );
 
@@ -1399,7 +1432,13 @@ class CorrectHistoricalTimestamps extends Command
     public function handle(): int
     {
         try {
-            $action = (string) $this->argument('action');
+            $action = $this->argument('action');
+
+            if (! is_string($action)) {
+                throw new InvalidArgumentException(
+                    'De opgegeven actie is ongeldig.'
+                );
+            }
 
             $options = $this->validateOptions($action);
         } catch (InvalidArgumentException $exception) {

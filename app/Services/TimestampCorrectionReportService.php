@@ -45,11 +45,17 @@ class TimestampCorrectionReportService
         return (string) Str::uuid();
     }
 
+    /**
+     * @param  array<array-key, mixed>  $data
+     */
     private function encodeJson(array $data, bool $prettyPrint = false): string
     {
         return $this->fileService->encodeJson($data, $prettyPrint);
     }
 
+    /**
+     * @param  array<array-key, mixed>  $data
+     */
     private function calculateDataHash(array $data): string
     {
         return $this->fileService->calculateDataHash($data);
@@ -95,6 +101,9 @@ class TimestampCorrectionReportService
         ]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildInventoryRecord(
         string $reportIdentifier,
         TimestampCorrectionProposal $proposal,
@@ -126,6 +135,9 @@ class TimestampCorrectionReportService
         ];
     }
 
+    /**
+     * @return array<string, int>
+     */
     private function initializeClassificationCounts(): array
     {
         $counts = [];
@@ -158,11 +170,6 @@ class TimestampCorrectionReportService
     private function ensurePathHasNoSymlinks(string $path): void
     {
         $this->fileService->ensurePathHasNoSymlinks($path);
-    }
-
-    private function ensurePathIsOutsidePublicDirectory(string $path): void
-    {
-        $this->fileService->ensurePathIsOutsidePublicDirectory($path);
     }
 
     private function ensureSecureDirectoryPermissions(string $path): void
@@ -267,19 +274,14 @@ class TimestampCorrectionReportService
     /**
      * @param  resource  $handle
      */
-    private function flushFileContent($handle): void
-    {
-        $this->fileService->flushFileContent($handle);
-    }
-
-    /**
-     * @param  resource  $handle
-     */
     private function finalizeFile($handle): void
     {
         $this->fileService->finalizeFile($handle);
     }
 
+    /**
+     * @param  array<string, int>  $counts
+     */
     private function incrementClassificationCount(
         array &$counts,
         TimestampCorrectionProposal $proposal,
@@ -297,6 +299,7 @@ class TimestampCorrectionReportService
 
     /**
      * @param  resource  $handle
+     * @param  array<string, int>  $counts
      */
     private function processInventoryRecord(
         $handle,
@@ -318,6 +321,8 @@ class TimestampCorrectionReportService
 
     /**
      * @param  resource  $handle
+     * @param  array<string, int>  $counts
+     * @param  array<string, mixed>  $databaseMetadata
      */
     private function streamInventory(
         $handle,
@@ -353,6 +358,9 @@ class TimestampCorrectionReportService
         );
     }
 
+    /**
+     * @param  array<string, int>  $counts
+     */
     private function ensureInventoryCountsMatch(
         int $inventoryCount,
         array $counts,
@@ -370,6 +378,13 @@ class TimestampCorrectionReportService
         }
     }
 
+    /**
+     * @return array{
+     *     inventory_count: int,
+     *     classification_counts: array<string, int>,
+     *     database_metadata: array<string, mixed>
+     * }
+     */
     private function generateInventoryFile(
         string $temporaryPath,
         string $reportIdentifier,
@@ -417,6 +432,9 @@ class TimestampCorrectionReportService
         return CarbonImmutable::now('UTC');
     }
 
+    /**
+     * @return array{started_at: string, completed_at: string, duration_ms: int}
+     */
     private function buildTimingMetadata(
         CarbonImmutable $startedAt,
         CarbonImmutable $completedAt,
@@ -430,6 +448,9 @@ class TimestampCorrectionReportService
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildApplicationMetadata(): array
     {
         return [
@@ -459,6 +480,9 @@ class TimestampCorrectionReportService
         return $commit;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildInventoryPolicyMetadata(): array
     {
         return [
@@ -470,6 +494,9 @@ class TimestampCorrectionReportService
         ];
     }
 
+    /**
+     * @return list<string>
+     */
     private function buildReportLimitations(): array
     {
         return [
@@ -481,6 +508,9 @@ class TimestampCorrectionReportService
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildChronologyMetadata(): array
     {
         return [
@@ -491,6 +521,10 @@ class TimestampCorrectionReportService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $inventoryResult
+     * @return array<string, mixed>
+     */
     private function buildSummary(
         string $reportIdentifier,
         ?string $sourceTimezone,
@@ -518,6 +552,9 @@ class TimestampCorrectionReportService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     */
     private function writeSummaryFile(
         string $temporaryPath,
         array $summary,
@@ -539,6 +576,10 @@ class TimestampCorrectionReportService
         $this->finalizeFile($handle);
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     * @return list<string>
+     */
     private function buildReportHeader(array $summary): array
     {
         return [
@@ -557,6 +598,10 @@ class TimestampCorrectionReportService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     * @return list<string>
+     */
     private function buildReportEnvironment(array $summary): array
     {
         return [
@@ -576,6 +621,10 @@ class TimestampCorrectionReportService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     * @return list<string>
+     */
     private function buildReportInventoryResults(array $summary): array
     {
         $lines = [
@@ -600,6 +649,10 @@ class TimestampCorrectionReportService
         return $lines;
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     * @return list<string>
+     */
     private function buildReportInventoryPolicy(array $summary): array
     {
         $policy = $summary['inventory_policy'];
@@ -641,6 +694,10 @@ class TimestampCorrectionReportService
         return $lines;
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     * @return list<string>
+     */
     private function buildReportLimitationsSection(array $summary): array
     {
         $lines = [
@@ -662,6 +719,10 @@ class TimestampCorrectionReportService
         return $lines;
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     * @return list<string>
+     */
     private function buildReportConclusion(array $summary): array
     {
         $correctionCount = $summary['classification_counts'][
@@ -683,6 +744,9 @@ class TimestampCorrectionReportService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     */
     private function buildReportContent(array $summary): string
     {
         $lines = array_merge(
@@ -697,6 +761,9 @@ class TimestampCorrectionReportService
         return implode("\n", $lines)."\n";
     }
 
+    /**
+     * @param  array<string, mixed>  $summary
+     */
     private function writeReportFile(
         string $temporaryPath,
         array $summary,
@@ -718,11 +785,20 @@ class TimestampCorrectionReportService
         $this->finalizeFile($handle);
     }
 
+    /**
+     * @return array{size_bytes: int, sha256: string}
+     */
     private function calculateFileMetadata(string $path): array
     {
         return $this->fileService->calculateFileMetadata($path);
     }
 
+    /**
+     * @return array{
+     *     algorithm: string,
+     *     files: array<string, array{size_bytes: int, sha256: string}>
+     * }
+     */
     private function buildIntegrityMetadata(string $temporaryPath): array
     {
         return [
@@ -738,11 +814,9 @@ class TimestampCorrectionReportService
         ];
     }
 
-    private function validateFileMetadata(array $metadata): void
-    {
-        $this->fileService->validateFileMetadata($metadata);
-    }
-
+    /**
+     * @param  array<array-key, mixed>  $expectedMetadata
+     */
     private function verifyFileIntegrity(
         string $path,
         array $expectedMetadata,
@@ -750,6 +824,9 @@ class TimestampCorrectionReportService
         $this->fileService->verifyFileIntegrity($path, $expectedMetadata);
     }
 
+    /**
+     * @param  array<array-key, mixed>  $integrity
+     */
     private function verifyReportIntegrity(
         string $temporaryPath,
         array $integrity,
@@ -817,6 +894,9 @@ class TimestampCorrectionReportService
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function verifyCompleteReportIntegrity(
         string $temporaryPath,
         string $expectedHash,
@@ -951,6 +1031,9 @@ class TimestampCorrectionReportService
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function validatePublishedReport(
         string $reportIdentifier,
         string $expectedHash,
@@ -975,6 +1058,9 @@ class TimestampCorrectionReportService
         );
     }
 
+    /**
+     * @param  array<array-key, mixed>  $record
+     */
     public function validateInventoryRecord(
         array $record,
         string $reportIdentifier,
@@ -1148,6 +1234,9 @@ class TimestampCorrectionReportService
         return $proposal;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function readPublishedInventory(
         string $reportIdentifier,
         string $expectedHash,
@@ -1247,6 +1336,15 @@ class TimestampCorrectionReportService
         return $summary;
     }
 
+    /**
+     * @return array{
+     *     report_identifier: string,
+     *     report_sha256: string,
+     *     report_path: string,
+     *     inventory_count: int,
+     *     classification_counts: array<string, int>
+     * }
+     */
     public function generateReport(
         string $connectionName,
         ?string $sourceTimezone = null,

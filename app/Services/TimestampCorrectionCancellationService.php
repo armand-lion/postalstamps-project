@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\TimestampCorrectionBatchStatus;
 use App\Enums\TimestampCorrectionStatus;
 use App\Models\TimestampCorrectionBatch;
+use App\Models\TimestampCorrectionLog;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -60,6 +61,9 @@ class TimestampCorrectionCancellationService
         return $batch;
     }
 
+    /**
+     * @param  array<string, mixed>  $schema
+     */
     private function validateBatch(
         TimestampCorrectionBatch $batch,
         string $connectionName,
@@ -113,6 +117,9 @@ class TimestampCorrectionCancellationService
         }
     }
 
+    /**
+     * @param  iterable<array-key, TimestampCorrectionLog>  $logs
+     */
     private function validateLogs(
         TimestampCorrectionBatch $batch,
         iterable $logs,
@@ -242,6 +249,9 @@ class TimestampCorrectionCancellationService
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function cancel(
         string $connectionName,
         string $batchUuid,
@@ -270,7 +280,6 @@ class TimestampCorrectionCancellationService
             ): array {
                 $this->validationService->validateRegistrationTables(
                     $temporaryName,
-                    $schema['database'],
                 );
 
                 $batch = $this->findBatch(

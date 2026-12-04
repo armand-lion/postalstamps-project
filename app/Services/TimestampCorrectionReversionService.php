@@ -57,6 +57,11 @@ class TimestampCorrectionReversionService
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $schema
+     * @param  array<array-key, mixed>  $proposals
+     * @return array<string, array<string, non-empty-array<string, TimestampCorrectionProposal>>>
+     */
     private function groupProposals(
         string $connectionName,
         array $schema,
@@ -115,6 +120,9 @@ class TimestampCorrectionReversionService
         return $groups;
     }
 
+    /**
+     * @param  array<string, array<string, non-empty-array<string, TimestampCorrectionProposal>>>  $groups
+     */
     private function verifyAppliedValues(
         TimestampCorrectionExecutionContext $context,
         array $groups,
@@ -131,6 +139,9 @@ class TimestampCorrectionReversionService
         }
     }
 
+    /**
+     * @param  non-empty-array<string, TimestampCorrectionProposal>  $proposals
+     */
     private function updateRecord(
         TimestampCorrectionExecutionContext $context,
         string $table,
@@ -171,6 +182,10 @@ class TimestampCorrectionReversionService
         return count($updates);
     }
 
+    /**
+     * @param  array<string, array<string, non-empty-array<string, TimestampCorrectionProposal>>>  $groups
+     * @return list<array<string, mixed>>
+     */
     private function verifyRevertedValues(
         TimestampCorrectionExecutionContext $context,
         array $groups,
@@ -195,18 +210,14 @@ class TimestampCorrectionReversionService
                     ->where('id', $recordId)
                     ->select(array_keys($proposals));
 
-                foreach ($proposals as $column => $proposal) {
-                    $wrappedColumn = $connection
-                        ->getQueryGrammar()
-                        ->wrap($column);
-
-                    $wrappedAlias = $connection
-                        ->getQueryGrammar()
-                        ->wrap($column.'_unix');
-
-                    $query->selectRaw(
-                        "UNIX_TIMESTAMP({$wrappedColumn}) AS {$wrappedAlias}"
-                    );
+                foreach (array_keys($proposals) as $column) {
+                    $query->selectRaw(match ($column) {
+                        'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS `created_at_unix`',
+                        'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS `updated_at_unix`',
+                        default => throw new RuntimeException(
+                            'Ongeldige timestampkolom voor herstelverificatie.'
+                        ),
+                    });
                 }
 
                 $record = $query->lockForUpdate()->first();
@@ -248,6 +259,10 @@ class TimestampCorrectionReversionService
         return $verifiedTimestamps;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $appliedProposals
+     * @return array<string, mixed>
+     */
     private function applyReversions(
         TimestampCorrectionExecutionContext $context,
         string $connectionName,
@@ -311,6 +326,9 @@ class TimestampCorrectionReversionService
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function revert(
         string $connectionName,
         string $batchUuid,

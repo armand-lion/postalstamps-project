@@ -67,6 +67,9 @@ class TimestampCorrectionCancellationDocumentService
         return $temporaryPath;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildDocument(
         TimestampCorrectionBatch $batch,
         TimestampCorrectionBatchStatus $previousStatus,
@@ -163,6 +166,9 @@ class TimestampCorrectionCancellationDocumentService
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $document
+     */
     private function buildTextDocument(array $document): string
     {
         $lines = [
@@ -270,6 +276,9 @@ class TimestampCorrectionCancellationDocumentService
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function verifyDocumentIntegrity(
         string $path,
         string $batchUuid,
@@ -362,6 +371,9 @@ class TimestampCorrectionCancellationDocumentService
         return $document;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function prepareDocuments(
         TimestampCorrectionBatch $batch,
         TimestampCorrectionBatchStatus $previousStatus,
@@ -457,6 +469,9 @@ class TimestampCorrectionCancellationDocumentService
         return $finalPath;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function validatePartialDocuments(
         string $batchUuid,
         string $expectedHash,
@@ -487,6 +502,9 @@ class TimestampCorrectionCancellationDocumentService
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function validatePublishedDocuments(
         string $batchUuid,
         string $expectedHash,
@@ -516,6 +534,9 @@ class TimestampCorrectionCancellationDocumentService
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function validateCancelledBatch(
         TimestampCorrectionBatch $batch,
         bool $partial = false,

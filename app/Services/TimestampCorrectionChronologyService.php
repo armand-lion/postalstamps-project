@@ -100,6 +100,9 @@ class TimestampCorrectionChronologyService
         return $table.':'.$id;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function readRecord(
         TimestampCorrectionExecutionContext $context,
         string $table,
@@ -159,6 +162,9 @@ class TimestampCorrectionChronologyService
         return $result;
     }
 
+    /**
+     * @param  array<string, array<string, mixed>>  $records
+     */
     private function addRecord(
         TimestampCorrectionExecutionContext $context,
         array &$records,
@@ -176,6 +182,10 @@ class TimestampCorrectionChronologyService
         }
     }
 
+    /**
+     * @param  array<array-key, mixed>  $proposals
+     * @return array<string, array<string, mixed>>
+     */
     private function collectRecords(
         TimestampCorrectionExecutionContext $context,
         array $proposals,
@@ -258,6 +268,11 @@ class TimestampCorrectionChronologyService
         return $records;
     }
 
+    /**
+     * @param  array<string, array<string, mixed>>  $originalRecords
+     * @param  array<array-key, mixed>  $proposals
+     * @return array<string, array<string, mixed>>
+     */
     private function buildProposedRecords(
         array $originalRecords,
         array $proposals,
@@ -333,6 +348,10 @@ class TimestampCorrectionChronologyService
         return max(0, $earlier - $later);
     }
 
+    /**
+     * @param  array<string, array<string, mixed>>  $records
+     * @return array<string, array<string, mixed>>
+     */
     private function buildChecks(array $records): array
     {
         $checks = [];
@@ -385,6 +404,11 @@ class TimestampCorrectionChronologyService
         return $checks;
     }
 
+    /**
+     * @param  array<string, array<string, mixed>>  $originalChecks
+     * @param  array<string, array<string, mixed>>  $proposedChecks
+     * @return array<string, array<string, mixed>>
+     */
     private function compareChecks(
         array $originalChecks,
         array $proposedChecks,
@@ -430,6 +454,9 @@ class TimestampCorrectionChronologyService
         return $results;
     }
 
+    /**
+     * @param  array<string, array<string, mixed>>  $results
+     */
     private function ensureNoBlockingViolations(
         array $results,
     ): void {
@@ -454,6 +481,10 @@ class TimestampCorrectionChronologyService
         }
     }
 
+    /**
+     * @param  array<array-key, mixed>  $proposals
+     * @return array<string, mixed>
+     */
     public function validateBeforeCorrection(
         TimestampCorrectionExecutionContext $context,
         array $proposals,
@@ -488,6 +519,11 @@ class TimestampCorrectionChronologyService
         ];
     }
 
+    /**
+     * @param  array<array-key, mixed>  $proposals
+     * @param  array<string, mixed>  $beforeCorrection
+     * @return array<string, mixed>
+     */
     public function validateAfterCorrection(
         TimestampCorrectionExecutionContext $context,
         array $proposals,
@@ -527,6 +563,10 @@ class TimestampCorrectionChronologyService
         ];
     }
 
+    /**
+     * @param  array<array-key, mixed>  $proposals
+     * @return array<string, mixed>
+     */
     public function validateBeforeReversion(
         TimestampCorrectionExecutionContext $context,
         array $proposals,
@@ -562,6 +602,11 @@ class TimestampCorrectionChronologyService
         ];
     }
 
+    /**
+     * @param  array<array-key, mixed>  $proposals
+     * @param  array<string, mixed>  $beforeReversion
+     * @return array<string, mixed>
+     */
     public function validateAfterReversion(
         TimestampCorrectionExecutionContext $context,
         array $proposals,

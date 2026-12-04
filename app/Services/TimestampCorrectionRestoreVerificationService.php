@@ -16,6 +16,10 @@ class TimestampCorrectionRestoreVerificationService
         private readonly TimestampCorrectionFileService $fileService,
     ) {}
 
+    /**
+     * @param  array<array-key, mixed>  $data
+     * @param  list<string>  $expectedKeys
+     */
     private function validateRequiredKeys(
         array $data,
         array $expectedKeys,
@@ -60,6 +64,9 @@ class TimestampCorrectionRestoreVerificationService
         return $date;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $manifest
+     */
     private function validateVerificationMetadata(
         array $manifest,
         int $expectedTimestampCount,
@@ -175,6 +182,9 @@ class TimestampCorrectionRestoreVerificationService
         }
     }
 
+    /**
+     * @return array<array-key, mixed>
+     */
     private function readVerificationReport(
         string $backupPath,
         string $expectedHash,
@@ -221,6 +231,10 @@ class TimestampCorrectionRestoreVerificationService
         return $report;
     }
 
+    /**
+     * @param  array<array-key, mixed>  $report
+     * @param  array<array-key, mixed>  $manifest
+     */
     private function validateReportContext(
         array $report,
         array $manifest,
@@ -310,6 +324,10 @@ class TimestampCorrectionRestoreVerificationService
         }
     }
 
+    /**
+     * @param  array<array-key, mixed>  $report
+     * @param  array<array-key, mixed>  $manifest
+     */
     private function validateReportFiles(
         array $report,
         array $manifest,
@@ -364,6 +382,10 @@ class TimestampCorrectionRestoreVerificationService
         }
     }
 
+    /**
+     * @param  array<array-key, mixed>  $validatedBackup
+     * @return array<array-key, mixed>
+     */
     public function validateRestoreVerification(
         array $validatedBackup,
         int $expectedTimestampCount,
