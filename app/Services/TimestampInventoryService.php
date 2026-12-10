@@ -25,7 +25,7 @@ class TimestampInventoryService
             || $chunkSize > 10000
         ) {
             throw new RuntimeException(
-                'De chunkgrootte moet een geheel getal tussen 1 en 10000 zijn.'
+                __('De chunkgrootte moet een geheel getal tussen 1 en 10000 zijn.')
             );
         }
 
@@ -52,7 +52,7 @@ class TimestampInventoryService
                 'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS `created_at_unix`',
                 'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS `updated_at_unix`',
                 default => throw new RuntimeException(
-                    "Niet-ondersteunde timestampkolom: {$column}"
+                    __('Niet-ondersteunde timestampkolom: :column', ['column' => $column])
                 ),
             };
 
@@ -87,7 +87,10 @@ class TimestampInventoryService
             ) === false
         ) {
             throw new RuntimeException(
-                "Ongeldige Unix-timestamp: {$tableName}.{$columnName}"
+                __('Ongeldige Unix-timestamp: :table.:column', [
+                    'table' => $tableName,
+                    'column' => $columnName,
+                ])
             );
         }
 
@@ -220,7 +223,7 @@ class TimestampInventoryService
 
         if (! in_array($connection->getDriverName(), ['mysql', 'mariadb'], true)) {
             throw new RuntimeException(
-                'Alleen MariaDB via de MySQL- of MariaDB-driver wordt ondersteund.'
+                __('Alleen MariaDB via de MySQL- of MariaDB-driver wordt ondersteund.')
             );
         }
 
@@ -232,7 +235,7 @@ class TimestampInventoryService
 
         if ($activeDatabase !== $database) {
             throw new RuntimeException(
-                'De actieve database komt niet overeen met de geconfigureerde database.'
+                __('De actieve database komt niet overeen met de geconfigureerde database.')
             );
         }
 
@@ -242,7 +245,7 @@ class TimestampInventoryService
 
         if (! str_contains(strtolower($version), 'mariadb')) {
             throw new RuntimeException(
-                'De database is geen MariaDB-installatie.'
+                __('De database is geen MariaDB-installatie.')
             );
         }
 
@@ -257,13 +260,13 @@ class TimestampInventoryService
 
         if ($tables === []) {
             throw new RuntimeException(
-                'De lijst met toegestane tabellen is leeg.'
+                __('De lijst met toegestane tabellen is leeg.')
             );
         }
 
         if (count($tables) !== count(array_unique($tables))) {
             throw new RuntimeException(
-                'De lijst met toegestane tabellen bevat dubbele tabelnamen.'
+                __('De lijst met toegestane tabellen bevat dubbele tabelnamen.')
             );
         }
 
@@ -277,7 +280,7 @@ class TimestampInventoryService
             || count($allowedColumns) !== count(array_unique($allowedColumns))
         ) {
             throw new RuntimeException(
-                'De lijst met toegestane kolommen is leeg of bevat dubbele kolomnamen.'
+                __('De lijst met toegestane kolommen is leeg of bevat dubbele kolomnamen.')
             );
         }
 
@@ -296,7 +299,9 @@ class TimestampInventoryService
 
         foreach ($tables as $table) {
             if (in_array($table, $excludedTables, true)) {
-                $errors[] = "Tegenstrijdige tabelconfiguratie: {$table}";
+                $errors[] = __('Tegenstrijdige tabelconfiguratie: :table', [
+                    'table' => $table,
+                ]);
 
                 continue;
             }
@@ -310,13 +315,17 @@ class TimestampInventoryService
             );
 
             if ($tableInfo === null) {
-                $errors[] = "Tabel ontbreekt: {$table}";
+                $errors[] = __('Tabel ontbreekt: :table', [
+                    'table' => $table,
+                ]);
 
                 continue;
             }
 
             if (strtoupper($tableInfo->ENGINE) !== 'INNODB') {
-                $errors[] = "Tabel gebruikt geen InnoDB: {$table}";
+                $errors[] = __('Tabel gebruikt geen InnoDB: :table', [
+                    'table' => $table,
+                ]);
             }
 
             $columns = $connection->select(
@@ -340,7 +349,9 @@ class TimestampInventoryService
                 count($primaryKeys) !== 1
                 || $primaryKeys[0]->COLUMN_NAME !== 'id'
             ) {
-                $errors[] = "Ongeldige primaire sleutelstructuur: {$table}";
+                $errors[] = __('Ongeldige primaire sleutelstructuur: :table', [
+                    'table' => $table,
+                ]);
             }
 
             $columnMap = collect($columns)
@@ -354,7 +365,9 @@ class TimestampInventoryService
                 || ! str_contains(strtolower($idColumn->COLUMN_TYPE), 'unsigned')
                 || ! str_contains(strtolower($idColumn->EXTRA), 'auto_increment')
             ) {
-                $errors[] = "Ongeldig datatype of AUTO_INCREMENT ontbreekt: {$table}.id";
+                $errors[] = __('Ongeldig datatype of AUTO_INCREMENT ontbreekt: :table.id', [
+                    'table' => $table,
+                ]);
             }
 
             $timestampColumns = [];
@@ -365,13 +378,19 @@ class TimestampInventoryService
                     $excludedColumns[$table] ?? [],
                     true
                 )) {
-                    $errors[] = "Tegenstrijdige kolomconfiguratie: {$table}.{$column}";
+                    $errors[] = __('Tegenstrijdige kolomconfiguratie: :table.:column', [
+                        'table' => $table,
+                        'column' => $column,
+                    ]);
 
                     continue;
                 }
 
                 if (! $columnMap->has($column)) {
-                    $errors[] = "Verplichte kolom ontbreekt: {$table}.{$column}";
+                    $errors[] = __('Verplichte kolom ontbreekt: :table.:column', [
+                        'table' => $table,
+                        'column' => $column,
+                    ]);
 
                     continue;
                 }
@@ -379,7 +398,10 @@ class TimestampInventoryService
                 $columnInfo = $columnMap->get($column);
 
                 if (strtolower($columnInfo->DATA_TYPE) !== 'timestamp') {
-                    $errors[] = "Kolom {$table}.{$column} is geen TIMESTAMP.";
+                    $errors[] = __('Kolom :table.:column is geen TIMESTAMP.', [
+                        'table' => $table,
+                        'column' => $column,
+                    ]);
 
                     continue;
                 }
@@ -388,7 +410,10 @@ class TimestampInventoryService
                     strtolower($columnInfo->COLUMN_TYPE) !== 'timestamp'
                     || trim($columnInfo->EXTRA) !== ''
                 ) {
-                    $errors[] = "Niet-ondersteunde timestampstructuur: {$table}.{$column}";
+                    $$errors[] = __('Niet-ondersteunde timestampstructuur: :table.:column', [
+                        'table' => $table,
+                        'column' => $column,
+                    ]);
 
                     continue;
                 }
@@ -407,7 +432,8 @@ class TimestampInventoryService
 
         if ($errors !== []) {
             throw new RuntimeException(
-                "Databaseschemavalidatie mislukt:\n"
+                __('Databaseschemavalidatie mislukt:')
+                ."\n"
                 .implode("\n", $errors)
             );
         }
@@ -442,7 +468,10 @@ class TimestampInventoryService
                 && ! is_string($value)
             ) {
                 throw new RuntimeException(
-                    "Ongeldige primaire sleutelwaarde: {$tableName}.{$column}"
+                    __('Ongeldige primaire sleutelwaarde: :table.:column', [
+                        'table' => $tableName,
+                        'column' => $column,
+                    ])
                 );
             }
 
@@ -450,7 +479,10 @@ class TimestampInventoryService
 
             if (preg_match('/\A[0-9]+\z/', $value) !== 1) {
                 throw new RuntimeException(
-                    "Ongeldige primaire sleutelwaarde: {$tableName}.{$column}"
+                    __('Ongeldige primaire sleutelwaarde: :table.:column', [
+                        'table' => $tableName,
+                        'column' => $column,
+                    ])
                 );
             }
 
@@ -467,7 +499,10 @@ class TimestampInventoryService
                 )
             ) {
                 throw new RuntimeException(
-                    "Primaire sleutelwaarde buiten bereik: {$tableName}.{$column}"
+                    __('Primaire sleutelwaarde buiten bereik: :table.:column', [
+                        'table' => $tableName,
+                        'column' => $column,
+                    ])
                 );
             }
 
@@ -486,7 +521,7 @@ class TimestampInventoryService
 
         if (! in_array($connection->getDriverName(), ['mysql', 'mariadb'], true)) {
             throw new RuntimeException(
-                'UTC-sessie vereist een MySQL/MariaDB-verbinding.'
+                __('UTC-sessie vereist een MySQL/MariaDB-verbinding.')
             );
         }
 
@@ -498,7 +533,7 @@ class TimestampInventoryService
 
         if ($timezone !== '+00:00') {
             throw new RuntimeException(
-                'De databaseverbinding kon niet op UTC worden ingesteld.'
+                __('De databaseverbinding kon niet op UTC worden ingesteld.')
             );
         }
     }
@@ -522,7 +557,7 @@ class TimestampInventoryService
             || $result->timezone === ''
         ) {
             throw new RuntimeException(
-                'De huidige sessie tijdzone kon niet worden vastgesteld.'
+                __('De huidige sessie tijdzone kon niet worden vastgesteld.')
             );
         }
 
@@ -548,7 +583,7 @@ class TimestampInventoryService
             !== $originalTimezone
         ) {
             throw new RuntimeException(
-                'De oorspronkelijke sessie tijdzone kon niet worden hersteld.'
+                __('De oorspronkelijke sessie tijdzone kon niet worden hersteld.')
             );
         }
     }
@@ -565,7 +600,7 @@ class TimestampInventoryService
             || date_default_timezone_get() !== 'UTC'
         ) {
             throw new RuntimeException(
-                'De applicatietijdzone moet UTC zijn tijdens de inventarisatie.'
+                __('De applicatietijdzone moet UTC zijn tijdens de inventarisatie.')
             );
         }
 
@@ -573,7 +608,7 @@ class TimestampInventoryService
 
         if ($originalConnection->transactionLevel() !== 0) {
             throw new RuntimeException(
-                'De UTC-inventarisatie mag niet binnen een bestaande transactie worden uitgevoerd.'
+                __('De UTC-inventarisatie mag niet binnen een bestaande transactie worden uitgevoerd.')
             );
         }
 
@@ -600,13 +635,13 @@ class TimestampInventoryService
                 || ! $originalPdo->inTransaction()
             ) {
                 throw new RuntimeException(
-                    'De oorspronkelijke inventarisatiesessie is niet meer beschikbaar.'
+                    __('De oorspronkelijke inventarisatiesessie is niet meer beschikbaar.')
                 );
             }
 
             if ($this->getSessionTimezone($temporaryName) !== '+00:00') {
                 throw new RuntimeException(
-                    'De tijdzone van de inventarisatiesessie is gewijzigd.'
+                    __('De tijdzone van de inventarisatiesessie is gewijzigd.')
                 );
             }
 
@@ -655,7 +690,7 @@ class TimestampInventoryService
             || str_contains($connectionName, '::')
         ) {
             throw new RuntimeException(
-                'Afzonderlijke read/write-verbindingen worden niet ondersteund tijdens de inventarisatie.'
+                __('Afzonderlijke read/write-verbindingen worden niet ondersteund tijdens de inventarisatie.')
             );
         }
 
@@ -665,13 +700,13 @@ class TimestampInventoryService
             DB::purge($temporaryName);
 
             throw new RuntimeException(
-                'De tijdelijke inventarisatieverbinding heeft een niet-ondersteund verbindingstype.'
+                __('De tijdelijke inventarisatieverbinding heeft een niet-ondersteund verbindingstype.')
             );
         }
 
         $connection->setReconnector(function () {
             throw new RuntimeException(
-                'Automatisch opnieuw verbinden tijdens de inventarisatie is niet toegestaan.'
+                __('Automatisch opnieuw verbinden tijdens de inventarisatie is niet toegestaan.')
             );
         });
 
@@ -686,7 +721,7 @@ class TimestampInventoryService
     ): void {
         if (! str_starts_with($temporaryName, 'timestamp_inventory_')) {
             throw new RuntimeException(
-                'Alleen tijdelijke inventarisatieverbindingen mogen worden verwijderd.'
+                __('Alleen tijdelijke inventarisatieverbindingen mogen worden verwijderd.')
             );
         }
 

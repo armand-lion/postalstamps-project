@@ -36,13 +36,13 @@ class TimestampCorrectionApprovalService
 
         if (! Str::isUuid($batchUuid)) {
             throw new RuntimeException(
-                'De correctiebatch heeft een ongeldige UUID.'
+                __('De correctiebatch heeft een ongeldige UUID.')
             );
         }
 
         if ($operator === '' || mb_strlen($operator) > 255) {
             throw new RuntimeException(
-                'Een geldige verantwoordelijke voor de goedkeuring is verplicht.'
+                __('Een geldige verantwoordelijke voor de goedkeuring is verplicht.')
             );
         }
 
@@ -95,14 +95,14 @@ class TimestampCorrectionApprovalService
 
                 if ($logs->count() !== $batch->selected_count) {
                     throw new RuntimeException(
-                        'Het aantal correctielogs komt niet overeen met de geregistreerde selectie.'
+                        __('Het aantal correctielogs komt niet overeen met de geregistreerde selectie.')
                     );
                 }
 
                 foreach ($selection as $identityHash => $selected) {
                     if (! $logs->has($identityHash)) {
                         throw new RuntimeException(
-                            'De goedkeuringsselectie bevat een onbekend correctielog.'
+                            __('De goedkeuringsselectie bevat een onbekend correctielog.')
                         );
                     }
                 }
@@ -135,7 +135,7 @@ class TimestampCorrectionApprovalService
 
                         if (isset($verified[$identityHash])) {
                             throw new RuntimeException(
-                                'Het rapport bevat een dubbele geregistreerde identiteit.'
+                                __('Het rapport bevat een dubbele geregistreerde identiteit.')
                             );
                         }
 
@@ -169,7 +169,7 @@ class TimestampCorrectionApprovalService
 
                 if (count($verified) !== $logs->count()) {
                     throw new RuntimeException(
-                        'Niet alle geregistreerde correctielogs zijn teruggevonden in het rapport.'
+                        __('Niet alle geregistreerde correctielogs zijn teruggevonden in het rapport.')
                     );
                 }
 
@@ -222,7 +222,7 @@ class TimestampCorrectionApprovalService
 
                 if (! $batch->save()) {
                     throw new RuntimeException(
-                        'De integriteitshash van de goedkeuring kon niet worden opgeslagen.'
+                        __('De integriteitshash van de goedkeuring kon niet worden opgeslagen.')
                     );
                 }
 
@@ -244,10 +244,9 @@ class TimestampCorrectionApprovalService
             );
         } catch (\Throwable $exception) {
             throw new RuntimeException(
-                'De databasegoedkeuring is opgeslagen, maar de definitieve '
-                .'publicatie van de goedkeuringsdocumenten is mislukt. '
-                .'Herstel is noodzakelijk voor correctiebatch '
-                .$result['batch_uuid'].'.',
+                __('De databasegoedkeuring is opgeslagen, maar de definitieve publicatie van de goedkeuringsdocumenten is mislukt. Herstel is noodzakelijk voor correctiebatch :uuid.', [
+                    'uuid' => $result['batch_uuid'],
+                ]),
                 0,
                 $exception,
             );
@@ -264,7 +263,7 @@ class TimestampCorrectionApprovalService
     {
         if ($hashes === []) {
             throw new RuntimeException(
-                'Minimaal één correctievoorstel moet worden goedgekeurd.'
+                __('Minimaal één correctievoorstel moet worden goedgekeurd.')
             );
         }
 
@@ -276,13 +275,13 @@ class TimestampCorrectionApprovalService
                 || preg_match('/\A[a-f0-9]{64}\z/', $hash) !== 1
             ) {
                 throw new RuntimeException(
-                    'De goedkeuringsselectie bevat een ongeldige identiteitshash.'
+                    __('De goedkeuringsselectie bevat een ongeldige identiteitshash.')
                 );
             }
 
             if (isset($selection[$hash])) {
                 throw new RuntimeException(
-                    'De goedkeuringsselectie bevat een dubbele identiteitshash.'
+                    __('De goedkeuringsselectie bevat een dubbele identiteitshash.')
                 );
             }
 
@@ -305,7 +304,7 @@ class TimestampCorrectionApprovalService
 
         if ($batch === null) {
             throw new RuntimeException(
-                'De opgegeven correctiebatch bestaat niet.'
+                __('De opgegeven correctiebatch bestaat niet.')
             );
         }
 
@@ -327,7 +326,7 @@ class TimestampCorrectionApprovalService
             )
         ) {
             throw new RuntimeException(
-                'Uitsluitend een pending correctiebatch kan worden goedgekeurd.'
+                __('Uitsluitend een wachtende correctiebatch kan worden goedgekeurd')
             );
         }
 
@@ -339,7 +338,7 @@ class TimestampCorrectionApprovalService
             || $batch->database_session_timezone !== '+00:00'
         ) {
             throw new RuntimeException(
-                'De correctiebatch behoort tot een andere databaseomgeving.'
+                __('De correctiebatch behoort tot een andere databaseomgeving.')
             );
         }
 
@@ -360,7 +359,7 @@ class TimestampCorrectionApprovalService
             || $batch->cancelled_at !== null
         ) {
             throw new RuntimeException(
-                'De correctiebatch bevat inconsistente registratiegegevens.'
+                __('De correctiebatch bevat inconsistente registratiegegevens.')
             );
         }
     }
@@ -381,7 +380,7 @@ class TimestampCorrectionApprovalService
             || $log->reverted_unix_timestamp !== null
         ) {
             throw new RuntimeException(
-                'Een correctielog bevat een ongeldige status of uitvoeringsgegevens.'
+                __('Een correctielog bevat een ongeldige status of uitvoeringsgegevens.')
             );
         }
     }
@@ -399,7 +398,7 @@ class TimestampCorrectionApprovalService
 
         if (! $log->save()) {
             throw new RuntimeException(
-                'Het correctielog kon niet worden goedgekeurd.'
+                __('Het correctielog kon niet worden goedgekeurd.')
             );
         }
     }
@@ -416,7 +415,7 @@ class TimestampCorrectionApprovalService
 
         if (! $log->save()) {
             throw new RuntimeException(
-                'Het overgeslagen correctielog kon niet worden opgeslagen.'
+                __('Het overgeslagen correctielog kon niet worden opgeslagen.')
             );
         }
     }
@@ -434,7 +433,7 @@ class TimestampCorrectionApprovalService
             || $approvedCount + $skippedCount !== $batch->selected_count
         ) {
             throw new RuntimeException(
-                'De goedkeuringsaantallen zijn inconsistent.'
+                __('De goedkeuringsaantallen zijn inconsistent.')
             );
         }
 
@@ -449,7 +448,7 @@ class TimestampCorrectionApprovalService
 
         if (! $batch->save()) {
             throw new RuntimeException(
-                'De correctiebatch kon niet worden goedgekeurd.'
+                __('De correctiebatch kon niet worden goedgekeurd.')
             );
         }
     }

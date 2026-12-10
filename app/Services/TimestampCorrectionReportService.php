@@ -33,7 +33,7 @@ class TimestampCorrectionReportService
 
         if (! is_int($version) || $version !== 1) {
             throw new \RuntimeException(
-                'De geconfigureerde rapportageversie wordt niet ondersteund.'
+                __('De geconfigureerde rapportageversie wordt niet ondersteund.')
             );
         }
 
@@ -153,12 +153,12 @@ class TimestampCorrectionReportService
         TimestampCorrectionClassification $classification,
     ): string {
         return match ($classification) {
-            TimestampCorrectionClassification::CorrectionRequired => 'Correctie vereist',
-            TimestampCorrectionClassification::AlreadyCorrect => 'Reeds correct',
-            TimestampCorrectionClassification::Uncertain => 'Onzeker',
-            TimestampCorrectionClassification::Ambiguous => 'Dubbelzinnig',
-            TimestampCorrectionClassification::Excluded => 'Uitgesloten',
-            TimestampCorrectionClassification::Empty => 'Leeg',
+            TimestampCorrectionClassification::CorrectionRequired => __('Correctie vereist'),
+            TimestampCorrectionClassification::AlreadyCorrect => __('Reeds correct'),
+            TimestampCorrectionClassification::Uncertain => __('Onzeker'),
+            TimestampCorrectionClassification::Ambiguous => __('Dubbelzinnig'),
+            TimestampCorrectionClassification::Excluded => __('Uitgesloten'),
+            TimestampCorrectionClassification::Empty => __('Leeg'),
         };
     }
 
@@ -200,7 +200,7 @@ class TimestampCorrectionReportService
     ): string {
         if (! Str::isUuid($reportIdentifier)) {
             throw new \RuntimeException(
-                'De rapportage-identificatie is geen geldige UUID.'
+                __('De rapportage-identificatie is geen geldige UUID.')
             );
         }
 
@@ -214,14 +214,14 @@ class TimestampCorrectionReportService
 
             if (file_exists($path) || is_link($path)) {
                 throw new \RuntimeException(
-                    'Er bestaat al een rapportagemap met deze identificatie.'
+                    __('Er bestaat al een rapportagemap met deze identificatie.')
                 );
             }
         }
 
         if (! mkdir($temporaryPath, self::DIRECTORY_PERMISSIONS)) {
             throw new \RuntimeException(
-                'De tijdelijke rapportagemap kon niet worden aangemaakt.'
+                __('De tijdelijke rapportagemap kon niet worden aangemaakt.')
             );
         }
 
@@ -290,7 +290,7 @@ class TimestampCorrectionReportService
 
         if (! array_key_exists($classification, $counts)) {
             throw new \RuntimeException(
-                'De classificatie ontbreekt in de rapportagetellers.'
+                __('De classificatie ontbreekt in de rapportagetellers.')
             );
         }
 
@@ -367,13 +367,13 @@ class TimestampCorrectionReportService
     ): void {
         if ($inventoryCount !== array_sum($counts)) {
             throw new \RuntimeException(
-                'Het aantal geïnventariseerde timestamps komt niet overeen met de classificatietellers.'
+                __('Het aantal geïnventariseerde timestamps komt niet overeen met de classificatietellers.')
             );
         }
 
         if ($counts[TimestampCorrectionClassification::Excluded->value] !== 0) {
             throw new \RuntimeException(
-                'Uitgesloten timestamps mogen niet in de JSONL-inventarisatie voorkomen.'
+                __('Uitgesloten timestamps mogen niet in de JSONL-inventarisatie voorkomen.')
             );
         }
     }
@@ -500,11 +500,11 @@ class TimestampCorrectionReportService
     private function buildReportLimitations(): array
     {
         return [
-            'Historische tijdzones worden niet automatisch als bewezen beschouwd.',
-            'Mogelijke tijdcorrecties vormen op zichzelf geen historisch bewijs.',
-            'Onafhankelijke historische bewijsverificatie is nog niet beschikbaar.',
-            'Uitgesloten tabellen en kolommen worden niet op recordniveau geïnventariseerd.',
-            'De inventarisatie wijzigt geen historische databasegegevens.',
+            __('Historische tijdzones worden niet automatisch als bewezen beschouwd.'),
+            __('Mogelijke tijdcorrecties vormen op zichzelf geen historisch bewijs.'),
+            __('Onafhankelijke historische bewijsverificatie is nog niet beschikbaar.'),
+            __('Uitgesloten tabellen en kolommen worden niet op recordniveau geïnventariseerd.'),
+            __('De inventarisatie wijzigt geen historische databasegegevens.'),
         ];
     }
 
@@ -517,7 +517,7 @@ class TimestampCorrectionReportService
             'status' => 'not_performed',
             'checked_records' => null,
             'inconsistent_records' => null,
-            'reason' => 'De automatische chronologiecontrole is nog niet geïmplementeerd.',
+            'reason' => __('De automatische chronologiecontrole is nog niet geïmplementeerd.'),
         ];
     }
 
@@ -583,17 +583,27 @@ class TimestampCorrectionReportService
     private function buildReportHeader(array $summary): array
     {
         return [
-            'RAPPORT HISTORISCHE TIJDCORRECTIES',
+            __('RAPPORT HISTORISCHE TIJDCORRECTIES'),
             str_repeat('=', 60),
             '',
-            'Rapport-ID: '.$summary['report_uuid'],
-            'Schemaversie: '.$summary['schema_version'],
-            'Rapporttype: Dry-run',
-            'Gestart (UTC): '.$summary['timing']['started_at'],
-            'Voltooid (UTC): '.$summary['timing']['completed_at'],
-            'Duur (ms): '.$summary['timing']['duration_ms'],
+            __('Rapport-ID: :identifier', [
+                'identifier' => $summary['report_uuid'],
+            ]),
+            __('Schemaversie: :version', [
+                'version' => $summary['schema_version'],
+            ]),
+            __('Rapporttype: Proefuitvoering'),
+            __('Gestart (UTC): :started', [
+                'started' => $summary['timing']['started_at'],
+            ]),
+            __('Voltooid (UTC): :completed', [
+                'completed' => $summary['timing']['completed_at'],
+            ]),
+            __('Duur (ms): :duration', [
+                'duration' => $summary['timing']['duration_ms'],
+            ]),
             '',
-            'Tijdens deze inventarisatie zijn geen historische databasegegevens gewijzigd.',
+            __('Tijdens deze inventarisatie zijn geen historische databasegegevens gewijzigd.'),
             '',
         ];
     }
@@ -605,18 +615,38 @@ class TimestampCorrectionReportService
     private function buildReportEnvironment(array $summary): array
     {
         return [
-            'OMGEVINGSGEGEVENS',
+            __('OMGEVINGSGEGEVENS'),
             str_repeat('-', 60),
-            'Laravel-versie: '.$summary['application']['laravel_version'],
-            'PHP-versie: '.$summary['application']['php_version'],
-            'Git-commit: '.($summary['git_commit'] ?? 'Onbekend'),
-            'Applicatietijdzone: '.$summary['application']['application_timezone'],
-            'PHP-tijdzone: '.$summary['application']['php_timezone'],
-            'Databaseverbinding: '.$summary['database']['connection_name'],
-            'Database: '.$summary['database']['database_name'],
-            'Databaseversie: '.$summary['database']['database_version'],
-            'Databasesessietijdzone: '.$summary['database']['database_session_timezone'],
-            'Historische brontijdzone: '.($summary['source_timezone'] ?? 'Niet opgegeven'),
+            __('Laravel-versie: :version', [
+                'version' => $summary['application']['laravel_version'],
+            ]),
+            __('PHP-versie: :version', [
+                'version' => $summary['application']['php_version'],
+            ]),
+            __('Git-commit: :commit', [
+                'commit' => $summary['git_commit'] ?? __('Onbekend'),
+            ]),
+            __('Applicatietijdzone: :timezone', [
+                'timezone' => $summary['application']['application_timezone'],
+            ]),
+            __('PHP-tijdzone: :timezone', [
+                'timezone' => $summary['application']['php_timezone'],
+            ]),
+            __('Databaseverbinding: :connection', [
+                'connection' => $summary['database']['connection_name'],
+            ]),
+            __('Database: :database', [
+                'database' => $summary['database']['database_name'],
+            ]),
+            __('Databaseversie: :version', [
+                'version' => $summary['database']['database_version'],
+            ]),
+            __('Databasesessietijdzone: :timezone', [
+                'timezone' => $summary['database']['database_session_timezone'],
+            ]),
+            __('Historische brontijdzone: :timezone', [
+                'timezone' => $summary['source_timezone'] ?? __('Niet opgegeven'),
+            ]),
             '',
         ];
     }
@@ -628,12 +658,16 @@ class TimestampCorrectionReportService
     private function buildReportInventoryResults(array $summary): array
     {
         $lines = [
-            'INVENTARISATIERESULTATEN',
+            __('INVENTARISATIERESULTATEN'),
             str_repeat('-', 60),
-            'Geïnventariseerde tabellen: '.$summary['database']['table_count'],
-            'Geïnventariseerde tijdstempels: '.$summary['inventory_count'],
+            __('Geïnventariseerde tabellen: :count', [
+                'count' => $summary['database']['table_count'],
+            ]),
+            __('Geïnventariseerde tijdstempels: :count', [
+                'count' => $summary['inventory_count'],
+            ]),
             '',
-            'Classificaties:',
+            __('Classificaties:'),
         ];
 
         foreach (TimestampCorrectionClassification::cases() as $classification) {
@@ -658,28 +692,28 @@ class TimestampCorrectionReportService
         $policy = $summary['inventory_policy'];
 
         $lines = [
-            'INVENTARISATIEBELEID',
+            __('INVENTARISATIEBELEID'),
             str_repeat('-', 60),
-            'Toegestane tabelcategorieën:',
+            __('Toegestane tabelcategorieën:'),
         ];
 
         foreach ($policy['allowed_tables'] as $category => $tables) {
             $tableCount = count($tables);
 
-            $lines[] = '  '.$category.': '.$tableCount
-                .($tableCount === 1 ? ' tabel' : ' tabellen');
+            $lines[] = '  '.$category.': '.$tableCount.' '.
+                ($tableCount === 1 ? __('tabel') : __('tabellen'));
         }
 
         $lines[] = '';
-        $lines[] = 'Toegestane kolommen: '.implode(', ', $policy['allowed_columns']);
-        $lines[] = 'Uitgesloten tabellen:';
+        $lines[] = __('Toegestane kolommen:').' '.implode(', ', $policy['allowed_columns']);
+        $lines[] = __('Uitgesloten tabellen:');
 
         foreach ($policy['excluded_tables'] as $table) {
             $lines[] = '  - '.$table;
         }
 
         $lines[] = '';
-        $lines[] = 'Uitgesloten kolommen:';
+        $lines[] = __('Uitgesloten kolommen:');
 
         foreach ($policy['excluded_columns'] as $table => $columns) {
             foreach ($columns as $column) {
@@ -688,7 +722,7 @@ class TimestampCorrectionReportService
         }
 
         $lines[] = '';
-        $lines[] = 'Verwerkingsgrootte per batch: '.$policy['chunk_size'];
+        $lines[] = __('Verwerkingsgrootte per batch:').' '.$policy['chunk_size'];
         $lines[] = '';
 
         return $lines;
@@ -701,12 +735,12 @@ class TimestampCorrectionReportService
     private function buildReportLimitationsSection(array $summary): array
     {
         $lines = [
-            'CHRONOLOGIECONTROLE',
+            __('CHRONOLOGIECONTROLE'),
             str_repeat('-', 60),
-            'Status: Niet uitgevoerd',
+            __('Status: Niet uitgevoerd'),
             $summary['chronology']['reason'],
             '',
-            'BEPERKINGEN VAN HET ONDERZOEK',
+            __('BEPERKINGEN VAN HET ONDERZOEK'),
             str_repeat('-', 60),
         ];
 
@@ -730,16 +764,18 @@ class TimestampCorrectionReportService
         ];
 
         return [
-            'CONCLUSIE',
+            __('CONCLUSIE'),
             str_repeat('-', 60),
             $correctionCount === 0
-                ? 'Er zijn geen bewezen noodzakelijke tijdcorrecties vastgesteld.'
-                : 'Aantal bewezen noodzakelijke tijdcorrecties: '.$correctionCount,
+                ? __('Er zijn geen bewezen noodzakelijke tijdcorrecties vastgesteld.')
+                : __('Aantal bewezen noodzakelijke tijdcorrecties: :count', [
+                    'count' => $correctionCount,
+                ]),
             '',
-            'Onzekere en dubbelzinnige tijdstempels komen niet in aanmerking voor automatische correctie.',
-            'Eventuele correcties vereisen een afzonderlijke goedkeuring en uitvoering.',
+            __('Onzekere en dubbelzinnige tijdstempels komen niet in aanmerking voor automatische correctie.'),
+            __('Eventuele correcties vereisen een afzonderlijke goedkeuring en uitvoering.'),
             '',
-            'EINDE RAPPORT',
+            __('EINDE RAPPORT'),
             str_repeat('=', 60),
         ];
     }
@@ -833,7 +869,7 @@ class TimestampCorrectionReportService
     ): void {
         if (($integrity['algorithm'] ?? null) !== self::HASH_ALGORITHM) {
             throw new \RuntimeException(
-                'Ongeldig algoritme voor de rapportintegriteit.',
+                __('Ongeldig algoritme voor de rapportintegriteit.'),
             );
         }
 
@@ -848,14 +884,16 @@ class TimestampCorrectionReportService
             )
         ) {
             throw new \RuntimeException(
-                'Onvolledige of ongeldige bestandslijst.',
+                __('Onvolledige of ongeldige bestandslijst.'),
             );
         }
 
         foreach ([self::INVENTORY_FILENAME, self::REPORT_FILENAME] as $filename) {
             if (! is_array($files[$filename])) {
                 throw new \RuntimeException(
-                    'Ongeldige integriteitsmetadata voor: '.$filename,
+                    __('Ongeldige integriteitsmetadata voor: :filename', [
+                        'filename' => $filename,
+                    ]),
                 );
             }
 
@@ -881,7 +919,7 @@ class TimestampCorrectionReportService
     ): void {
         if (preg_match('/\A[a-f0-9]{64}\z/', $expectedHash) !== 1) {
             throw new \RuntimeException(
-                'Ongeldige verwachte SHA256-hash van de samenvatting.',
+                __('Ongeldige verwachte SHA256-hash van de samenvatting.'),
             );
         }
 
@@ -889,7 +927,7 @@ class TimestampCorrectionReportService
 
         if (! hash_equals($expectedHash, $actualHash)) {
             throw new \RuntimeException(
-                'De SHA256-hash van de samenvatting komt niet overeen.',
+                __('De SHA256-hash van de samenvatting komt niet overeen.'),
             );
         }
     }
@@ -910,7 +948,7 @@ class TimestampCorrectionReportService
 
         if ($content === false) {
             throw new \RuntimeException(
-                'De JSON-samenvatting kon niet worden gelezen.',
+                __('De JSON-samenvatting kon niet worden gelezen.'),
             );
         }
 
@@ -929,7 +967,7 @@ class TimestampCorrectionReportService
             || ! is_array($summary['integrity'] ?? null)
         ) {
             throw new \RuntimeException(
-                'De JSON-samenvatting is ongeldig of onvolledig.',
+                __('De JSON-samenvatting is ongeldig of onvolledig.'),
             );
         }
 
@@ -938,7 +976,7 @@ class TimestampCorrectionReportService
             hash(self::HASH_ALGORITHM, $content),
         )) {
             throw new \RuntimeException(
-                'De JSON-samenvatting is tijdens het lezen gewijzigd.',
+                __('De JSON-samenvatting is tijdens het lezen gewijzigd.'),
             );
         }
 
@@ -956,7 +994,7 @@ class TimestampCorrectionReportService
     ): string {
         if (! Str::isUuid($reportIdentifier)) {
             throw new \RuntimeException(
-                'Ongeldige rapportidentificatie.',
+                __('Ongeldige rapportidentificatie.'),
             );
         }
 
@@ -967,7 +1005,7 @@ class TimestampCorrectionReportService
 
         if ($temporaryPath !== $expectedTemporaryPath) {
             throw new \RuntimeException(
-                'Ongeldig tijdelijk rapportagepad.',
+                __('Ongeldig tijdelijk rapportagepad.'),
             );
         }
 
@@ -979,13 +1017,13 @@ class TimestampCorrectionReportService
 
         if (file_exists($finalPath) || is_link($finalPath)) {
             throw new \RuntimeException(
-                'Het definitieve rapport bestaat al.',
+                __('Het definitieve rapport bestaat al.'),
             );
         }
 
         if (! @rename($temporaryPath, $finalPath)) {
             throw new \RuntimeException(
-                'Het rapport kon niet worden gepubliceerd.',
+                __('Het rapport kon niet worden gepubliceerd.'),
             );
         }
 
@@ -1001,7 +1039,7 @@ class TimestampCorrectionReportService
 
         if ($files === false) {
             throw new \RuntimeException(
-                'De rapportagemap kon niet worden gelezen.',
+                __('De rapportagemap kon niet worden gelezen.'),
             );
         }
 
@@ -1020,7 +1058,7 @@ class TimestampCorrectionReportService
 
         if ($actualFiles !== $expectedFiles) {
             throw new \RuntimeException(
-                'De rapportagemap bevat ontbrekende of onverwachte bestanden.',
+                __('De rapportagemap bevat ontbrekende of onverwachte bestanden.'),
             );
         }
 
@@ -1040,7 +1078,7 @@ class TimestampCorrectionReportService
     ): array {
         if (! Str::isUuid($reportIdentifier)) {
             throw new \RuntimeException(
-                'Ongeldige rapportidentificatie.',
+                __('Ongeldige rapportidentificatie.'),
             );
         }
 
@@ -1096,7 +1134,7 @@ class TimestampCorrectionReportService
 
         if ($actualKeys !== $expectedKeys) {
             throw new \RuntimeException(
-                'Het inventarisatierecord bevat ontbrekende of onverwachte velden.',
+                __('Het inventarisatierecord bevat ontbrekende of onverwachte velden.'),
             );
         }
 
@@ -1105,7 +1143,7 @@ class TimestampCorrectionReportService
             || $record['report_uuid'] !== $reportIdentifier
         ) {
             throw new \RuntimeException(
-                'Het inventarisatierecord behoort niet tot het verwachte rapport.',
+                __('Het inventarisatierecord behoort niet tot het verwachte rapport.'),
             );
         }
 
@@ -1120,7 +1158,9 @@ class TimestampCorrectionReportService
         ] as $field) {
             if (! is_string($record[$field])) {
                 throw new \RuntimeException(
-                    'Ongeldig tekstveld: '.$field,
+                    __('Ongeldig tekstveld: :field', [
+                        'field' => $field,
+                    ]),
                 );
             }
         }
@@ -1137,7 +1177,9 @@ class TimestampCorrectionReportService
                 && ! is_string($record[$field])
             ) {
                 throw new \RuntimeException(
-                    'Ongeldig optioneel tekstveld: '.$field,
+                    __('Ongeldig optioneel tekstveld: :field', [
+                        'field' => $field,
+                    ]),
                 );
             }
         }
@@ -1153,7 +1195,9 @@ class TimestampCorrectionReportService
                 && ! is_int($record[$field])
             ) {
                 throw new \RuntimeException(
-                    'Ongeldig numeriek veld: '.$field,
+                    __('Ongeldig numeriek veld: :field', [
+                        'field' => $field,
+                    ]),
                 );
             }
         }
@@ -1164,7 +1208,7 @@ class TimestampCorrectionReportService
             || ! is_bool($record['is_ambiguous'])
         ) {
             throw new \RuntimeException(
-                'Ongeldige recordsleutel, bewijsstructuur of ambiguïteitsmarkering.',
+                __('Ongeldige recordsleutel, bewijsstructuur of ambiguïteitsmarkering.'),
             );
         }
 
@@ -1174,7 +1218,7 @@ class TimestampCorrectionReportService
 
         if ($classification === null) {
             throw new \RuntimeException(
-                'Onbekende correctieclassificatie.',
+                __('Onbekende correctieclassificatie.'),
             );
         }
 
@@ -1207,7 +1251,7 @@ class TimestampCorrectionReportService
             $record['identity_hash'],
         )) {
             throw new \RuntimeException(
-                'De identiteitshash van het inventarisatierecord komt niet overeen.',
+                __('De identiteitshash van het inventarisatierecord komt niet overeen.'),
             );
         }
 
@@ -1216,7 +1260,7 @@ class TimestampCorrectionReportService
         if ($expectedProposalHash === null) {
             if ($record['proposal_sha256'] !== null) {
                 throw new \RuntimeException(
-                    'Een niet-corrigeerbaar record mag geen voorstelhash bevatten.',
+                    __('Een niet-corrigeerbaar record mag geen voorstelhash bevatten.'),
                 );
             }
         } elseif (
@@ -1227,7 +1271,7 @@ class TimestampCorrectionReportService
             )
         ) {
             throw new \RuntimeException(
-                'De SHA256-hash van het correctievoorstel komt niet overeen.',
+                __('De SHA256-hash van het correctievoorstel komt niet overeen.'),
             );
         }
 
@@ -1255,7 +1299,7 @@ class TimestampCorrectionReportService
 
         if ($handle === false) {
             throw new \RuntimeException(
-                'Het gepubliceerde inventarisatiebestand kon niet worden geopend.',
+                __('Het gepubliceerde inventarisatiebestand kon niet worden geopend.'),
             );
         }
 
@@ -1280,7 +1324,9 @@ class TimestampCorrectionReportService
 
                 if (! is_array($record)) {
                     throw new \RuntimeException(
-                        'Ongeldig inventarisatierecord op regel '.$recordCount,
+                        __('Ongeldig inventarisatierecord op regel :line', [
+                            'line' => $recordCount,
+                        ]),
                     );
                 }
 
@@ -1296,7 +1342,7 @@ class TimestampCorrectionReportService
 
             if (! feof($handle)) {
                 throw new \RuntimeException(
-                    'Het inventarisatiebestand kon niet volledig worden gelezen.',
+                    __('Het inventarisatiebestand kon niet volledig worden gelezen.'),
                 );
             }
 
@@ -1309,19 +1355,19 @@ class TimestampCorrectionReportService
                 || ! hash_equals($metadata['sha256'], $actualHash)
             ) {
                 throw new \RuntimeException(
-                    'Het inventarisatiebestand is tijdens het lezen gewijzigd.',
+                    __('Het inventarisatiebestand is tijdens het lezen gewijzigd.'),
                 );
             }
 
             if ($recordCount !== $summary['inventory_count']) {
                 throw new \RuntimeException(
-                    'Het aantal inventarisatierecords komt niet overeen.',
+                    __('Het aantal inventarisatierecords komt niet overeen.'),
                 );
             }
 
             if ($counts !== $summary['classification_counts']) {
                 throw new \RuntimeException(
-                    'De classificatietellingen komen niet overeen.',
+                    __('De classificatietellingen komen niet overeen.'),
                 );
             }
         } finally {
@@ -1404,8 +1450,10 @@ class TimestampCorrectionReportService
             ];
         } catch (\Throwable $exception) {
             throw new \RuntimeException(
-                'Rapportgeneratie mislukt voor rapport '.$reportIdentifier
-                    .'. Een eventueel tijdelijk rapport blijft behouden.',
+                __('Rapportgeneratie mislukt voor rapport :identifier. Een eventueel tijdelijk rapport blijft behouden.', [
+                    'identifier' => $reportIdentifier,
+                ]),
+
                 0,
                 $exception,
             );

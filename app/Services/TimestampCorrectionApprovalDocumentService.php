@@ -38,7 +38,7 @@ class TimestampCorrectionApprovalDocumentService
     {
         if (! Str::isUuid($batchUuid)) {
             throw new RuntimeException(
-                'De correctiebatch heeft een ongeldige UUID.'
+                __('De correctiebatch heeft een ongeldige UUID.')
             );
         }
     }
@@ -57,14 +57,14 @@ class TimestampCorrectionApprovalDocumentService
 
             if (file_exists($path) || is_link($path)) {
                 throw new RuntimeException(
-                    'Er bestaat al een goedkeuringsmap voor deze correctiebatch.'
+                    __('Er bestaat al een goedkeuringsmap voor deze correctiebatch.')
                 );
             }
         }
 
         if (! mkdir($temporaryPath, 0700)) {
             throw new RuntimeException(
-                'De tijdelijke goedkeuringsmap kon niet worden aangemaakt.'
+                __('De tijdelijke goedkeuringsmap kon niet worden aangemaakt.')
             );
         }
 
@@ -90,7 +90,7 @@ class TimestampCorrectionApprovalDocumentService
             TimestampCorrectionStatus::Skipped,
         ], true)) {
             throw new RuntimeException(
-                'Het correctielog bevat geen geldige goedkeuringsbeslissing.'
+                __('Het correctielog bevat geen geldige goedkeuringsbeslissing.')
             );
         }
 
@@ -137,7 +137,7 @@ class TimestampCorrectionApprovalDocumentService
             || trim($batch->approved_by) === ''
         ) {
             throw new RuntimeException(
-                'De correctiebatch bevat geen geldige goedkeuring.'
+                __('De correctiebatch bevat geen geldige goedkeuring.')
             );
         }
 
@@ -152,7 +152,7 @@ class TimestampCorrectionApprovalDocumentService
                     !== (string) $batch->getKey()
             ) {
                 throw new RuntimeException(
-                    'Het correctielog behoort niet tot deze correctiebatch.'
+                    __('Het correctielog behoort niet tot deze correctiebatch.')
                 );
             }
 
@@ -162,7 +162,7 @@ class TimestampCorrectionApprovalDocumentService
 
             if (isset($decisions[$identityHash])) {
                 throw new RuntimeException(
-                    'De goedkeuring bevat een dubbele recordidentiteit.'
+                    __('De goedkeuring bevat een dubbele recordidentiteit.')
                 );
             }
 
@@ -182,7 +182,7 @@ class TimestampCorrectionApprovalDocumentService
             || count($decisions) !== $batch->selected_count
         ) {
             throw new RuntimeException(
-                'De goedkeuringsbeslissingen komen niet overeen met de batchtellers.'
+                __('De goedkeuringsbeslissingen komen niet overeen met de batchtellers.')
             );
         }
 
@@ -219,56 +219,57 @@ class TimestampCorrectionApprovalDocumentService
     private function buildTextDocument(array $document): string
     {
         $lines = [
-            'GOEDKEURING HISTORISCHE TIMESTAMPCORRECTIES',
+            __('GOEDKEURING HISTORISCHE TIMESTAMPCORRECTIES'),
             str_repeat('=', 48),
             '',
-            'Batch UUID: '.$document['batch_uuid'],
-            'Databaseverbinding: '.$document['connection_name'],
-            'Database: '.$document['database_name'],
-            'Rapportidentificatie: '.$document['report_identifier'],
-            'Rapport SHA256: '.$document['report_sha256'],
             '',
-            'Goedgekeurd door: '.$document['approved_by'],
-            'Goedgekeurd op (UTC): '.$document['approved_at'],
-            'Opmerkingen: '.($document['approval_notes'] ?? '-'),
+            __('Batch UUID:').' '.$document['batch_uuid'],
+            __('Databaseverbinding:').' '.$document['connection_name'],
+            __('Database:').' '.$document['database_name'],
+            __('Rapportidentificatie:').' '.$document['report_identifier'],
+            __('Rapport SHA256:').' '.$document['report_sha256'],
             '',
-            'Geïnventariseerd: '.$document['inventory_count'],
-            'Geselecteerd: '.$document['selected_count'],
-            'Goedgekeurd: '.$document['approved_count'],
-            'Overgeslagen: '.$document['skipped_count'],
+            __('Goedgekeurd door:').' '.$document['approved_by'],
+            __('Goedgekeurd op (UTC):').' '.$document['approved_at'],
+            __('Opmerkingen:').' '.($document['approval_notes'] ?? '-'),
             '',
-            'GOEDKEURINGSBESLISSINGEN',
+            __('Geïnventariseerd:').' '.$document['inventory_count'],
+            __('Geselecteerd:').' '.$document['selected_count'],
+            __('Goedgekeurd:').' '.$document['approved_count'],
+            __('Overgeslagen:').' '.$document['skipped_count'],
+            '',
+            __('GOEDKEURINGSBESLISSINGEN'),
             str_repeat('-', 48),
         ];
 
         foreach ($document['decisions'] as $decision) {
             $lines[] = '';
-            $lines[] = 'Identiteit: '.$decision['identity_hash'];
-            $lines[] = 'Voorstel SHA256: '.$decision['proposal_sha256'];
-            $lines[] = 'Tabel: '.$decision['table_name'];
-            $lines[] = 'Record: '.$this->fileService->encodeJson(
+            $lines[] = __('Identiteit:').' '.$decision['identity_hash'];
+            $lines[] = __('Voorstel SHA256:').' '.$decision['proposal_sha256'];
+            $lines[] = __('Tabel:').' '.$decision['table_name'];
+            $lines[] = __('Record:').' '.$this->fileService->encodeJson(
                 $decision['record_key'],
             );
-            $lines[] = 'Kolom: '.$decision['column_name'];
-            $lines[] = 'Oorspronkelijk (UTC): '.$decision['original_utc'];
-            $lines[] = 'Voorgesteld (UTC): '.$decision['proposed_utc'];
-            $lines[] = 'Verschil in seconden: '.$decision['difference_seconds'];
-            $lines[] = 'Reden: '.$decision['reason'];
-            $lines[] = 'Beslissing: '.match ($decision['status']) {
-                'approved' => 'Goedgekeurd',
-                'skipped' => 'Overgeslagen',
+            $lines[] = __('Kolom:').' '.$decision['column_name'];
+            $lines[] = __('Oorspronkelijk (UTC):').' '.$decision['original_utc'];
+            $lines[] = __('Voorgesteld (UTC):').' '.$decision['proposed_utc'];
+            $lines[] = __('Verschil in seconden:').' '.$decision['difference_seconds'];
+            $lines[] = __('Reden:').' '.$decision['reason'];
+            $lines[] = __('Beslissing: ').match ($decision['status']) {
+                'approved' => __('Goedgekeurd'),
+                'skipped' => __('Overgeslagen'),
                 default => throw new RuntimeException(
-                    'Ongeldige goedkeuringsbeslissing.'
+                    __('Ongeldige goedkeuringsbeslissing.')
                 ),
             };
-            $lines[] = 'Opmerkingen: '.($decision['approval_notes'] ?? '-');
-            $lines[] = 'Overslagreden: '.($decision['skip_reason'] ?? '-');
+            $lines[] = __('Opmerkingen: ').($decision['approval_notes'] ?? '-');
+            $lines[] = __('Overslagreden: ').($decision['skip_reason'] ?? '-');
             $lines[] = str_repeat('-', 48);
         }
 
         $lines[] = '';
-        $lines[] = 'Dit document registreert uitsluitend de goedkeuring.';
-        $lines[] = 'Er zijn hiermee nog geen historische timestamps gewijzigd.';
+        $lines[] = __('Dit document registreert uitsluitend de goedkeuring.');
+        $lines[] = __('Er zijn hiermee nog geen historische timestamps gewijzigd.');
 
         return implode("\n", $lines)."\n";
     }
@@ -361,7 +362,7 @@ class TimestampCorrectionApprovalDocumentService
 
         if ($files === false) {
             throw new RuntimeException(
-                'De goedkeuringsmap kon niet worden gelezen.'
+                __('De goedkeuringsmap kon niet worden gelezen.')
             );
         }
 
@@ -379,7 +380,7 @@ class TimestampCorrectionApprovalDocumentService
 
         if ($actualFiles !== $expectedFiles) {
             throw new RuntimeException(
-                'De goedkeuringsmap bevat ontbrekende of onverwachte bestanden.'
+                __('De goedkeuringsmap bevat ontbrekende of onverwachte bestanden.')
             );
         }
 
@@ -402,7 +403,7 @@ class TimestampCorrectionApprovalDocumentService
 
         if (preg_match('/\A[a-f0-9]{64}\z/', $expectedHash) !== 1) {
             throw new RuntimeException(
-                'De verwachte goedkeuringshash is ongeldig.'
+                __('De verwachte goedkeuringshash is ongeldig.')
             );
         }
 
@@ -414,13 +415,13 @@ class TimestampCorrectionApprovalDocumentService
 
         if ($content === false) {
             throw new RuntimeException(
-                'Het JSON-goedkeuringsdocument kon niet worden gelezen.'
+                __('Het JSON-goedkeuringsdocument kon niet worden gelezen.')
             );
         }
 
         if (! hash_equals($expectedHash, hash('sha256', $content))) {
             throw new RuntimeException(
-                'De SHA256-hash van het goedkeuringsdocument komt niet overeen.'
+                __('De SHA256-hash van het goedkeuringsdocument komt niet overeen.')
             );
         }
 
@@ -438,7 +439,7 @@ class TimestampCorrectionApprovalDocumentService
             || ($document['batch_uuid'] ?? null) !== $batchUuid
         ) {
             throw new RuntimeException(
-                'Het goedkeuringsdocument bevat ongeldige documentmetadata.'
+                __('Het goedkeuringsdocument bevat ongeldige documentmetadata.')
             );
         }
 
@@ -452,7 +453,7 @@ class TimestampCorrectionApprovalDocumentService
             || ! is_array($integrity['files'][self::TEXT_FILENAME])
         ) {
             throw new RuntimeException(
-                'Het goedkeuringsdocument bevat ongeldige integriteitsmetadata.'
+                __('Het goedkeuringsdocument bevat ongeldige integriteitsmetadata.')
             );
         }
 
@@ -467,7 +468,7 @@ class TimestampCorrectionApprovalDocumentService
 
         if (! hash_equals($expectedHash, $metadata['sha256'])) {
             throw new RuntimeException(
-                'Het goedkeuringsdocument is tijdens de verificatie gewijzigd.'
+                __('Het goedkeuringsdocument is tijdens de verificatie gewijzigd.')
             );
         }
 
@@ -499,13 +500,13 @@ class TimestampCorrectionApprovalDocumentService
 
         if (file_exists($finalPath) || is_link($finalPath)) {
             throw new RuntimeException(
-                'De definitieve goedkeuringsmap bestaat al.'
+                __('De definitieve goedkeuringsmap bestaat al.')
             );
         }
 
         if (! @rename($temporaryPath, $finalPath)) {
             throw new RuntimeException(
-                'De goedkeuringsdocumenten konden niet worden gepubliceerd.'
+                __('De goedkeuringsdocumenten konden niet worden gepubliceerd.')
             );
         }
 
@@ -603,7 +604,7 @@ class TimestampCorrectionApprovalDocumentService
 
         if ($actualDocument !== $this->buildDocument($batch, $logs)) {
             throw new RuntimeException(
-                'Het tijdelijke goedkeuringsdocument komt niet overeen met de geregistreerde correctiebatch en correctielogs.'
+                __('Het tijdelijke goedkeuringsdocument komt niet overeen met de geregistreerde correctiebatch en correctielogs.')
             );
         }
 
@@ -626,7 +627,7 @@ class TimestampCorrectionApprovalDocumentService
             )
         ) {
             throw new RuntimeException(
-                'De opgeslagen goedkeuringshash ontbreekt of is ongeldig.'
+                __('De opgeslagen goedkeuringshash ontbreekt of is ongeldig.')
             );
         }
 
@@ -646,7 +647,7 @@ class TimestampCorrectionApprovalDocumentService
 
         if ($actualDocument !== $expectedDocument) {
             throw new RuntimeException(
-                'Het goedkeuringsdocument komt inhoudelijk niet overeen met de geregistreerde correctiebatch en correctielogs.'
+                __('Het goedkeuringsdocument komt inhoudelijk niet overeen met de geregistreerde correctiebatch en correctielogs.')
             );
         }
 
@@ -666,7 +667,7 @@ class TimestampCorrectionApprovalDocumentService
             TimestampCorrectionBatchStatus::Reverting,
         ], true)) {
             throw new RuntimeException(
-                'Alleen uitgevoerde correctiebatches komen in aanmerking voor historische goedkeuringsvalidatie.'
+                __('Alleen uitgevoerde correctiebatches komen in aanmerking voor historische goedkeuringsvalidatie.')
             );
         }
 
@@ -686,7 +687,7 @@ class TimestampCorrectionApprovalDocumentService
                 ], true)
             ) {
                 throw new RuntimeException(
-                    'Het correctielog bevat geen geldige historische goedkeuringsbeslissing.'
+                    __('Het correctielog bevat geen geldige historische goedkeuringsbeslissing.')
                 );
             }
 

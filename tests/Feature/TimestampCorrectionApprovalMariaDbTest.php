@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Tests\Support\TestMariaDbConfiguration;
 
 beforeEach(function () {
     if (getenv('RUN_MARIADB_TESTS') !== '1') {
@@ -26,10 +27,7 @@ beforeEach(function () {
         );
     }
 
-    $config = config('database.connections.mysql');
-
-    $config['database'] = 'postzegels_timestamp_test';
-    $config['url'] = null;
+    $config = TestMariaDbConfiguration::make();
 
     config([
         'database.connections.timestamp_test' => $config,
@@ -568,7 +566,7 @@ test('een reeds goedgekeurde batch kan niet opnieuw worden goedgekeurd', functio
     expect(fn () => ($this->approveBatch)($batch))
         ->toThrow(
             RuntimeException::class,
-            'Uitsluitend een pending correctiebatch',
+            __('Uitsluitend een wachtende correctiebatch kan worden goedgekeurd'),
         );
 });
 
@@ -584,7 +582,7 @@ test('een batch met een andere status dan pending wordt geweigerd', function (
     expect(fn () => ($this->approveBatch)($batch))
         ->toThrow(
             RuntimeException::class,
-            'Uitsluitend een pending correctiebatch',
+            __('Uitsluitend een wachtende correctiebatch kan worden goedgekeurd'),
         );
 })->with([
     'cancelled',

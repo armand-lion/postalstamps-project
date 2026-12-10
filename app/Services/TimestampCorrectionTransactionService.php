@@ -35,7 +35,7 @@ class TimestampCorrectionTransactionService
             || date_default_timezone_get() !== 'UTC'
         ) {
             throw new RuntimeException(
-                'De applicatietijdzone moet UTC zijn.'
+                __('De applicatietijdzone moet UTC zijn.')
             );
         }
 
@@ -46,7 +46,7 @@ class TimestampCorrectionTransactionService
             || $originalConnection->getPdo()->inTransaction()
         ) {
             throw new RuntimeException(
-                'Een correctietransactie mag niet binnen een bestaande transactie worden uitgevoerd.'
+                __('Een correctietransactie mag niet binnen een bestaande transactie worden uitgevoerd.')
             );
         }
 
@@ -92,7 +92,7 @@ class TimestampCorrectionTransactionService
         } finally {
             if (isset($context)) {
                 $context->invalidate(
-                    'De exclusieve correctiesessie is beëindigd.'
+                    __('De exclusieve correctiesessie is beëindigd.')
                 );
             }
 
@@ -122,7 +122,7 @@ class TimestampCorrectionTransactionService
                 } catch (Throwable $cleanupException) {
                     if (! isset($executionException)) {
                         throw new RuntimeException(
-                            'De databasevergrendeling kon niet veilig worden vrijgegeven.',
+                            __('De databasevergrendeling kon niet veilig worden vrijgegeven.'),
                             0,
                             $cleanupException,
                         );
@@ -151,7 +151,7 @@ class TimestampCorrectionTransactionService
                 || $context->pdo->inTransaction() !== ($expectedTransactionLevel > 0)
             ) {
                 throw new RuntimeException(
-                    'De oorspronkelijke correctiesessie is niet meer beschikbaar.'
+                    __('De oorspronkelijke correctiesessie is niet meer beschikbaar.')
                 );
             }
 
@@ -161,7 +161,7 @@ class TimestampCorrectionTransactionService
                 ) !== '+00:00'
             ) {
                 throw new RuntimeException(
-                    'De tijdzone van de correctiesessie is gewijzigd.'
+                    __('De tijdzone van de correctiesessie is gewijzigd.')
                 );
             }
 
@@ -196,7 +196,7 @@ class TimestampCorrectionTransactionService
             $this->ensureContextIsValid($context, 1);
         } catch (Throwable $exception) {
             $context->invalidate(
-                'De correctietransactie kon niet veilig worden gestart.'
+                __('De correctietransactie kon niet veilig worden gestart.')
             );
 
             throw $exception;
@@ -214,7 +214,7 @@ class TimestampCorrectionTransactionService
 
             if (! $context->isUsable()) {
                 throw new RuntimeException(
-                    'De correctiesessie is niet meer veilig bruikbaar. Herstelcontrole is noodzakelijk.',
+                    __('De correctiesessie is niet meer veilig bruikbaar. Herstelcontrole is noodzakelijk.'),
                     0,
                     $exception,
                 );
@@ -229,11 +229,11 @@ class TimestampCorrectionTransactionService
             $this->ensureContextIsValid($context, 0);
         } catch (Throwable $exception) {
             $context->invalidate(
-                'De uitkomst van de commit kan niet worden bevestigd.'
+                __('De uitkomst van de commit kan niet worden bevestigd.')
             );
 
             throw new RuntimeException(
-                'De uitkomst van de correctietransactie is onzeker. Herstelcontrole is noodzakelijk.',
+                __('De uitkomst van de correctietransactie is onzeker. Herstelcontrole is noodzakelijk.'),
                 0,
                 $exception,
             );
@@ -256,7 +256,7 @@ class TimestampCorrectionTransactionService
                 || ! $context->pdo->inTransaction()
             ) {
                 throw new RuntimeException(
-                    'De oorspronkelijke transactie is niet meer beschikbaar.'
+                    __('De oorspronkelijke transactie is niet meer beschikbaar.')
                 );
             }
 
@@ -265,7 +265,7 @@ class TimestampCorrectionTransactionService
             $this->ensureContextIsValid($context, 0);
         } catch (Throwable $exception) {
             $context->invalidate(
-                'Een veilige rollback kon niet worden bevestigd: '
+                __('Een veilige rollback kon niet worden bevestigd: ')
                 .$exception->getMessage()
             );
         }
@@ -289,7 +289,7 @@ class TimestampCorrectionTransactionService
             || str_contains($connectionName, '::')
         ) {
             throw new RuntimeException(
-                'Afzonderlijke read/write-verbindingen worden niet ondersteund.'
+                __('Afzonderlijke read/write-verbindingen worden niet ondersteund.')
             );
         }
 
@@ -308,13 +308,13 @@ class TimestampCorrectionTransactionService
             DB::purge($temporaryName);
 
             throw new RuntimeException(
-                'De tijdelijke correctieverbinding heeft een niet-ondersteund verbindingstype.'
+                __('De tijdelijke correctieverbinding heeft een niet-ondersteund verbindingstype.')
             );
         }
 
         $connection->setReconnector(function () {
             throw new RuntimeException(
-                'Automatisch opnieuw verbinden tijdens een correctietransactie is niet toegestaan.'
+                __('Automatisch opnieuw verbinden tijdens een correctietransactie is niet toegestaan.')
             );
         });
 
@@ -343,7 +343,7 @@ class TimestampCorrectionTransactionService
             || ! in_array($result->acquired, [1, '1'], true)
         ) {
             throw new RuntimeException(
-                'Er is al een correctiebewerking actief of de databasevergrendeling kon niet worden verkregen.'
+                __('Er is al een correctiebewerking actief of de databasevergrendeling kon niet worden verkregen.')
             );
         }
     }
@@ -363,7 +363,7 @@ class TimestampCorrectionTransactionService
             || ! in_array($result->owned, [1, '1'], true)
         ) {
             throw new RuntimeException(
-                'De correctiesessie bezit de databasevergrendeling niet meer.'
+                __('De correctiesessie bezit de databasevergrendeling niet meer.')
             );
         }
     }

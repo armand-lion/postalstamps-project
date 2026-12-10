@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\TestMariaDbConfiguration;
 
 test('de applicatie gebruikt UTC als technische tijdzone', function () {
     expect(config('app.timezone'))->toBe('UTC')
@@ -28,11 +29,7 @@ test('de databaseconnector activeert de ingestelde UTC sessietijdzone', function
         );
     }
 
-    $config = config("database.connections.{$driver}");
-
-    $config['database'] = 'postzegels_timestamp_test';
-    $config['url'] = null;
-    $config['timezone'] = '+00:00';
+    $config = TestMariaDbConfiguration::make($driver);
 
     config([
         'database.connections.timezone_test' => $config,
@@ -68,11 +65,7 @@ test('laravel timestamps worden zonder tijdzoneverschuiving opgeslagen', functio
         );
     }
 
-    $config = config('database.connections.mysql');
-
-    $config['database'] = 'postzegels_timestamp_test';
-    $config['url'] = null;
-    $config['timezone'] = '+00:00';
+    $config = TestMariaDbConfiguration::make();
 
     config([
         'database.connections.timezone_test' => $config,

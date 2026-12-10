@@ -39,7 +39,7 @@ class TimestampCorrectionReversionValidationService
                 !== '+00:00'
         ) {
             throw new RuntimeException(
-                'De herstelvalidatie vereist een actieve UTC-transactie.'
+                __('De herstelvalidatie vereist een actieve UTC-transactie.')
             );
         }
     }
@@ -50,7 +50,7 @@ class TimestampCorrectionReversionValidationService
     ): TimestampCorrectionBatch {
         if (! Str::isUuid($batchUuid)) {
             throw new RuntimeException(
-                'De correctiebatch heeft een ongeldige UUID.'
+                __('De correctiebatch heeft een ongeldige UUID.')
             );
         }
 
@@ -61,7 +61,7 @@ class TimestampCorrectionReversionValidationService
 
         if ($batch === null) {
             throw new RuntimeException(
-                'De correctiebatch bestaat niet.'
+                __('De correctiebatch bestaat niet.')
             );
         }
 
@@ -84,7 +84,7 @@ class TimestampCorrectionReversionValidationService
 
         if ($batch->status !== $expectedStatus) {
             throw new RuntimeException(
-                'De correctiebatch heeft geen geldige herstelstatus.'
+                __('De correctiebatch heeft geen geldige herstelstatus.')
             );
         }
 
@@ -96,7 +96,7 @@ class TimestampCorrectionReversionValidationService
             || $batch->database_session_timezone !== '+00:00'
         ) {
             throw new RuntimeException(
-                'De databaseomgeving komt niet overeen met de correctiebatch.'
+                __('De databaseomgeving komt niet overeen met de correctiebatch.')
             );
         }
 
@@ -110,7 +110,7 @@ class TimestampCorrectionReversionValidationService
             || $batch->reverted_count !== 0
         ) {
             throw new RuntimeException(
-                'De correctiebatch bevat inconsistente herstelaantallen.'
+                __('De correctiebatch bevat inconsistente herstelaantallen.')
             );
         }
 
@@ -141,7 +141,7 @@ class TimestampCorrectionReversionValidationService
             || $batch->reversion_sha256 !== null
         ) {
             throw new RuntimeException(
-                'De correctiebatch bevat ongeldige uitvoerings- of herstelgegevens.'
+                __('De correctiebatch bevat ongeldige uitvoerings- of herstelgegevens.')
             );
         }
     }
@@ -155,7 +155,7 @@ class TimestampCorrectionReversionValidationService
     ): void {
         if ($logs->count() !== $batch->selected_count) {
             throw new RuntimeException(
-                'Het aantal correctielogs komt niet overeen met de batch.'
+                __('Het aantal correctielogs komt niet overeen met de batch.')
             );
         }
 
@@ -172,7 +172,7 @@ class TimestampCorrectionReversionValidationService
                 || $log->reversion_notes !== null
             ) {
                 throw new RuntimeException(
-                    'Een correctielog bevat ongeldige eerdere herstelgegevens.'
+                    __('Een correctielog bevat ongeldige eerdere herstelgegevens.')
                 );
             }
 
@@ -199,7 +199,7 @@ class TimestampCorrectionReversionValidationService
                     || $log->skip_reason !== null
                 ) {
                     throw new RuntimeException(
-                        'Een uitgevoerd correctielog is inconsistent.'
+                        __('Een uitgevoerd correctielog is inconsistent.')
                     );
                 }
 
@@ -218,7 +218,7 @@ class TimestampCorrectionReversionValidationService
                     || $log->applied_unix_timestamp !== null
                 ) {
                     throw new RuntimeException(
-                        'Een overgeslagen correctielog is inconsistent.'
+                        __('Een overgeslagen correctielog is inconsistent.')
                     );
                 }
 
@@ -228,7 +228,7 @@ class TimestampCorrectionReversionValidationService
             }
 
             throw new RuntimeException(
-                'Een correctielog heeft een ongeldige herstelstatus.'
+                __('Een correctielog heeft een ongeldige herstelstatus.')
             );
         }
 
@@ -237,7 +237,7 @@ class TimestampCorrectionReversionValidationService
             || $skippedCount !== $batch->skipped_count
         ) {
             throw new RuntimeException(
-                'De logstatussen komen niet overeen met de herstelaantallen.'
+                __('De logstatussen komen niet overeen met de herstelaantallen.')
             );
         }
     }
@@ -275,7 +275,7 @@ class TimestampCorrectionReversionValidationService
                 )
             ) {
                 throw new RuntimeException(
-                    'Een eerdere herstelpoging bevat ongeldige registratiegegevens.'
+                    __('Een eerdere herstelpoging bevat ongeldige registratiegegevens.')
                 );
             }
 
@@ -290,7 +290,7 @@ class TimestampCorrectionReversionValidationService
                     || $attempt->completed_at !== null
                 ) {
                     throw new RuntimeException(
-                        'Een mislukte herstelpoging is inconsistent.'
+                        __('Een mislukte herstelpoging is inconsistent.')
                     );
                 }
 
@@ -299,7 +299,7 @@ class TimestampCorrectionReversionValidationService
                     || $attempt->backup_sha256 === $backupHash
                 ) {
                     throw new RuntimeException(
-                        'Een nieuwe herstelpoging vereist een afzonderlijke back-up.'
+                        __('Een nieuwe herstelpoging vereist een afzonderlijke back-up.')
                     );
                 }
 
@@ -327,7 +327,7 @@ class TimestampCorrectionReversionValidationService
                 || $attempt->report_sha256 !== null
             ) {
                 throw new RuntimeException(
-                    'Een eerdere of actieve herstelpoging verhindert het herstel.'
+                    __('Een eerdere of actieve herstelpoging verhindert het herstel.')
                 );
             }
 
@@ -336,7 +336,7 @@ class TimestampCorrectionReversionValidationService
 
         if ($reversionStart !== null && $activeAttempt === null) {
             throw new RuntimeException(
-                'De geregistreerde actieve herstelpoging ontbreekt.'
+                __('De geregistreerde actieve herstelpoging ontbreekt.')
             );
         }
 
@@ -359,7 +359,7 @@ class TimestampCorrectionReversionValidationService
 
         if ($registeredLogs->count() !== $logs->count()) {
             throw new RuntimeException(
-                'De correctiebatch bevat dubbele identiteiten.'
+                __('De correctiebatch bevat dubbele identiteiten.')
             );
         }
 
@@ -391,7 +391,7 @@ class TimestampCorrectionReversionValidationService
 
                 if (isset($found[$identity])) {
                     throw new RuntimeException(
-                        'Het rapport bevat een dubbele geregistreerde identiteit.'
+                        __('Het rapport bevat een dubbele geregistreerde identiteit.')
                     );
                 }
 
@@ -443,7 +443,7 @@ class TimestampCorrectionReversionValidationService
             || count($appliedProposals) !== $batch->applied_count
         ) {
             throw new RuntimeException(
-                'Niet alle geregistreerde herstelvoorstellen zijn teruggevonden.'
+                __('Niet alle geregistreerde herstelvoorstellen zijn teruggevonden.')
             );
         }
 
@@ -496,7 +496,7 @@ class TimestampCorrectionReversionValidationService
             || $batch->backup_sha256 === $backupHash
         ) {
             throw new RuntimeException(
-                'De oorspronkelijke uitvoeringsback-up mag niet als herstelback-up worden gebruikt.'
+                __('De oorspronkelijke uitvoeringsback-up mag niet als herstelback-up worden gebruikt.')
             );
         }
 

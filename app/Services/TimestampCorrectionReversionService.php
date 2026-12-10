@@ -37,7 +37,7 @@ class TimestampCorrectionReversionService
             ) !== '+00:00'
         ) {
             throw new RuntimeException(
-                'Timestampherstel vereist een actieve vergrendelde UTC-transactie.'
+                __('Timestampherstel vereist een actieve vergrendelde UTC-transactie.')
             );
         }
 
@@ -52,7 +52,7 @@ class TimestampCorrectionReversionService
             || ! in_array($lock->owned, [1, '1'], true)
         ) {
             throw new RuntimeException(
-                'De exclusieve databasevergrendeling ontbreekt.'
+                __('De exclusieve databasevergrendeling ontbreekt.')
             );
         }
     }
@@ -69,7 +69,7 @@ class TimestampCorrectionReversionService
     ): array {
         if ($proposals === []) {
             throw new RuntimeException(
-                'Er zijn geen herstelvoorstellen beschikbaar.'
+                __('Er zijn geen herstelvoorstellen beschikbaar.')
             );
         }
 
@@ -78,7 +78,7 @@ class TimestampCorrectionReversionService
         foreach ($proposals as $proposal) {
             if (! $proposal instanceof TimestampCorrectionProposal) {
                 throw new RuntimeException(
-                    'De herstelselectie bevat een ongeldig voorstel.'
+                    __('De herstelselectie bevat een ongeldig voorstel.')
                 );
             }
 
@@ -96,7 +96,7 @@ class TimestampCorrectionReversionService
 
             if (isset($groups[$table][$recordId][$column])) {
                 throw new RuntimeException(
-                    'De herstelselectie bevat een dubbele timestamp.'
+                    __('De herstelselectie bevat een dubbele timestamp.')
                 );
             }
 
@@ -175,7 +175,10 @@ class TimestampCorrectionReversionService
 
         if ($affectedRows !== 1) {
             throw new RuntimeException(
-                "Het timestampherstel voor {$table}, record {$recordId}, heeft niet exact één record gewijzigd."
+                __('Het timestampherstel voor :table, record :record, heeft niet exact één record gewijzigd.', [
+                    'table' => $table,
+                    'record' => $recordId,
+                ])
             );
         }
 
@@ -215,7 +218,7 @@ class TimestampCorrectionReversionService
                         'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS `created_at_unix`',
                         'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS `updated_at_unix`',
                         default => throw new RuntimeException(
-                            'Ongeldige timestampkolom voor herstelverificatie.'
+                            __('Ongeldige timestampkolom voor herstelverificatie.')
                         ),
                     });
                 }
@@ -224,7 +227,10 @@ class TimestampCorrectionReversionService
 
                 if ($record === null) {
                     throw new RuntimeException(
-                        "Het herstelde record {$table}, record {$recordId}, bestaat niet meer."
+                        __('Het herstelde record :table, record :record, bestaat niet meer.', [
+                            'table' => $table,
+                            'record' => $recordId,
+                        ])
                     );
                 }
 
@@ -239,7 +245,11 @@ class TimestampCorrectionReversionService
                             !== (string) $proposal->inventoryItem->originalUnixTimestamp
                     ) {
                         throw new RuntimeException(
-                            "De herstelde timestamp voor {$table}, record {$recordId}, kolom {$column}, wijkt af van de oorspronkelijke waarde."
+                            __('De herstelde timestamp voor :table, record :record, kolom :column, wijkt af van de oorspronkelijke waarde.', [
+                                'table' => $table,
+                                'record' => $recordId,
+                                'column' => $column,
+                            ])
                         );
                     }
 
@@ -300,7 +310,7 @@ class TimestampCorrectionReversionService
 
         if ($revertedTimestampCount !== count($appliedProposals)) {
             throw new RuntimeException(
-                'Het aantal herstelde timestamps komt niet overeen met de herstelselectie.'
+                __('Het aantal herstelde timestamps komt niet overeen met de herstelselectie.')
             );
         }
 
@@ -311,7 +321,7 @@ class TimestampCorrectionReversionService
 
         if (count($verifiedTimestamps) !== $revertedTimestampCount) {
             throw new RuntimeException(
-                'Het aantal geverifieerde timestamps komt niet overeen met het aantal teruggezette timestamps.'
+                __('Het aantal geverifieerde timestamps komt niet overeen met het aantal teruggezette timestamps.')
             );
         }
 
@@ -342,13 +352,13 @@ class TimestampCorrectionReversionService
 
         if ($operator === '' || mb_strlen($operator) > 255) {
             throw new RuntimeException(
-                'De uitvoerder van de herstelprocedure is ongeldig.'
+                __('De uitvoerder van de herstelprocedure is ongeldig.')
             );
         }
 
         if ($notes !== null && mb_strlen($notes) > 10000) {
             throw new RuntimeException(
-                'De herstelopmerkingen zijn te lang.'
+                __('De herstelopmerkingen zijn te lang.')
             );
         }
 
@@ -486,7 +496,7 @@ class TimestampCorrectionReversionService
                                         $connectionName,
                                         $batchUuid,
                                         $reversionStart,
-                                        'Het herstel is mislukt en de hersteltransactie is volledig teruggedraaid.',
+                                        __('Het herstel is mislukt en de hersteltransactie is volledig teruggedraaid.'),
                                     );
                             },
                         );
@@ -494,7 +504,7 @@ class TimestampCorrectionReversionService
                         report($registrationException);
 
                         throw new RuntimeException(
-                            'Het herstel is teruggedraaid, maar de foutregistratie kon niet worden bevestigd. Herstelcontrole is noodzakelijk.',
+                            __('Het herstel is teruggedraaid, maar de foutregistratie kon niet worden bevestigd. Herstelcontrole is noodzakelijk.'),
                             0,
                             $exception,
                         );
@@ -512,7 +522,7 @@ class TimestampCorrectionReversionService
                         );
                 } catch (\Throwable $exception) {
                     throw new RuntimeException(
-                        'Het timestampherstel is succesvol opgeslagen, maar de rapportpublicatie kon niet worden bevestigd. Voer het herstel niet opnieuw uit. Herstelcontrole is noodzakelijk.',
+                        __('Het timestampherstel is succesvol opgeslagen, maar de rapportpublicatie kon niet worden bevestigd. Voer het herstel niet opnieuw uit. Herstelcontrole is noodzakelijk.'),
                         0,
                         $exception,
                     );

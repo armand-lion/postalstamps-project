@@ -32,7 +32,9 @@ class TimestampCorrectionRestoreVerificationService
 
         if ($actualKeys !== $expectedKeys) {
             throw new RuntimeException(
-                'Ontbrekende of onverwachte velden in '.$context.'.'
+                __('Ontbrekende of onverwachte velden in :context.', [
+                    'context' => $context,
+                ])
             );
         }
     }
@@ -42,7 +44,7 @@ class TimestampCorrectionRestoreVerificationService
     ): DateTimeImmutable {
         if (! is_string($timestamp)) {
             throw new RuntimeException(
-                'Ongeldig tijdstip in de herstelverificatie.'
+                __('Ongeldig tijdstip in de herstelverificatie.')
             );
         }
 
@@ -57,7 +59,7 @@ class TimestampCorrectionRestoreVerificationService
             || $date->format('Y-m-d H:i:s') !== $timestamp
         ) {
             throw new RuntimeException(
-                'Ongeldig UTC-tijdstip in de herstelverificatie.'
+                __('Ongeldig UTC-tijdstip in de herstelverificatie.')
             );
         }
 
@@ -87,12 +89,12 @@ class TimestampCorrectionRestoreVerificationService
                 'verified_timestamp_count',
                 'verification_report_sha256',
             ],
-            'de herstelverificatiemetadata',
+            __('de herstelverificatiemetadata'),
         );
 
         if ($verification['status'] !== 'verified') {
             throw new RuntimeException(
-                'De herstelverificatie is niet succesvol afgerond.'
+                __('De herstelverificatie is niet succesvol afgerond.')
             );
         }
 
@@ -107,7 +109,9 @@ class TimestampCorrectionRestoreVerificationService
                 || mb_strlen($verification[$field]) > 255
             ) {
                 throw new RuntimeException(
-                    'Ongeldige herstelverificatiemetadata: '.$field
+                    __('Ongeldige herstelverificatiemetadata: :field', [
+                        'field' => $field,
+                    ])
                 );
             }
         }
@@ -119,7 +123,7 @@ class TimestampCorrectionRestoreVerificationService
             ) === 0
         ) {
             throw new RuntimeException(
-                'De hersteldatabase mag niet de oorspronkelijke database zijn.'
+                __('De hersteldatabase mag niet de oorspronkelijke database zijn.')
             );
         }
 
@@ -131,7 +135,9 @@ class TimestampCorrectionRestoreVerificationService
         ] as $field) {
             if ($verification[$field] !== true) {
                 throw new RuntimeException(
-                    'Een verplichte herstelcontrole is niet geslaagd: '.$field
+                    __('Een verplichte herstelcontrole is niet geslaagd: :field', [
+                        'field' => $field,
+                    ])
                 );
             }
         }
@@ -143,7 +149,7 @@ class TimestampCorrectionRestoreVerificationService
                 !== $expectedTimestampCount
         ) {
             throw new RuntimeException(
-                'Het aantal geverifieerde timestamps is ongeldig.'
+                __('Het aantal geverifieerde timestamps is ongeldig.')
             );
         }
 
@@ -155,7 +161,7 @@ class TimestampCorrectionRestoreVerificationService
             )
         ) {
             throw new RuntimeException(
-                'De hash van het herstelverificatierapport is ongeldig.'
+                __('De hash van het herstelverificatierapport is ongeldig.')
             );
         }
 
@@ -177,7 +183,7 @@ class TimestampCorrectionRestoreVerificationService
             || $verifiedAt > $now
         ) {
             throw new RuntimeException(
-                'Het herstelverificatietijdstip is chronologisch ongeldig.'
+                __('Het herstelverificatietijdstip is chronologisch ongeldig.')
             );
         }
     }
@@ -197,7 +203,7 @@ class TimestampCorrectionRestoreVerificationService
 
         if (! is_file($path)) {
             throw new RuntimeException(
-                'Het herstelverificatierapport is geen regulier bestand.'
+                __('Het herstelverificatierapport is geen regulier bestand.')
             );
         }
 
@@ -211,7 +217,7 @@ class TimestampCorrectionRestoreVerificationService
             )
         ) {
             throw new RuntimeException(
-                'De integriteit van het herstelverificatierapport is ongeldig.'
+                __('De integriteit van het herstelverificatierapport is ongeldig.')
             );
         }
 
@@ -224,7 +230,7 @@ class TimestampCorrectionRestoreVerificationService
 
         if (! is_array($report)) {
             throw new RuntimeException(
-                'Het herstelverificatierapport heeft een ongeldige structuur.'
+                __('Het herstelverificatierapport heeft een ongeldige structuur.')
             );
         }
 
@@ -263,7 +269,7 @@ class TimestampCorrectionRestoreVerificationService
                 'timestamps_match',
                 'verified_timestamp_count',
             ],
-            'het herstelverificatierapport',
+            __('de herstelverificatiemetadata'),
         );
 
         if (
@@ -272,7 +278,7 @@ class TimestampCorrectionRestoreVerificationService
                 !== 'timestamp_correction_restore_verification'
         ) {
             throw new RuntimeException(
-                'Ongeldige versie of documentsoort van het herstelverificatierapport.'
+                __('Ongeldige versie of documentsoort van het herstelverificatierapport.')
             );
         }
 
@@ -287,8 +293,9 @@ class TimestampCorrectionRestoreVerificationService
         ] as $field) {
             if ($report[$field] !== $manifest[$field]) {
                 throw new RuntimeException(
-                    'Het herstelverificatierapport wijkt af van het back-upmanifest: '
-                    .$field
+                    __('Het herstelverificatierapport wijkt af van het back-upmanifest: :field', [
+                        'field' => $field,
+                    ])
                 );
             }
         }
@@ -298,7 +305,7 @@ class TimestampCorrectionRestoreVerificationService
                 !== $manifest['created_at']
         ) {
             throw new RuntimeException(
-                'Het oorspronkelijke back-uptijdstip komt niet overeen.'
+                __('Het oorspronkelijke back-uptijdstip komt niet overeen.')
             );
         }
 
@@ -317,8 +324,9 @@ class TimestampCorrectionRestoreVerificationService
         ] as $field) {
             if ($report[$field] !== $verification[$field]) {
                 throw new RuntimeException(
-                    'Het herstelverificatieresultaat wijkt af van het manifest: '
-                    .$field
+                    __('Het herstelverificatieresultaat wijkt af van het manifest: :field', [
+                        'field' => $field,
+                    ])
                 );
             }
         }
@@ -334,7 +342,7 @@ class TimestampCorrectionRestoreVerificationService
     ): void {
         if (! is_array($report['files'])) {
             throw new RuntimeException(
-                'De bestandsmetadata in het herstelverificatierapport is ongeldig.'
+                __('De bestandsmetadata in het herstelverificatierapport is ongeldig.')
             );
         }
 
@@ -344,20 +352,24 @@ class TimestampCorrectionRestoreVerificationService
                 'database.sql',
                 'selected-timestamps.jsonl',
             ],
-            'de geverifieerde back-upbestanden',
+            __('de geverifieerde back-upbestanden'),
         );
 
         foreach ($report['files'] as $filename => $metadata) {
             if (! is_array($metadata)) {
                 throw new RuntimeException(
-                    'Ongeldige verificatiemetadata voor '.$filename
+                    __('Ongeldige verificatiemetadata voor :filename', [
+                        'filename' => $filename,
+                    ])
                 );
             }
 
             $this->validateRequiredKeys(
                 $metadata,
                 ['sha256', 'size_bytes'],
-                'de verificatiemetadata van '.$filename,
+                __('de verificatiemetadata van :filename', [
+                    'filename' => $filename,
+                ])
             );
 
             $this->fileService->validateFileMetadata(
@@ -375,8 +387,9 @@ class TimestampCorrectionRestoreVerificationService
                 )
             ) {
                 throw new RuntimeException(
-                    'De herstelverificatie hoort niet bij het exacte back-upbestand: '
-                    .$filename
+                    __('De herstelverificatie hoort niet bij het exacte back-upbestand: :filename', [
+                        'filename' => $filename,
+                    ])
                 );
             }
         }
@@ -395,7 +408,7 @@ class TimestampCorrectionRestoreVerificationService
             || ! is_string($validatedBackup['backup_path'] ?? null)
         ) {
             throw new RuntimeException(
-                'De gevalideerde back-upgegevens ontbreken.'
+                __('De gevalideerde back-upgegevens ontbreken.')
             );
         }
 
@@ -408,7 +421,7 @@ class TimestampCorrectionRestoreVerificationService
             || ! is_array($manifest['files'] ?? null)
         ) {
             throw new RuntimeException(
-                'De vereiste herstelverificatiegegevens ontbreken.'
+                __('De vereiste herstelverificatiegegevens ontbreken.')
             );
         }
 
@@ -440,7 +453,7 @@ class TimestampCorrectionRestoreVerificationService
 
         if (! hash_equals($expectedHash, $metadata['sha256'])) {
             throw new RuntimeException(
-                'Het herstelverificatierapport is tijdens de controle gewijzigd.'
+                __('Het herstelverificatierapport is tijdens de controle gewijzigd.')
             );
         }
 

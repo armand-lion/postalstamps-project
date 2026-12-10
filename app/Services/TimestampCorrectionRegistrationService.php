@@ -33,7 +33,7 @@ class TimestampCorrectionRegistrationService
 
         if ($operator === '' || mb_strlen($operator) > 255) {
             throw new RuntimeException(
-                'Er is geen geldige verantwoordelijke opgegeven.'
+                __('Er is geen geldige verantwoordelijke opgegeven.')
             );
         }
 
@@ -97,7 +97,7 @@ class TimestampCorrectionRegistrationService
 
                         if (isset($registered[$identityHash])) {
                             throw new RuntimeException(
-                                'Het rapport bevat een dubbele geselecteerde identiteit.'
+                                __('Het rapport bevat een dubbele geselecteerde identiteit.')
                             );
                         }
 
@@ -130,7 +130,7 @@ class TimestampCorrectionRegistrationService
 
                 if (count($registered) !== count($selection)) {
                     throw new RuntimeException(
-                        'Niet alle geselecteerde correctievoorstellen zijn gevonden.'
+                        __('Niet alle geselecteerde correctievoorstellen zijn gevonden.')
                     );
                 }
 
@@ -152,7 +152,7 @@ class TimestampCorrectionRegistrationService
     {
         if ($hashes === []) {
             throw new RuntimeException(
-                'Er zijn geen correctievoorstellen geselecteerd.'
+                __('Er zijn geen correctievoorstellen geselecteerd.')
             );
         }
 
@@ -164,13 +164,13 @@ class TimestampCorrectionRegistrationService
                 || preg_match('/\A[a-f0-9]{64}\z/', $hash) !== 1
             ) {
                 throw new RuntimeException(
-                    'De selectie bevat een ongeldige identiteitshash.'
+                    __('De selectie bevat een ongeldige identiteitshash.')
                 );
             }
 
             if (isset($selection[$hash])) {
                 throw new RuntimeException(
-                    'De selectie bevat een dubbele identiteitshash.'
+                    __('De selectie bevat een dubbele identiteitshash.')
                 );
             }
 
@@ -218,7 +218,7 @@ class TimestampCorrectionRegistrationService
 
         if (! $batch->save()) {
             throw new RuntimeException(
-                'De correctiebatch kon niet worden opgeslagen.'
+                __('De correctiebatch kon niet worden opgeslagen.')
             );
         }
 
@@ -254,7 +254,7 @@ class TimestampCorrectionRegistrationService
 
         if (! $log->save()) {
             throw new RuntimeException(
-                'Het correctielog kon niet worden opgeslagen.'
+                __('Het correctielog kon niet worden opgeslagen.')
             );
         }
     }

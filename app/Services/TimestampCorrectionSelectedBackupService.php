@@ -32,7 +32,7 @@ class TimestampCorrectionSelectedBackupService
     ): array {
         if (! in_array($purpose, ['execution', 'reversion'], true)) {
             throw new RuntimeException(
-                'Ongeldig gebruiksdoel voor de timestampback-up.'
+                __('Ongeldig gebruiksdoel voor de timestampback-up.')
             );
         }
 
@@ -45,7 +45,7 @@ class TimestampCorrectionSelectedBackupService
         foreach ($logs as $log) {
             if (! $log instanceof TimestampCorrectionLog) {
                 throw new RuntimeException(
-                    'Ongeldig correctielog voor de timestampback-up.'
+                    __('Ongeldig correctielog voor de timestampback-up.')
                 );
             }
 
@@ -55,7 +55,7 @@ class TimestampCorrectionSelectedBackupService
 
             if ($log->status->value !== $expectedStatus) {
                 throw new RuntimeException(
-                    'Een correctielog heeft een ongeldige back-upstatus.'
+                    __('Een correctielog heeft een ongeldige back-upstatus.')
                 );
             }
 
@@ -67,7 +67,7 @@ class TimestampCorrectionSelectedBackupService
                 || isset($records[$identity])
             ) {
                 throw new RuntimeException(
-                    'Ongeldige of dubbele correctie-identiteit.'
+                    __('Ongeldige of dubbele correctie-identiteit.')
                 );
             }
 
@@ -85,7 +85,7 @@ class TimestampCorrectionSelectedBackupService
                 || $utc->getTimestamp() !== $unixTimestamp
             ) {
                 throw new RuntimeException(
-                    'Het correctielog bevat ongeldige timestampgegevens.'
+                    __('Het correctielog bevat ongeldige timestampgegevens.')
                 );
             }
 
@@ -101,7 +101,7 @@ class TimestampCorrectionSelectedBackupService
 
         if ($records === []) {
             throw new RuntimeException(
-                'Er zijn geen correctielogs voor de timestampback-up.'
+                __('Er zijn geen correctielogs voor de timestampback-up.')
             );
         }
 
@@ -123,7 +123,9 @@ class TimestampCorrectionSelectedBackupService
 
         if ($actualFields !== $expectedFields) {
             throw new RuntimeException(
-                "Ongeldige back-upvelden op regel {$lineNumber}."
+                __('Ongeldige back-upvelden op regel :line.', [
+                    'line' => $lineNumber,
+                ])
             );
         }
 
@@ -138,14 +140,19 @@ class TimestampCorrectionSelectedBackupService
                 || trim($record[$field]) === ''
             ) {
                 throw new RuntimeException(
-                    "Ongeldig veld {$field} op regel {$lineNumber}."
+                    __('Ongeldig veld :field op regel :line.', [
+                        'field' => $field,
+                        'line' => $lineNumber,
+                    ])
                 );
             }
         }
 
         if (! preg_match('/\A[a-f0-9]{64}\z/', $record['identity_hash'])) {
             throw new RuntimeException(
-                "Ongeldige identiteit op regel {$lineNumber}."
+                __('Ongeldige identiteit op regel :line.', [
+                    'line' => $lineNumber,
+                ])
             );
         }
 
@@ -159,13 +166,17 @@ class TimestampCorrectionSelectedBackupService
             )
         ) {
             throw new RuntimeException(
-                "Ongeldige primaire sleutel op regel {$lineNumber}."
+                __('Ongeldige primaire sleutel op regel :line.', [
+                    'line' => $lineNumber,
+                ])
             );
         }
 
         if (! is_int($record['original_unix_timestamp'])) {
             throw new RuntimeException(
-                "Ongeldige Unix-timestamp op regel {$lineNumber}."
+                __('Ongeldige Unix-timestamp op regel :line.', [
+                    'line' => $lineNumber,
+                ])
             );
         }
     }
@@ -187,20 +198,27 @@ class TimestampCorrectionSelectedBackupService
 
         if (isset($seenIdentities[$identity])) {
             throw new RuntimeException(
-                "Dubbele back-upidentiteit op regel {$lineNumber}."
+                __('Dubbele back-upidentiteit op regel :line.', [
+                    'line' => $lineNumber,
+                ])
             );
         }
 
         if (! isset($expectedRecords[$identity])) {
             throw new RuntimeException(
-                "Onbekende back-upidentiteit op regel {$lineNumber}."
+                __('Onbekende back-upidentiteit op regel :line.', [
+                    'line' => $lineNumber,
+                ])
             );
         }
 
         foreach ($expectedRecords[$identity] as $field => $value) {
             if ($record[$field] !== $value) {
                 throw new RuntimeException(
-                    "Afwijkend back-upveld {$field} op regel {$lineNumber}."
+                    __('Afwijkend back-upveld :field op regel :line.', [
+                        'field' => $field,
+                        'line' => $lineNumber,
+                    ])
                 );
             }
         }
@@ -233,7 +251,7 @@ class TimestampCorrectionSelectedBackupService
             || ($manifest['purpose'] ?? null) !== $purpose
         ) {
             throw new RuntimeException(
-                'Ongeldige gevalideerde back-upgegevens.'
+                __('Ongeldige gevalideerde back-upgegevens.')
             );
         }
 
@@ -241,7 +259,7 @@ class TimestampCorrectionSelectedBackupService
 
         if (! is_array($metadata)) {
             throw new RuntimeException(
-                'De metadata van de geselecteerde timestampback-up ontbreekt.'
+                __('De metadata van de geselecteerde timestampback-up ontbreekt.')
             );
         }
 
@@ -256,7 +274,7 @@ class TimestampCorrectionSelectedBackupService
 
         if ($handle === false) {
             throw new RuntimeException(
-                'De geselecteerde timestampback-up kan niet worden geopend.'
+                __('De geselecteerde timestampback-up kan niet worden geopend.')
             );
         }
 
@@ -274,7 +292,9 @@ class TimestampCorrectionSelectedBackupService
 
                 if (trim($line) === '') {
                     throw new RuntimeException(
-                        "Lege back-upregel op regel {$lineNumber}."
+                        __('Lege back-upregel op regel :line.', [
+                            'line' => $lineNumber,
+                        ])
                     );
                 }
 
@@ -287,7 +307,9 @@ class TimestampCorrectionSelectedBackupService
 
                 if (! is_array($record)) {
                     throw new RuntimeException(
-                        "Ongeldige back-upregel op regel {$lineNumber}."
+                        __('Ongeldige back-upregel op regel :line.', [
+                            'line' => $lineNumber,
+                        ])
                     );
                 }
 
@@ -301,7 +323,7 @@ class TimestampCorrectionSelectedBackupService
 
             if (! feof($handle)) {
                 throw new RuntimeException(
-                    'De timestampback-up kon niet volledig worden gelezen.'
+                    __('De timestampback-up kon niet volledig worden gelezen.')
                 );
             }
         } finally {
@@ -315,13 +337,13 @@ class TimestampCorrectionSelectedBackupService
             || ! hash_equals($metadata['sha256'], $actualHash)
         ) {
             throw new RuntimeException(
-                'De timestampback-up is tijdens het lezen gewijzigd.'
+                __('De timestampback-up is tijdens het lezen gewijzigd.')
             );
         }
 
         if (count($seenIdentities) !== count($expectedRecords)) {
             throw new RuntimeException(
-                'De timestampback-up bevat niet alle vereiste correctielogs.'
+                __('De timestampback-up bevat niet alle vereiste correctielogs.')
             );
         }
 

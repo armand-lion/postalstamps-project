@@ -37,7 +37,7 @@ class TimestampCorrectionCancellationDocumentService
     {
         if (! Str::isUuid($batchUuid)) {
             throw new RuntimeException(
-                'Ongeldige UUID voor de geannuleerde correctiebatch.'
+                __('Ongeldige UUID voor de geannuleerde correctiebatch.')
             );
         }
     }
@@ -57,7 +57,7 @@ class TimestampCorrectionCancellationDocumentService
 
             if (file_exists($path) || is_link($path)) {
                 throw new RuntimeException(
-                    'Er bestaat al een annuleringsmap voor deze batch.'
+                    __('Er bestaat al een annuleringsmap voor deze batch.')
                 );
             }
         }
@@ -81,7 +81,7 @@ class TimestampCorrectionCancellationDocumentService
             || $batch->status !== TimestampCorrectionBatchStatus::Cancelled
         ) {
             throw new RuntimeException(
-                'Ongeldige statusovergang voor het annuleringsdocument.'
+                __('Ongeldige statusovergang voor het annuleringsdocument.')
             );
         }
 
@@ -91,7 +91,7 @@ class TimestampCorrectionCancellationDocumentService
             || trim((string) $batch->cancellation_reason) === ''
         ) {
             throw new RuntimeException(
-                'De verplichte annuleringsgegevens ontbreken.'
+                __('De verplichte annuleringsgegevens ontbreken.')
             );
         }
 
@@ -100,7 +100,7 @@ class TimestampCorrectionCancellationDocumentService
             || $batch->reverted_count !== 0
         ) {
             throw new RuntimeException(
-                'Een batch met uitgevoerde correcties kan niet worden geannuleerd.'
+                __('Een batch met uitgevoerde correcties kan niet worden geannuleerd.')
             );
         }
 
@@ -116,7 +116,7 @@ class TimestampCorrectionCancellationDocumentService
             )
         ) {
             throw new RuntimeException(
-                'De oorspronkelijke goedkeuringsgegevens ontbreken.'
+                __('De oorspronkelijke goedkeuringsgegevens ontbreken.')
             );
         }
 
@@ -131,7 +131,7 @@ class TimestampCorrectionCancellationDocumentService
             )
         ) {
             throw new RuntimeException(
-                'De geregistreerde batch bevat onverwachte goedkeuringsgegevens.'
+                __('De geregistreerde batch bevat onverwachte goedkeuringsgegevens.')
             );
         }
 
@@ -172,48 +172,88 @@ class TimestampCorrectionCancellationDocumentService
     private function buildTextDocument(array $document): string
     {
         $lines = [
-            'ANNULERING HISTORISCHE TIMESTAMPCORRECTIES',
+            __('ANNULERING HISTORISCHE TIMESTAMPCORRECTIES'),
             str_repeat('=', 55),
             '',
-            'Batch UUID: '.$document['batch_uuid'],
-            'Databaseverbinding: '.$document['connection_name'],
-            'Database: '.$document['database_name'],
-            'Databaseversie: '.$document['database_version'],
-            'Rapportidentificatie: '.$document['report_identifier'],
-            'Rapporthash: '.$document['report_sha256'],
+            __('Batch UUID: :uuid', [
+                'uuid' => $document['batch_uuid'],
+            ]),
+            __('Databaseverbinding: :connection', [
+                'connection' => $document['connection_name'],
+            ]),
+            __('Database: :database', [
+                'database' => $document['database_name'],
+            ]),
+            __('Databaseversie: :version', [
+                'version' => $document['database_version'],
+            ]),
+            __('Rapportidentificatie: :identifier', [
+                'identifier' => $document['report_identifier'],
+            ]),
+            __('Rapporthash: :hash', [
+                'hash' => $document['report_sha256'],
+            ]),
             '',
-            'STATUSOVERGANG',
+            __('STATUSOVERGANG'),
             str_repeat('-', 55),
-            'Oorspronkelijke status: '.$document['previous_status'],
-            'Nieuwe status: '.$document['status'],
+            __('Oorspronkelijke status: :status', [
+                'status' => $document['previous_status'],
+            ]),
+            __('Nieuwe status: :status', [
+                'status' => $document['status'],
+            ]),
             '',
-            'OORSPRONKELIJKE GOEDKEURING',
+            __('OORSPRONKELIJKE GOEDKEURING'),
             str_repeat('-', 55),
-            'Goedgekeurd door: '.($document['approved_by'] ?? 'Niet van toepassing'),
-            'Goedgekeurd op (UTC): '.($document['approved_at'] ?? 'Niet van toepassing'),
-            'Goedkeuringshash: '.($document['approval_sha256'] ?? 'Niet van toepassing'),
+            __('Goedgekeurd door: :name', [
+                'name' => $document['approved_by'] ?? __('Niet van toepassing'),
+            ]),
+            __('Goedgekeurd op (UTC): :date', [
+                'date' => $document['approved_at'] ?? __('Niet van toepassing'),
+            ]),
+            __('Goedkeuringshash: :hash', [
+                'hash' => $document['approval_sha256'] ?? __('Niet van toepassing'),
+            ]),
             '',
-            'ANNULERING',
+            __('ANNULERING'),
             str_repeat('-', 55),
-            'Geannuleerd door: '.$document['cancelled_by'],
-            'Geannuleerd op (UTC): '.$document['cancelled_at'],
-            'Reden: '.$document['cancellation_reason'],
+            __('Geannuleerd door: :name', [
+                'name' => $document['cancelled_by'],
+            ]),
+            __('Geannuleerd op (UTC): :date', [
+                'date' => $document['cancelled_at'],
+            ]),
+            __('Reden: :reason', [
+                'reason' => $document['cancellation_reason'],
+            ]),
             '',
-            'REGISTRATIEOVERZICHT',
+            __('REGISTRATIEOVERZICHT'),
             str_repeat('-', 55),
-            'Geïnventariseerd: '.$document['inventory_count'],
-            'Geselecteerd: '.$document['selected_count'],
-            'Goedgekeurd: '.$document['approved_count'],
-            'Overgeslagen: '.$document['skipped_count'],
-            'Uitgevoerd: '.$document['applied_count'],
-            'Teruggedraaid: '.$document['reverted_count'],
+            __('Geïnventariseerd: :count', [
+                'count' => $document['inventory_count'],
+            ]),
+            __('Geselecteerd: :count', [
+                'count' => $document['selected_count'],
+            ]),
+            __('Goedgekeurd: :count', [
+                'count' => $document['approved_count'],
+            ]),
+            __('Overgeslagen: :count', [
+                'count' => $document['skipped_count'],
+            ]),
+            __('Uitgevoerd: :count', [
+                'count' => $document['applied_count'],
+            ]),
+            __('Teruggedraaid: :count', [
+                'count' => $document['reverted_count'],
+            ]),
             '',
-            'CONCLUSIE',
+            __('CONCLUSIE'),
             str_repeat('-', 55),
-            'Deze correctiebatch is definitief geannuleerd.',
-            'De oorspronkelijke correctielogs blijven behouden.',
-            'Eventuele goedkeuringsdocumenten blijven behouden.',
-            'Er zijn hiermee geen historische timestamps gewijzigd.',
+            __('Deze correctiebatch is definitief geannuleerd.'),
+            __('De oorspronkelijke correctielogs blijven behouden.'),
+            __('Eventuele goedkeuringsdocumenten blijven behouden.'),
+            __('Er zijn hiermee geen historische timestamps gewijzigd.'),
             '',
         ];
 
@@ -250,7 +290,7 @@ class TimestampCorrectionCancellationDocumentService
 
         if ($entries === false) {
             throw new RuntimeException(
-                'De annuleringsmap kon niet worden gelezen.'
+                __('De annuleringsmap kon niet worden gelezen.')
             );
         }
 
@@ -265,7 +305,7 @@ class TimestampCorrectionCancellationDocumentService
             self::TEXT_FILENAME,
         ]) {
             throw new RuntimeException(
-                'De annuleringsmap bevat ontbrekende of onverwachte bestanden.'
+                __('De annuleringsmap bevat ontbrekende of onverwachte bestanden.')
             );
         }
 
@@ -288,7 +328,7 @@ class TimestampCorrectionCancellationDocumentService
 
         if (! preg_match('/^[a-f0-9]{64}$/D', $expectedHash)) {
             throw new RuntimeException(
-                'Ongeldige integriteitshash voor de annulering.'
+                __('Ongeldige integriteitshash voor de annulering.')
             );
         }
 
@@ -306,7 +346,7 @@ class TimestampCorrectionCancellationDocumentService
             )
         ) {
             throw new RuntimeException(
-                'De integriteit van het annuleringsdocument is ongeldig.'
+                __('De integriteit van het annuleringsdocument is ongeldig.')
             );
         }
 
@@ -335,7 +375,7 @@ class TimestampCorrectionCancellationDocumentService
             )
         ) {
             throw new RuntimeException(
-                'Ongeldige metadata in het annuleringsdocument.'
+                __('Ongeldige metadata in het annuleringsdocument.')
             );
         }
 
@@ -349,7 +389,7 @@ class TimestampCorrectionCancellationDocumentService
             || ! is_array($integrity['files'][self::TEXT_FILENAME])
         ) {
             throw new RuntimeException(
-                'Ongeldige integriteitsmetadata voor de annulering.'
+                __('Ongeldige integriteitsmetadata voor de annulering.')
             );
         }
 
@@ -364,7 +404,7 @@ class TimestampCorrectionCancellationDocumentService
 
         if (! hash_equals($expectedHash, $metadata['sha256'])) {
             throw new RuntimeException(
-                'Het annuleringsdocument is tijdens de controle gewijzigd.'
+                __('Het annuleringsdocument is tijdens de controle gewijzigd.')
             );
         }
 
@@ -450,13 +490,13 @@ class TimestampCorrectionCancellationDocumentService
 
         if (file_exists($finalPath) || is_link($finalPath)) {
             throw new RuntimeException(
-                'De definitieve annuleringsmap bestaat al.'
+                __('De definitieve annuleringsmap bestaat al.')
             );
         }
 
         if (! rename($temporaryPath, $finalPath)) {
             throw new RuntimeException(
-                'De annuleringsdocumenten konden niet worden gepubliceerd.'
+                __('De annuleringsdocumenten konden niet worden gepubliceerd.')
             );
         }
 
@@ -566,7 +606,7 @@ class TimestampCorrectionCancellationDocumentService
 
         if ($actualDocument !== $expectedDocument) {
             throw new RuntimeException(
-                'Het annuleringsdocument komt niet overeen met de geregistreerde correctiebatch.'
+                __('Het annuleringsdocument komt niet overeen met de geregistreerde correctiebatch.')
             );
         }
 

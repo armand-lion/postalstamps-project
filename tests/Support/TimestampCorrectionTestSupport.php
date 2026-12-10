@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Tests\Support\TestMariaDbConfiguration;
 
 function registerTimestampCorrectionTestSupport(): void
 {
@@ -29,10 +30,7 @@ function registerTimestampCorrectionTestSupport(): void
             );
         }
 
-        $config = config('database.connections.mysql');
-
-        $config['database'] = 'postzegels_timestamp_test';
-        $config['url'] = null;
+        $config = TestMariaDbConfiguration::make();
 
         config([
             'database.connections.timestamp_test' => $config,

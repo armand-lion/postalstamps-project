@@ -37,7 +37,7 @@ class TimestampClassificationService
     private function classifyEmpty(
         TimestampInventoryItem $inventoryItem
     ): TimestampCorrectionProposal {
-        $reason = 'De oorspronkelijke timestamp is leeg.';
+        $reason = __('De oorspronkelijke timestamp is leeg.');
 
         $evidence = $this->createEvidence();
 
@@ -64,7 +64,7 @@ class TimestampClassificationService
     private function classifyWithoutSourceTimezone(
         TimestampInventoryItem $inventoryItem
     ): TimestampCorrectionProposal {
-        $reason = 'Er is geen historische tijdzone vastgesteld.';
+        $reason = __('Er is geen historische tijdzone vastgesteld.');
 
         $evidence = $this->createEvidence();
 
@@ -95,7 +95,7 @@ class TimestampClassificationService
         TimestampConversionResult $conversion,
         ?TimestampHistoricalEvidence $historicalEvidence = null
     ): TimestampCorrectionProposal {
-        $reason = 'De historische kloktijd heeft meerdere mogelijke interpretaties.';
+        $reason = __('De historische kloktijd heeft meerdere mogelijke interpretaties.');
 
         $evidence = $historicalEvidence !== null
             ? $this->createHistoricalEvidence($historicalEvidence)
@@ -137,7 +137,7 @@ class TimestampClassificationService
         TimestampInventoryItem $inventoryItem,
         TimestampConversionResult $conversion
     ): TimestampCorrectionProposal {
-        $reason = 'Er is onvoldoende historisch bewijs om de juistheid van de timestamp vast te stellen.';
+        $reason = __('Er is onvoldoende historisch bewijs om de juistheid van de timestamp vast te stellen.');
 
         $evidence = $this->createEvidence();
 
@@ -244,7 +244,7 @@ class TimestampClassificationService
         TimestampHistoricalEvidence $historicalEvidence,
         ?TimestampConversionResult $conversion = null
     ): TimestampCorrectionProposal {
-        $reason = 'De aangeleverde historische bewijsvoering kon niet onafhankelijk worden geverifieerd.';
+        $reason = __('De aangeleverde historische bewijsvoering kon niet onafhankelijk worden geverifieerd.');
 
         $evidence = $this->createHistoricalEvidence($historicalEvidence);
 
@@ -310,7 +310,7 @@ class TimestampClassificationService
         TimestampInventoryItem $inventoryItem,
         TimestampHistoricalEvidence $historicalEvidence
     ): TimestampCorrectionProposal {
-        $reason = 'De oorspronkelijke timestamp komt overeen met het onafhankelijk geverifieerde tijdstip.';
+        $reason = __('De oorspronkelijke timestamp komt overeen met het onafhankelijk geverifieerde tijdstip.');
 
         $evidence = $this->createHistoricalEvidence($historicalEvidence);
 
@@ -344,11 +344,11 @@ class TimestampClassificationService
             || $historicalEvidence->verifiedUnixTimestamp > 2147483647
         ) {
             throw new InvalidArgumentException(
-                'Het geverifieerde tijdstip valt buiten het ondersteunde MariaDB-timestampbereik.'
+                __('Het geverifieerde tijdstip valt buiten het ondersteunde MariaDB-timestampbereik.')
             );
         }
 
-        $reason = 'De oorspronkelijke timestamp wijkt af van het onafhankelijk geverifieerde tijdstip.';
+        $reason = __('De oorspronkelijke timestamp wijkt af van het onafhankelijk geverifieerde tijdstip.');
 
         $evidence = $this->createHistoricalEvidence($historicalEvidence);
 
@@ -384,7 +384,7 @@ class TimestampClassificationService
                         && (array) $historicalEvidence->inventoryItem !== (array) $inventoryItem
         ) {
             throw new InvalidArgumentException(
-                'De historische bewijsvoering hoort niet bij de oorspronkelijke timestamp.'
+                __('De historische bewijsvoering hoort niet bij de oorspronkelijke timestamp.')
             );
         }
 
@@ -417,7 +417,7 @@ class TimestampClassificationService
 
         if ($conversion->isNonexistent) {
             throw new InvalidArgumentException(
-                'De historische kloktijd bestaat niet binnen de opgegeven tijdzone.'
+                __('De historische kloktijd bestaat niet binnen de opgegeven tijdzone.')
             );
         }
 

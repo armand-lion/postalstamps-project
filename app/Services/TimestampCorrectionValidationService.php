@@ -40,7 +40,7 @@ class TimestampCorrectionValidationService
             || ($summary['application']['php_timezone'] ?? null) !== 'UTC'
         ) {
             throw new RuntimeException(
-                'De databaseomgeving komt niet overeen met het rapport.'
+                __('De databaseomgeving komt niet overeen met het rapport.')
             );
         }
 
@@ -49,7 +49,7 @@ class TimestampCorrectionValidationService
             || ($database['table_count'] ?? null) !== $schema['table_count']
         ) {
             throw new RuntimeException(
-                'De databasestructuur is gewijzigd sinds de inventarisatie.'
+                __('De databasestructuur is gewijzigd sinds de inventarisatie.')
             );
         }
 
@@ -58,7 +58,7 @@ class TimestampCorrectionValidationService
             || $summary['inventory_count'] < 0
         ) {
             throw new RuntimeException(
-                'Het rapport bevat een ongeldig inventarisatieaantal.'
+                __('Het rapport bevat een ongeldig inventarisatieaantal.')
             );
         }
     }
@@ -83,7 +83,9 @@ class TimestampCorrectionValidationService
         foreach ($requiredTables as $table) {
             if ($tables->get($table) !== 'InnoDB') {
                 throw new RuntimeException(
-                    "Registratietabel {$table} ontbreekt of gebruikt geen InnoDB."
+                    __('Registratietabel :table ontbreekt of gebruikt geen InnoDB.', [
+                        'table' => $table,
+                    ])
                 );
             }
         }
@@ -105,7 +107,7 @@ class TimestampCorrectionValidationService
             || $proposal->isAmbiguous
         ) {
             throw new RuntimeException(
-                'Alleen bewezen noodzakelijke correcties mogen worden geregistreerd.'
+                __('Alleen bewezen noodzakelijke correcties mogen worden geregistreerd.')
             );
         }
 
@@ -114,7 +116,7 @@ class TimestampCorrectionValidationService
             || $item->databaseName !== $schema['database']
         ) {
             throw new RuntimeException(
-                'Het correctievoorstel behoort tot een andere database.'
+                __('Het correctievoorstel behoort tot een andere database.')
             );
         }
 
@@ -129,13 +131,13 @@ class TimestampCorrectionValidationService
             )
         ) {
             throw new RuntimeException(
-                'De tabel of kolom is niet toegestaan voor historische correcties.'
+                __('De tabel of kolom is niet toegestaan voor historische correcties.')
             );
         }
 
         if (array_keys($item->recordKey) !== ['id']) {
             throw new RuntimeException(
-                'Het correctievoorstel bevat een ongeldige primaire sleutel.'
+                __('Het correctievoorstel bevat een ongeldige primaire sleutel.')
             );
         }
 
@@ -146,7 +148,7 @@ class TimestampCorrectionValidationService
 
         if ($canonicalKey !== $item->recordKey) {
             throw new RuntimeException(
-                'De primaire sleutel heeft geen canonieke representatie.'
+                __('De primaire sleutel heeft geen canonieke representatie.')
             );
         }
     }
@@ -161,7 +163,7 @@ class TimestampCorrectionValidationService
             || ($evidence['assessment']['independently_verified'] ?? null) !== true
         ) {
             throw new RuntimeException(
-                'Het voorstel bevat geen onafhankelijk geverifieerde bewijsvoering.'
+                __('Het voorstel bevat geen onafhankelijk geverifieerde bewijsvoering.')
             );
         }
 
@@ -204,7 +206,7 @@ class TimestampCorrectionValidationService
                 !== $proposal->evidence
         ) {
             throw new RuntimeException(
-                'De historische bewijsvoering kon niet opnieuw worden geverifieerd.'
+                __('De historische bewijsvoering kon niet opnieuw worden geverifieerd.')
             );
         }
     }
@@ -224,7 +226,7 @@ class TimestampCorrectionValidationService
                 !== '+00:00'
         ) {
             throw new RuntimeException(
-                'De timestampcontrole vereist een actieve UTC-transactie.'
+                __('De timestampcontrole vereist een actieve UTC-transactie.')
             );
         }
 
@@ -232,7 +234,7 @@ class TimestampCorrectionValidationService
             'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS original_unix_timestamp',
             'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS original_unix_timestamp',
             default => throw new RuntimeException(
-                'Niet-ondersteunde timestampkolom.'
+                __('Niet-ondersteunde timestampkolom.')
             ),
         };
 
@@ -246,7 +248,7 @@ class TimestampCorrectionValidationService
 
         if ($record === null) {
             throw new RuntimeException(
-                'Het oorspronkelijke databaserecord bestaat niet meer.'
+                __('Het oorspronkelijke databaserecord bestaat niet meer.')
             );
         }
 
@@ -256,7 +258,7 @@ class TimestampCorrectionValidationService
                 !== (string) $item->originalUnixTimestamp
         ) {
             throw new RuntimeException(
-                'De oorspronkelijke timestamp is gewijzigd sinds de inventarisatie.'
+                __('De oorspronkelijke timestamp is gewijzigd sinds de inventarisatie.')
             );
         }
     }
@@ -275,7 +277,7 @@ class TimestampCorrectionValidationService
             || $proposal->proposedUnixTimestamp === null
         ) {
             throw new RuntimeException(
-                'Het herstelvoorstel bevat geen geldige gecorrigeerde timestamp.'
+                __('Het herstelvoorstel bevat geen geldige gecorrigeerde timestamp.')
             );
         }
 
@@ -288,7 +290,7 @@ class TimestampCorrectionValidationService
                 !== '+00:00'
         ) {
             throw new RuntimeException(
-                'De timestampcontrole vereist een actieve UTC-transactie.'
+                __('De timestampcontrole vereist een actieve UTC-transactie.')
             );
         }
 
@@ -296,7 +298,7 @@ class TimestampCorrectionValidationService
             'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS applied_unix_timestamp',
             'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS applied_unix_timestamp',
             default => throw new RuntimeException(
-                'Niet-ondersteunde timestampkolom.'
+                __('Niet-ondersteunde timestampkolom.')
             ),
         };
 
@@ -310,7 +312,7 @@ class TimestampCorrectionValidationService
 
         if ($record === null) {
             throw new RuntimeException(
-                'Het gecorrigeerde databaserecord bestaat niet meer.'
+                __('Het gecorrigeerde databaserecord bestaat niet meer.')
             );
         }
 
@@ -320,7 +322,7 @@ class TimestampCorrectionValidationService
                 !== (string) $proposal->proposedUnixTimestamp
         ) {
             throw new RuntimeException(
-                'De gecorrigeerde timestamp is gewijzigd sinds de uitvoering.'
+                __('De gecorrigeerde timestamp is gewijzigd sinds de uitvoering.')
             );
         }
     }
@@ -344,7 +346,7 @@ class TimestampCorrectionValidationService
                 )->utc()->format('Y-m-d H:i:s')
         ) {
             throw new RuntimeException(
-                'De geregistreerde batchgegevens komen niet overeen met het rapport.'
+                __('De geregistreerde batchgegevens komen niet overeen met het rapport.')
             );
         }
     }
@@ -381,7 +383,9 @@ class TimestampCorrectionValidationService
                 || $record[$field] !== $value
             ) {
                 throw new RuntimeException(
-                    "Het geregistreerde correctielog wijkt af van het rapport: {$field}."
+                    __('Het geregistreerde correctielog wijkt af van het rapport: :field.', [
+                        'field' => $field,
+                    ])
                 );
             }
         }
@@ -429,7 +433,7 @@ class TimestampCorrectionValidationService
 
         if ($query->exists()) {
             throw new RuntimeException(
-                'Voor deze timestamp bestaat al een actieve of niet-afgehandelde correctieregistratie.'
+                __('Voor deze timestamp bestaat al een actieve of niet-afgehandelde correctieregistratie.')
             );
         }
     }

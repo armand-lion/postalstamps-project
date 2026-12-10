@@ -169,7 +169,7 @@ class TimestampCorrectionExecutionService
                                             $connectionName,
                                             $batchUuid,
                                             $executionStart,
-                                            'De uitvoering is mislukt en de correctietransactie is volledig teruggedraaid.',
+                                            __('De uitvoering is mislukt en de correctietransactie is volledig teruggedraaid.'),
                                         );
                                 },
                             );
@@ -177,7 +177,7 @@ class TimestampCorrectionExecutionService
                         report($registrationException);
 
                         throw new RuntimeException(
-                            'De correctie is teruggedraaid, maar de foutregistratie kon niet worden bevestigd. Herstelcontrole is noodzakelijk.',
+                            __('De correctie is teruggedraaid, maar de foutregistratie kon niet worden bevestigd. Herstelcontrole is noodzakelijk.'),
                             0,
                             $exception,
                         );
@@ -207,7 +207,7 @@ class TimestampCorrectionExecutionService
             ) !== '+00:00'
         ) {
             throw new RuntimeException(
-                'Timestampcorrecties vereisen een actieve vergrendelde UTC-transactie.'
+                __('Timestampcorrecties vereisen een actieve vergrendelde UTC-transactie.')
             );
         }
 
@@ -222,7 +222,7 @@ class TimestampCorrectionExecutionService
             || ! in_array($lock->owned, [1, '1'], true)
         ) {
             throw new RuntimeException(
-                'De exclusieve databasevergrendeling ontbreekt.'
+                __('De exclusieve databasevergrendeling ontbreekt.')
             );
         }
     }
@@ -239,7 +239,7 @@ class TimestampCorrectionExecutionService
     ): array {
         if ($proposals === []) {
             throw new RuntimeException(
-                'Er zijn geen correctievoorstellen beschikbaar.'
+                __('Er zijn geen correctievoorstellen beschikbaar.')
             );
         }
 
@@ -248,7 +248,7 @@ class TimestampCorrectionExecutionService
         foreach ($proposals as $proposal) {
             if (! $proposal instanceof TimestampCorrectionProposal) {
                 throw new RuntimeException(
-                    'De correctieselectie bevat een ongeldig voorstel.'
+                    __('De correctieselectie bevat een ongeldig voorstel.')
                 );
             }
 
@@ -270,7 +270,7 @@ class TimestampCorrectionExecutionService
 
             if (isset($groups[$table][$recordId][$column])) {
                 throw new RuntimeException(
-                    'De correctieselectie bevat een dubbele timestamp.'
+                    __('De correctieselectie bevat een dubbele timestamp.')
                 );
             }
 
@@ -349,7 +349,10 @@ class TimestampCorrectionExecutionService
 
         if ($affectedRows !== 1) {
             throw new RuntimeException(
-                "De timestampcorrectie voor {$table}, record {$recordId}, heeft niet exact één record gewijzigd."
+                __('De timestampcorrectie voor :table, record :record, heeft niet exact één record gewijzigd.', [
+                    'table' => $table,
+                    'record' => $recordId,
+                ])
             );
         }
 
@@ -389,7 +392,7 @@ class TimestampCorrectionExecutionService
                         'created_at' => 'UNIX_TIMESTAMP(`created_at`) AS `created_at_unix`',
                         'updated_at' => 'UNIX_TIMESTAMP(`updated_at`) AS `updated_at_unix`',
                         default => throw new RuntimeException(
-                            'Ongeldige timestampkolom voor uitvoeringsverificatie.'
+                            __('Ongeldige timestampkolom voor uitvoeringsverificatie.')
                         ),
                     });
                 }
@@ -398,7 +401,10 @@ class TimestampCorrectionExecutionService
 
                 if ($record === null) {
                     throw new RuntimeException(
-                        "Het gecorrigeerde record {$table}, record {$recordId}, bestaat niet meer."
+                        __('Het gecorrigeerde record :table, record :record, bestaat niet meer.', [
+                            'table' => $table,
+                            'record' => $recordId,
+                        ])
                     );
                 }
 
@@ -413,7 +419,11 @@ class TimestampCorrectionExecutionService
                             !== (string) $proposal->proposedUnixTimestamp
                     ) {
                         throw new RuntimeException(
-                            "De gecorrigeerde timestamp voor {$table}, record {$recordId}, kolom {$column}, wijkt af van het correctievoorstel."
+                            __('De gecorrigeerde timestamp voor :table, record :record, kolom :column, wijkt af van het correctievoorstel.', [
+                                'table' => $table,
+                                'record' => $recordId,
+                                'column' => $column,
+                            ])
                         );
                     }
 
@@ -474,7 +484,7 @@ class TimestampCorrectionExecutionService
 
         if ($correctedTimestampCount !== count($approvedProposals)) {
             throw new RuntimeException(
-                'Het aantal gecorrigeerde timestamps komt niet overeen met de correctieselectie.'
+                __('Het aantal gecorrigeerde timestamps komt niet overeen met de correctieselectie.')
             );
         }
 
@@ -485,7 +495,7 @@ class TimestampCorrectionExecutionService
 
         if (count($verifiedTimestamps) !== $correctedTimestampCount) {
             throw new RuntimeException(
-                'Het aantal geverifieerde timestamps komt niet overeen met het aantal uitgevoerde correcties.'
+                __('Het aantal geverifieerde timestamps komt niet overeen met het aantal uitgevoerde correcties.')
             );
         }
 

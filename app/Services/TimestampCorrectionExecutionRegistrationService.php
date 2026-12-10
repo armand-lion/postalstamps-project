@@ -31,7 +31,7 @@ class TimestampCorrectionExecutionRegistrationService
             || ! $context->pdo->inTransaction()
         ) {
             throw new RuntimeException(
-                'Uitvoeringsregistratie vereist een actieve UTC-transactie.'
+                __('Uitvoeringsregistratie vereist een actieve UTC-transactie.')
             );
         }
 
@@ -43,7 +43,7 @@ class TimestampCorrectionExecutionRegistrationService
 
         if ($session->timezone !== '+00:00') {
             throw new RuntimeException(
-                'De databasesessie gebruikt geen UTC.'
+                __('De databasesessie gebruikt geen UTC.')
             );
         }
 
@@ -55,7 +55,7 @@ class TimestampCorrectionExecutionRegistrationService
 
         if (! in_array($lock->owned, [1, '1'], true)) {
             throw new RuntimeException(
-                'De exclusieve databasevergrendeling ontbreekt.'
+                __('De exclusieve databasevergrendeling ontbreekt.')
             );
         }
     }
@@ -66,7 +66,7 @@ class TimestampCorrectionExecutionRegistrationService
     ): TimestampCorrectionBatch {
         if (! Str::isUuid($batchUuid)) {
             throw new RuntimeException(
-                'De correctiebatch heeft een ongeldige UUID.'
+                __('De correctiebatch heeft een ongeldige UUID.')
             );
         }
 
@@ -79,7 +79,7 @@ class TimestampCorrectionExecutionRegistrationService
 
         if ($batch === null) {
             throw new RuntimeException(
-                'De correctiebatch bestaat niet.'
+                __('De correctiebatch bestaat niet.')
             );
         }
 
@@ -99,7 +99,7 @@ class TimestampCorrectionExecutionRegistrationService
             || $batch->database_session_timezone !== '+00:00'
         ) {
             throw new RuntimeException(
-                'De correctiebatch behoort niet tot de actieve uitvoeringsomgeving.'
+                __('De correctiebatch behoort niet tot de actieve uitvoeringsomgeving.')
             );
         }
     }
@@ -117,7 +117,7 @@ class TimestampCorrectionExecutionRegistrationService
             || $batch->reverted_count !== 0
         ) {
             throw new RuntimeException(
-                'De correctiebatch bevat ongeldige uitvoeringsaantallen.'
+                __('De correctiebatch bevat ongeldige uitvoeringsaantallen.')
             );
         }
     }
@@ -135,7 +135,7 @@ class TimestampCorrectionExecutionRegistrationService
             ) !== 1
         ) {
             throw new RuntimeException(
-                'De goedkeuringsregistratie is onvolledig.'
+                __('De goedkeuringsregistratie is onvolledig.')
             );
         }
     }
@@ -152,7 +152,7 @@ class TimestampCorrectionExecutionRegistrationService
             || $batch->reversionAttempts()->exists()
         ) {
             throw new RuntimeException(
-                'De correctiebatch bevat tegenstrijdige uitvoeringsgegevens.'
+                __('De correctiebatch bevat tegenstrijdige uitvoeringsgegevens.')
             );
         }
     }
@@ -170,7 +170,7 @@ class TimestampCorrectionExecutionRegistrationService
 
         if ($logs->count() !== $batch->selected_count) {
             throw new RuntimeException(
-                'Het aantal correctielogs komt niet overeen met de batch.'
+                __('Het aantal correctielogs komt niet overeen met de batch.')
             );
         }
 
@@ -189,7 +189,7 @@ class TimestampCorrectionExecutionRegistrationService
                 || $log->reverted_unix_timestamp !== null
             ) {
                 throw new RuntimeException(
-                    'Een correctielog bevat eerdere uitvoeringsgegevens.'
+                    __('Een correctielog bevat eerdere uitvoeringsgegevens.')
                 );
             }
 
@@ -200,7 +200,7 @@ class TimestampCorrectionExecutionRegistrationService
                     || $log->skip_reason !== null
                 ) {
                     throw new RuntimeException(
-                        'Een goedgekeurde correctielog is inconsistent.'
+                        __('Een goedgekeurde correctielog is inconsistent.')
                     );
                 }
 
@@ -216,7 +216,7 @@ class TimestampCorrectionExecutionRegistrationService
                     || blank($log->skip_reason)
                 ) {
                     throw new RuntimeException(
-                        'Een overgeslagen correctielog is inconsistent.'
+                        __('Een overgeslagen correctielog is inconsistent.')
                     );
                 }
 
@@ -226,7 +226,7 @@ class TimestampCorrectionExecutionRegistrationService
             }
 
             throw new RuntimeException(
-                'Een correctielog heeft een ongeldige uitvoeringsstatus.'
+                __('Een correctielog heeft een ongeldige uitvoeringsstatus.')
             );
         }
 
@@ -235,7 +235,7 @@ class TimestampCorrectionExecutionRegistrationService
             || $skippedCount !== $batch->skipped_count
         ) {
             throw new RuntimeException(
-                'De statussen van de correctielogs komen niet overeen met de batch.'
+                __('De statussen van de correctielogs komen niet overeen met de batch.')
             );
         }
 
@@ -261,13 +261,13 @@ class TimestampCorrectionExecutionRegistrationService
 
         if ($operator === '' || mb_strlen($operator) > 255) {
             throw new RuntimeException(
-                'De uitvoerende operator is ongeldig.'
+                __('De uitvoerende operator is ongeldig.')
             );
         }
 
         if ($notes !== null && mb_strlen($notes) > 10000) {
             throw new RuntimeException(
-                'De uitvoeringsopmerkingen zijn te lang.'
+                __('De uitvoeringsopmerkingen zijn te lang.')
             );
         }
 
@@ -276,7 +276,7 @@ class TimestampCorrectionExecutionRegistrationService
             || preg_match('/^[a-f0-9]{64}$/D', $backupHash) !== 1
         ) {
             throw new RuntimeException(
-                'De identificatie van de uitvoeringsback-up is ongeldig.'
+                __('De identificatie van de uitvoeringsback-up is ongeldig.')
             );
         }
 
@@ -302,7 +302,7 @@ class TimestampCorrectionExecutionRegistrationService
             || $batch->backup_sha256 !== null
         ) {
             throw new RuntimeException(
-                'De correctiebatch kan niet worden gestart.'
+                __('De correctiebatch kan niet worden gestart.')
             );
         }
 
@@ -319,7 +319,7 @@ class TimestampCorrectionExecutionRegistrationService
 
         if (! $batch->save()) {
             throw new RuntimeException(
-                'De startregistratie kon niet worden opgeslagen.'
+                __('De startregistratie kon niet worden opgeslagen.')
             );
         }
 
@@ -363,7 +363,7 @@ class TimestampCorrectionExecutionRegistrationService
             ) !== 1
         ) {
             throw new RuntimeException(
-                'De actieve uitvoeringsregistratie is ongeldig.'
+                __('De actieve uitvoeringsregistratie is ongeldig.')
             );
         }
     }
@@ -384,7 +384,7 @@ class TimestampCorrectionExecutionRegistrationService
             || preg_match('/^[a-zA-Z0-9_]+$/D', $column) !== 1
         ) {
             throw new RuntimeException(
-                'Een timestamp heeft een ongeldige recordidentificatie.'
+                __('Een timestamp heeft een ongeldige recordidentificatie.')
             );
         }
 
@@ -402,7 +402,7 @@ class TimestampCorrectionExecutionRegistrationService
     ): array {
         if ($approvedLogs->count() !== count($verifiedTimestamps)) {
             throw new RuntimeException(
-                'Het aantal geverifieerde timestamps komt niet overeen met de goedgekeurde correctielogs.'
+                __('Het aantal geverifieerde timestamps komt niet overeen met de goedgekeurde correctielogs.')
             );
         }
 
@@ -417,7 +417,7 @@ class TimestampCorrectionExecutionRegistrationService
 
             if (isset($expectedLogs[$key])) {
                 throw new RuntimeException(
-                    'De goedgekeurde correctielogs bevatten een dubbele timestamp.'
+                    __('De goedgekeurde correctielogs bevatten een dubbele timestamp.')
                 );
             }
 
@@ -437,7 +437,7 @@ class TimestampCorrectionExecutionRegistrationService
                 || ! is_int($timestamp['applied_unix_timestamp'] ?? null)
             ) {
                 throw new RuntimeException(
-                    'Een geverifieerde timestamp heeft een ongeldige structuur.'
+                    __('Een geverifieerde timestamp heeft een ongeldige structuur.')
                 );
             }
 
@@ -449,13 +449,13 @@ class TimestampCorrectionExecutionRegistrationService
 
             if (! isset($expectedLogs[$key])) {
                 throw new RuntimeException(
-                    'Een geverifieerde timestamp heeft geen bijbehorende goedgekeurde correctielog.'
+                    __('Een geverifieerde timestamp heeft geen bijbehorende goedgekeurde correctielog.')
                 );
             }
 
             if (isset($matched[$key])) {
                 throw new RuntimeException(
-                    'Een geverifieerde timestamp is dubbel aangeleverd.'
+                    __('Een geverifieerde timestamp is dubbel aangeleverd.')
                 );
             }
 
@@ -470,7 +470,7 @@ class TimestampCorrectionExecutionRegistrationService
                                     $log->proposed_unix_timestamp
             ) {
                 throw new RuntimeException(
-                    'Een geverifieerde timestamp wijkt af van de goedgekeurde correctielog.'
+                    __('Een geverifieerde timestamp wijkt af van de goedgekeurde correctielog.')
                 );
             }
 
@@ -525,7 +525,7 @@ class TimestampCorrectionExecutionRegistrationService
 
             if (! $log->save()) {
                 throw new RuntimeException(
-                    'Een correctielog kon niet worden bijgewerkt.'
+                    __('Een correctielog kon niet worden bijgewerkt.')
                 );
             }
         }
@@ -538,7 +538,7 @@ class TimestampCorrectionExecutionRegistrationService
 
         if (! $batch->save()) {
             throw new RuntimeException(
-                'De succesvolle uitvoeringsregistratie kon niet worden opgeslagen.'
+                __('De succesvolle uitvoeringsregistratie kon niet worden opgeslagen.')
             );
         }
 
@@ -571,7 +571,7 @@ class TimestampCorrectionExecutionRegistrationService
 
         if ($failureReason === '') {
             throw new RuntimeException(
-                'De reden van de mislukte uitvoering ontbreekt.'
+                __('De reden van de mislukte uitvoering ontbreekt.')
             );
         }
 
@@ -598,7 +598,7 @@ class TimestampCorrectionExecutionRegistrationService
                 $batch->backup_sha256
         ) {
             throw new RuntimeException(
-                'De foutregistratie komt niet overeen met de oorspronkelijke startregistratie.'
+                __('De foutregistratie komt niet overeen met de oorspronkelijke startregistratie.')
             );
         }
 
@@ -606,7 +606,7 @@ class TimestampCorrectionExecutionRegistrationService
             TimestampCorrectionBatchStatus::Failed,
         )) {
             throw new RuntimeException(
-                'De correctiebatch kan niet als mislukt worden geregistreerd.'
+                __('De correctiebatch kan niet als mislukt worden geregistreerd.')
             );
         }
 
@@ -623,7 +623,7 @@ class TimestampCorrectionExecutionRegistrationService
 
             if (! $log->save()) {
                 throw new RuntimeException(
-                    'Een mislukte correctielog kon niet worden geregistreerd.'
+                    __('Een mislukte correctielog kon niet worden geregistreerd.')
                 );
             }
         }
@@ -636,7 +636,7 @@ class TimestampCorrectionExecutionRegistrationService
 
         if (! $batch->save()) {
             throw new RuntimeException(
-                'De mislukte uitvoering kon niet worden geregistreerd.'
+                __('De mislukte uitvoering kon niet worden geregistreerd.')
             );
         }
 

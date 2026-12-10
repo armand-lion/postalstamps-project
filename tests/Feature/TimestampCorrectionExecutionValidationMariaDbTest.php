@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Tests\Support\TestMariaDbConfiguration;
 
 beforeEach(function () {
     if (getenv('RUN_MARIADB_TESTS') !== '1') {
@@ -32,10 +33,7 @@ beforeEach(function () {
         );
     }
 
-    $config = config('database.connections.mysql');
-
-    $config['database'] = 'postzegels_timestamp_test';
-    $config['url'] = null;
+    $config = TestMariaDbConfiguration::make();
 
     config([
         'database.connections.timestamp_test' => $config,

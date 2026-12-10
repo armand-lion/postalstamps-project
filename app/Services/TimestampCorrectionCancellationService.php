@@ -26,19 +26,19 @@ class TimestampCorrectionCancellationService
     ): void {
         if (! Str::isUuid($batchUuid)) {
             throw new RuntimeException(
-                'Ongeldige UUID voor de correctiebatch.'
+                __('Ongeldige UUID voor de correctiebatch.')
             );
         }
 
         if ($operator === '' || mb_strlen($operator) > 255) {
             throw new RuntimeException(
-                'Een geldige verantwoordelijke voor de annulering is verplicht.'
+                __('Een geldige verantwoordelijke voor de annulering is verplicht.')
             );
         }
 
         if ($reason === '' || mb_strlen($reason) > 10000) {
             throw new RuntimeException(
-                'Een geldige annuleringsreden is verplicht.'
+                __('Een geldige annuleringsreden is verplicht.')
             );
         }
     }
@@ -54,7 +54,7 @@ class TimestampCorrectionCancellationService
 
         if ($batch === null) {
             throw new RuntimeException(
-                'De te annuleren correctiebatch bestaat niet.'
+                __('De te annuleren correctiebatch bestaat niet.')
             );
         }
 
@@ -73,7 +73,7 @@ class TimestampCorrectionCancellationService
             TimestampCorrectionBatchStatus::Cancelled
         )) {
             throw new RuntimeException(
-                'De huidige batchstatus staat annulering niet toe.'
+                __('De huidige batchstatus staat annulering niet toe.')
             );
         }
 
@@ -85,7 +85,7 @@ class TimestampCorrectionCancellationService
             || $batch->database_session_timezone !== '+00:00'
         ) {
             throw new RuntimeException(
-                'De databaseomgeving komt niet overeen met de correctiebatch.'
+                __('De databaseomgeving komt niet overeen met de correctiebatch.')
             );
         }
 
@@ -106,13 +106,13 @@ class TimestampCorrectionCancellationService
             || $batch->cancellation_sha256 !== null
         ) {
             throw new RuntimeException(
-                'De correctiebatch bevat inconsistente registratiegegevens.'
+                __('De correctiebatch bevat inconsistente registratiegegevens.')
             );
         }
 
         if ($batch->reversionAttempts()->exists()) {
             throw new RuntimeException(
-                'Een batch met herstelpogingen kan niet worden geannuleerd.'
+                __('Een batch met herstelpogingen kan niet worden geannuleerd.')
             );
         }
     }
@@ -139,7 +139,7 @@ class TimestampCorrectionCancellationService
                 || $log->reverted_unix_timestamp !== null
             ) {
                 throw new RuntimeException(
-                    'Een correctielog bevat onverwachte uitvoeringsgegevens.'
+                    __('Een correctielog bevat onverwachte uitvoeringsgegevens.')
                 );
             }
 
@@ -150,7 +150,7 @@ class TimestampCorrectionCancellationService
                         || $log->skipped_at !== null
                     ) {
                         throw new RuntimeException(
-                            'Een geregistreerd correctielog bevat onverwachte goedkeuringsgegevens.'
+                            __('Een geregistreerd correctielog bevat onverwachte goedkeuringsgegevens.')
                         );
                     }
 
@@ -164,7 +164,7 @@ class TimestampCorrectionCancellationService
                         || $log->skipped_at !== null
                     ) {
                         throw new RuntimeException(
-                            'Een goedgekeurd correctielog bevat inconsistente gegevens.'
+                            __('Een goedgekeurd correctielog bevat inconsistente gegevens.')
                         );
                     }
 
@@ -178,7 +178,7 @@ class TimestampCorrectionCancellationService
                         || $log->approved_at !== null
                     ) {
                         throw new RuntimeException(
-                            'Een overgeslagen correctielog bevat inconsistente gegevens.'
+                            __('Een overgeslagen correctielog bevat inconsistente gegevens.')
                         );
                     }
 
@@ -188,7 +188,7 @@ class TimestampCorrectionCancellationService
 
                 default:
                     throw new RuntimeException(
-                        'Een correctielog heeft een status die annulering verhindert.'
+                        __('Een correctielog heeft een status die annulering verhindert.')
                     );
             }
         }
@@ -198,7 +198,7 @@ class TimestampCorrectionCancellationService
             !== $batch->selected_count
         ) {
             throw new RuntimeException(
-                'Het aantal correctielogs komt niet overeen met de batchregistratie.'
+                __('Het aantal correctielogs komt niet overeen met de batchregistratie.')
             );
         }
 
@@ -211,7 +211,7 @@ class TimestampCorrectionCancellationService
             )
         ) {
             throw new RuntimeException(
-                'De geregistreerde correctiebatch bevat inconsistente logstatussen.'
+                __('De geregistreerde correctiebatch bevat inconsistente logstatussen.')
             );
         }
 
@@ -225,7 +225,7 @@ class TimestampCorrectionCancellationService
             )
         ) {
             throw new RuntimeException(
-                'De goedgekeurde correctiebatch bevat inconsistente logstatussen.'
+                __('De goedgekeurde correctiebatch bevat inconsistente logstatussen.')
             );
         }
     }
@@ -244,7 +244,7 @@ class TimestampCorrectionCancellationService
 
         if (! $batch->save()) {
             throw new RuntimeException(
-                'De annulering van de correctiebatch kon niet worden opgeslagen.'
+                __('De annulering van de correctiebatch kon niet worden opgeslagen.')
             );
         }
     }
@@ -323,7 +323,7 @@ class TimestampCorrectionCancellationService
 
                 if (! $batch->save()) {
                     throw new RuntimeException(
-                        'De integriteitshash van de annulering kon niet worden opgeslagen.'
+                        __('De integriteitshash van de annulering kon niet worden opgeslagen.')
                     );
                 }
 
@@ -347,8 +347,9 @@ class TimestampCorrectionCancellationService
                 );
         } catch (Throwable $exception) {
             throw new RuntimeException(
-                'De databaseannulering is opgeslagen, maar de definitieve publicatie van de annuleringsdocumenten is mislukt. Herstel is noodzakelijk voor correctiebatch '
-                .$result['batch_uuid'].'.',
+                __('De databaseannulering is opgeslagen, maar de definitieve publicatie van de annuleringsdocumenten is mislukt. Herstel is noodzakelijk voor correctiebatch :uuid.', [
+                    'uuid' => $result['batch_uuid'],
+                ]),
                 0,
                 $exception,
             );

@@ -28,7 +28,7 @@ class TimestampCorrectionBackupService
     {
         if (! Str::isUuid($uuid)) {
             throw new RuntimeException(
-                'Ongeldige UUID voor de back-up.'
+                __('Ongeldige UUID voor de back-up.')
             );
         }
     }
@@ -37,7 +37,7 @@ class TimestampCorrectionBackupService
     {
         if (! preg_match('/^[a-f0-9]{64}$/D', $hash)) {
             throw new RuntimeException(
-                'Ongeldige SHA-256-hash voor de back-up.'
+                __('Ongeldige SHA-256-hash voor de back-up.')
             );
         }
     }
@@ -46,7 +46,7 @@ class TimestampCorrectionBackupService
     {
         if (! in_array($purpose, ['execution', 'reversion'], true)) {
             throw new RuntimeException(
-                'Ongeldig gebruiksdoel voor de back-up.'
+                __('Ongeldig gebruiksdoel voor de back-up.')
             );
         }
     }
@@ -64,7 +64,7 @@ class TimestampCorrectionBackupService
             || $date->format('Y-m-d H:i:s') !== $timestamp
         ) {
             throw new RuntimeException(
-                'Ongeldig UTC-tijdstip in het back-upmanifest.'
+                __('Ongeldig UTC-tijdstip in het back-upmanifest.')
             );
         }
     }
@@ -98,7 +98,7 @@ class TimestampCorrectionBackupService
 
         if ($entries === false) {
             throw new RuntimeException(
-                'De back-upmap kon niet worden gelezen.'
+                __('De back-upmap kon niet worden gelezen.')
             );
         }
 
@@ -119,7 +119,7 @@ class TimestampCorrectionBackupService
 
         if ($files !== $expectedFiles) {
             throw new RuntimeException(
-                'De back-upmap bevat ontbrekende of onverwachte bestanden.'
+                __('De back-upmap bevat ontbrekende of onverwachte bestanden.')
             );
         }
 
@@ -132,7 +132,7 @@ class TimestampCorrectionBackupService
 
             if (! is_file($filePath)) {
                 throw new RuntimeException(
-                    'Een verplicht back-upbestand is geen regulier bestand.'
+                    __('Een verplicht back-upbestand is geen regulier bestand.')
                 );
             }
         }
@@ -157,7 +157,7 @@ class TimestampCorrectionBackupService
             )
         ) {
             throw new RuntimeException(
-                'De integriteit van het back-upmanifest is ongeldig.'
+                __('De integriteit van het back-upmanifest is ongeldig.')
             );
         }
 
@@ -170,7 +170,7 @@ class TimestampCorrectionBackupService
 
         if (! is_array($manifest)) {
             throw new RuntimeException(
-                'Het back-upmanifest bevat geen geldige structuur.'
+                __('Het back-upmanifest bevat geen geldige structuur.')
             );
         }
 
@@ -207,13 +207,13 @@ class TimestampCorrectionBackupService
 
         if ($actualKeys !== $expectedKeys) {
             throw new RuntimeException(
-                'Het back-upmanifest bevat ontbrekende of onverwachte velden.'
+                __('Het back-upmanifest bevat ontbrekende of onverwachte velden.')
             );
         }
 
         if ($manifest['schema_version'] !== self::SCHEMA_VERSION) {
             throw new RuntimeException(
-                'Niet-ondersteunde versie van het back-upmanifest.'
+                __('Niet-ondersteunde versie van het back-upmanifest.')
             );
         }
 
@@ -234,14 +234,16 @@ class TimestampCorrectionBackupService
                 || trim($manifest[$field]) === ''
             ) {
                 throw new RuntimeException(
-                    'Ongeldig veld in het back-upmanifest: '.$field
+                    __('Ongeldig veld in het back-upmanifest: :field', [
+                        'field' => $field,
+                    ])
                 );
             }
         }
 
         if (mb_strlen($manifest['created_by']) > 255) {
             throw new RuntimeException(
-                'De verantwoordelijke voor de back-up is ongeldig.'
+                __('De verantwoordelijke voor de back-up is ongeldig.')
             );
         }
 
@@ -256,7 +258,7 @@ class TimestampCorrectionBackupService
             )
         ) {
             throw new RuntimeException(
-                'Ongeldige Git-versie in het back-upmanifest.'
+                __('Ongeldige Git-versie in het back-upmanifest.')
             );
         }
 
@@ -265,7 +267,7 @@ class TimestampCorrectionBackupService
             || ! is_array($manifest['restore_verification'])
         ) {
             throw new RuntimeException(
-                'De bestandsmetadata of herstelmetadata is ongeldig.'
+                __('De bestandsmetadata of herstelmetadata is ongeldig.')
             );
         }
 
@@ -300,7 +302,7 @@ class TimestampCorrectionBackupService
             || $batch->database_session_timezone !== '+00:00'
         ) {
             throw new RuntimeException(
-                'De back-up komt niet overeen met de correctiebatch of databaseomgeving.'
+                __('De back-up komt niet overeen met de correctiebatch of databaseomgeving.')
             );
         }
     }
@@ -325,14 +327,16 @@ class TimestampCorrectionBackupService
 
         if ($actualFiles !== $expectedFiles) {
             throw new RuntimeException(
-                'De verplichte back-upbestanden ontbreken in het manifest.'
+                __('De verplichte back-upbestanden ontbreken in het manifest.')
             );
         }
 
         foreach ($files as $filename => $metadata) {
             if (! is_array($metadata)) {
                 throw new RuntimeException(
-                    'Ongeldige bestandsmetadata voor '.$filename
+                    __('Ongeldige bestandsmetadata voor :filename', [
+                        'filename' => $filename,
+                    ])
                 );
             }
 
@@ -342,7 +346,9 @@ class TimestampCorrectionBackupService
 
             if ($keys !== ['sha256', 'size_bytes']) {
                 throw new RuntimeException(
-                    'Onvolledige bestandsmetadata voor '.$filename
+                    __('Onvolledige bestandsmetadata voor :filename', [
+                        'filename' => $filename,
+                    ])
                 );
             }
 
@@ -350,7 +356,9 @@ class TimestampCorrectionBackupService
 
             if ($metadata['size_bytes'] < 1) {
                 throw new RuntimeException(
-                    'Een verplicht back-upbestand is leeg: '.$filename
+                    __('Een verplicht back-upbestand is leeg: :filename', [
+                        'filename' => $filename,
+                    ])
                 );
             }
 
@@ -372,7 +380,7 @@ class TimestampCorrectionBackupService
 
         if (! is_string($expectedHash)) {
             throw new RuntimeException(
-                'De integriteitshash van het herstelverificatierapport ontbreekt.'
+                __('De integriteitshash van het herstelverificatierapport ontbreekt.')
             );
         }
 
@@ -390,7 +398,7 @@ class TimestampCorrectionBackupService
             )
         ) {
             throw new RuntimeException(
-                'De integriteit van het herstelverificatierapport is ongeldig.'
+                __('De integriteit van het herstelverificatierapport is ongeldig.')
             );
         }
     }
@@ -444,7 +452,7 @@ class TimestampCorrectionBackupService
 
         if (! hash_equals($expectedHash, $metadata['sha256'])) {
             throw new RuntimeException(
-                'Het back-upmanifest is tijdens de controle gewijzigd.'
+                __('Het back-upmanifest is tijdens de controle gewijzigd.')
             );
         }
 

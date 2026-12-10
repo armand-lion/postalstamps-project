@@ -48,7 +48,7 @@ class TimestampCorrectionRecoveryService
             || $batch->database_session_timezone !== '+00:00'
         ) {
             throw new RuntimeException(
-                'De correctiebatch behoort niet tot de actieve databaseomgeving.'
+                __('De correctiebatch behoort niet tot de actieve databaseomgeving.')
             );
         }
 
@@ -69,7 +69,7 @@ class TimestampCorrectionRecoveryService
 
         if ($logs->count() !== $batch->selected_count) {
             throw new RuntimeException(
-                'Het aantal geregistreerde correctielogs is inconsistent.'
+                __('Het aantal geregistreerde correctielogs is inconsistent.')
             );
         }
 
@@ -124,7 +124,7 @@ class TimestampCorrectionRecoveryService
 
                 if (isset($verified[$identityHash])) {
                     throw new RuntimeException(
-                        'Een geregistreerde correctie-identiteit komt dubbel voor.'
+                        __('Een geregistreerde correctie-identiteit komt dubbel voor.')
                     );
                 }
 
@@ -148,7 +148,7 @@ class TimestampCorrectionRecoveryService
 
                     if ($log->status !== $expectedStatus) {
                         throw new RuntimeException(
-                            'Een correctielog heeft een onverwachte status.'
+                            __('Een correctielog heeft een onverwachte status.')
                         );
                     }
 
@@ -188,7 +188,7 @@ class TimestampCorrectionRecoveryService
             || $verifiedCount < 1
         ) {
             throw new RuntimeException(
-                'Niet alle geregistreerde timestamps konden worden geverifieerd.'
+                __('Niet alle geregistreerde timestamps konden worden geverifieerd.')
             );
         }
 
@@ -207,7 +207,7 @@ class TimestampCorrectionRecoveryService
     ): array {
         if ($batch->reversionAttempts()->exists()) {
             throw new RuntimeException(
-                'Een actieve uitvoeringsbatch bevat onverwachte herstelpogingen.'
+                __('Een actieve uitvoeringsbatch bevat onverwachte herstelpogingen.')
             );
         }
 
@@ -234,7 +234,7 @@ class TimestampCorrectionRecoveryService
                 $batch->uuid,
                 $executionStart,
                 $this->buildRecoveryReason(
-                    'Alle oorspronkelijke timestamps zijn geverifieerd.',
+                    __('Alle oorspronkelijke timestamps zijn geverifieerd.'),
                     $operator,
                     $notes,
                 ),
@@ -268,7 +268,7 @@ class TimestampCorrectionRecoveryService
 
         if ($attempts->count() !== 1) {
             throw new RuntimeException(
-                'Er is geen unieke actieve herstelpoging gevonden.'
+                __('Er is geen unieke actieve herstelpoging gevonden.')
             );
         }
 
@@ -276,7 +276,7 @@ class TimestampCorrectionRecoveryService
 
         if ($attempt->started_at === null) {
             throw new RuntimeException(
-                'De startdatum van de herstelpoging ontbreekt.'
+                __('De startdatum van de herstelpoging ontbreekt.')
             );
         }
 
@@ -310,7 +310,7 @@ class TimestampCorrectionRecoveryService
                 $batch->uuid,
                 $reversionStart,
                 $this->buildRecoveryReason(
-                    'Alle gecorrigeerde timestamps zijn geverifieerd.',
+                    __('Alle gecorrigeerde timestamps zijn geverifieerd.'),
                     $operator,
                     $notes,
                 ),
@@ -329,7 +329,7 @@ class TimestampCorrectionRecoveryService
     ): bool {
         if (! Str::isUuid($uuid)) {
             throw new RuntimeException(
-                'De documentidentificatie is ongeldig.'
+                __('De documentidentificatie is ongeldig.')
             );
         }
 
@@ -349,7 +349,7 @@ class TimestampCorrectionRecoveryService
 
         if ($finalExists && $temporaryExists) {
             throw new RuntimeException(
-                'Zowel de tijdelijke als de definitieve documentmap bestaat. Handmatige controle is noodzakelijk.'
+                __('Zowel de tijdelijke als de definitieve documentmap bestaat. Handmatige controle is noodzakelijk.')
             );
         }
 
@@ -359,7 +359,7 @@ class TimestampCorrectionRecoveryService
 
         if (! $temporaryExists) {
             throw new RuntimeException(
-                'De tijdelijke en definitieve documenten ontbreken.'
+                __('De tijdelijke en definitieve documenten ontbreken.')
             );
         }
 
@@ -456,7 +456,7 @@ class TimestampCorrectionRecoveryService
             )
         ) {
             throw new RuntimeException(
-                'De voltooide herstelpogingen zijn inconsistent.'
+                __('De voltooide herstelpogingen zijn inconsistent.')
             );
         }
 
@@ -533,9 +533,16 @@ class TimestampCorrectionRecoveryService
         string $operator,
         string $notes,
     ): string {
-        return "Herstelcontrole: {$finding}\n"
-            ."Verantwoordelijke: {$operator}\n"
-            ."Toelichting: {$notes}";
+        return __(
+            'Herstelcontrole: :finding
+            Verantwoordelijke: :operator
+            Toelichting: :notes',
+            [
+                'finding' => $finding,
+                'operator' => $operator,
+                'notes' => $notes,
+            ],
+        );
     }
 
     /**
@@ -558,7 +565,7 @@ class TimestampCorrectionRecoveryService
             || mb_strlen($notes) > 9500
         ) {
             throw new RuntimeException(
-                'De gegevens voor de herstelcontrole zijn ongeldig.'
+                __('De gegevens voor de herstelcontrole zijn ongeldig.')
             );
         }
 
@@ -606,7 +613,7 @@ class TimestampCorrectionRecoveryService
                             TimestampCorrectionBatchStatus::Cancelled => $this->recoverCancellationDocuments($batch),
                             TimestampCorrectionBatchStatus::Reverted => $this->recoverReversionDocuments($batch),
                             default => throw new RuntimeException(
-                                'Voor deze batchstatus is geen herstelprocedure beschikbaar.'
+                                __('Voor deze batchstatus is geen herstelprocedure beschikbaar.')
                             ),
                         };
                     },

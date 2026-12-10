@@ -28,7 +28,7 @@ class TimestampCorrectionReversionDocumentService
     {
         if (! Str::isUuid($uuid)) {
             throw new RuntimeException(
-                'De herstelrapportage bevat een ongeldige UUID.'
+                __('De herstelrapportage bevat een ongeldige UUID.')
             );
         }
     }
@@ -37,7 +37,7 @@ class TimestampCorrectionReversionDocumentService
     {
         if (preg_match('/\A[a-f0-9]{64}\z/', $hash) !== 1) {
             throw new RuntimeException(
-                'De SHA256-hash van de herstelrapportage is ongeldig.'
+                __('De SHA256-hash van de herstelrapportage is ongeldig.')
             );
         }
     }
@@ -70,14 +70,14 @@ class TimestampCorrectionReversionDocumentService
 
             if (file_exists($path) || is_link($path)) {
                 throw new RuntimeException(
-                    'Er bestaat al een rapportmap voor deze herstelpoging.'
+                    __('Er bestaat al een rapportmap voor deze herstelpoging.')
                 );
             }
         }
 
         if (! mkdir($temporaryPath, 0700)) {
             throw new RuntimeException(
-                'De tijdelijke herstelrapportmap kon niet worden aangemaakt.'
+                __('De tijdelijke herstelrapportmap kon niet worden aangemaakt.')
             );
         }
 
@@ -115,7 +115,7 @@ class TimestampCorrectionReversionDocumentService
             || $batch->applied_count < 1
         ) {
             throw new RuntimeException(
-                'De herstelrapportage behoort niet tot een actieve herstelpoging.'
+                __('De herstelrapportage behoort niet tot een actieve herstelpoging.')
             );
         }
 
@@ -129,7 +129,7 @@ class TimestampCorrectionReversionDocumentService
             || ! is_string($backupHash)
         ) {
             throw new RuntimeException(
-                'De herstelrapportage bevat onvolledige startgegevens.'
+                __('De herstelrapportage bevat onvolledige startgegevens.')
             );
         }
 
@@ -152,7 +152,7 @@ class TimestampCorrectionReversionDocumentService
                 !== $batch->applied_count
         ) {
             throw new RuntimeException(
-                'Het aantal herstelde timestamps komt niet overeen met de batchtellers.'
+                __('Het aantal herstelde timestamps komt niet overeen met de batchtellers.')
             );
         }
 
@@ -195,7 +195,7 @@ class TimestampCorrectionReversionDocumentService
                 ) !== $timestamp['reverted_utc']
             ) {
                 throw new RuntimeException(
-                    'De herstelrapportage bevat een ongeldige timestamp.'
+                    __('De herstelrapportage bevat een ongeldige timestamp.')
                 );
             }
 
@@ -207,7 +207,7 @@ class TimestampCorrectionReversionDocumentService
 
             if (isset($identities[$identity])) {
                 throw new RuntimeException(
-                    'De herstelrapportage bevat een dubbele timestamp.'
+                    __('De herstelrapportage bevat een dubbele timestamp.')
                 );
             }
 
@@ -221,7 +221,7 @@ class TimestampCorrectionReversionDocumentService
             || ($reversions['reverted_record_count'] ?? null) !== count($records)
         ) {
             throw new RuntimeException(
-                'De herstelrapportage bevat afwijkende tabel- of recordtellers.'
+                __('De herstelrapportage bevat afwijkende tabel- of recordtellers.')
             );
         }
 
@@ -234,7 +234,7 @@ class TimestampCorrectionReversionDocumentService
             || $chronology['check_count'] < $chronology['checked_record_count']
         ) {
             throw new RuntimeException(
-                'De herstelrapportage bevat ongeldige chronologiegegevens.'
+                __('De herstelrapportage bevat ongeldige chronologiegegevens.')
             );
         }
 
@@ -254,7 +254,7 @@ class TimestampCorrectionReversionDocumentService
                 )
             ) {
                 throw new RuntimeException(
-                    'De herstelrapportage bevat een ontoelaatbare chronologische afwijking.'
+                    __('De herstelrapportage bevat een ontoelaatbare chronologische afwijking.')
                 );
             }
         }
@@ -300,62 +300,81 @@ class TimestampCorrectionReversionDocumentService
     private function buildTextDocument(array $document): string
     {
         $lines = [
-            'HERSTEL HISTORISCHE TIMESTAMPCORRECTIES',
+            __('HERSTEL HISTORISCHE TIMESTAMPCORRECTIES'),
             str_repeat('=', 48),
             '',
-            'Batch UUID: '.$document['batch_uuid'],
-            'Herstelpoging UUID: '.$document['attempt_uuid'],
-            'Databaseverbinding: '.$document['connection_name'],
-            'Database: '.$document['database_name'],
-            'Rapport SHA256: '.$document['report_sha256'],
-            'Goedkeuring SHA256: '.$document['approval_sha256'],
+            __('Batch UUID:').' '.$document['batch_uuid'],
+            __('Herstelpoging UUID:').' '.$document['attempt_uuid'],
+            __('Databaseverbinding:').' '.$document['connection_name'],
+            __('Database:').' '.$document['database_name'],
+            __('Rapport SHA256:').' '.$document['report_sha256'],
+            __('Goedkeuring SHA256:').' '.$document['approval_sha256'],
             '',
-            'Herstelbackup: '.$document['reversion_backup_identifier'],
-            'Herstelbackup SHA256: '.$document['reversion_backup_sha256'],
+            __('Herstelbackup:').' '.$document['reversion_backup_identifier'],
+            __('Herstelbackup SHA256:').' '.$document['reversion_backup_sha256'],
             '',
-            'Uitgevoerd door: '.$document['executed_by'],
-            'Gestart op (UTC): '.$document['started_at'],
-            'Geverifieerd op (UTC): '.$document['verified_at'],
-            'Opmerkingen: '.($document['reversion_notes'] ?? '-'),
+            __('Uitgevoerd door').': '.$document['executed_by'],
+            __('Gestart op (UTC):').' '.$document['started_at'],
+            __('Geverifieerd op (UTC):').' '.$document['verified_at'],
+            __('Opmerkingen:').' '.($document['reversion_notes'] ?? '-'),
             '',
-            'Oorspronkelijk toegepast: '.$document['applied_count'],
-            'Overgeslagen: '.$document['skipped_count'],
-            'Herstelde tabellen: '.$document['reverted_table_count'],
-            'Herstelde records: '.$document['reverted_record_count'],
-            'Herstelde timestamps: '.$document['reverted_timestamp_count'],
-            'Geverifieerde timestamps: '.$document['verified_timestamp_count'],
+            __('Oorspronkelijk toegepast:').' '.$document['applied_count'],
+            __('Overgeslagen:').' '.$document['skipped_count'],
+            __('Herstelde tabellen:').' '.$document['reverted_table_count'],
+            __('Herstelde records:').' '.$document['reverted_record_count'],
+            __('Herstelde timestamps:').' '.$document['reverted_timestamp_count'],
+            __('Geverifieerde timestamps:').' '.$document['verified_timestamp_count'],
             '',
-            'HERSTELDE TIMESTAMPS',
+            __('HERSTELDE TIMESTAMPS'),
             str_repeat('-', 48),
         ];
 
         foreach ($document['verified_timestamps'] as $timestamp) {
             $lines[] = '';
-            $lines[] = 'Tabel: '.$timestamp['table_name'];
-            $lines[] = 'Record: '.$this->fileService->encodeJson(
+            $lines[] = __('Tabel:').' '.$timestamp['table_name'];
+            $lines[] = __('Record:').' '.$this->fileService->encodeJson(
                 $timestamp['record_key'],
             );
-            $lines[] = 'Kolom: '.$timestamp['column_name'];
-            $lines[] = 'Hersteld (UTC): '.$timestamp['reverted_utc'];
-            $lines[] = 'Unix-timestamp: '.$timestamp['reverted_unix_timestamp'];
+            $lines[] = __('Kolom:').' '.$timestamp['column_name'];
+            $lines[] = __('Hersteld (UTC):').' '.$timestamp['reverted_utc'];
+            $lines[] = __('Unix-timestamp:').' '.$timestamp['reverted_unix_timestamp'];
             $lines[] = str_repeat('-', 48);
         }
 
         $lines[] = '';
-        $lines[] = 'CHRONOLOGIECONTROLE';
+        $lines[] = __('CHRONOLOGIECONTROLE');
         $lines[] = str_repeat('-', 48);
-        $lines[] = 'Gecontroleerde records: '
+        $lines[] = __('Gecontroleerde records:').' '
             .$document['chronology']['checked_record_count'];
-        $lines[] = 'Uitgevoerde controles: '
+        $lines[] = __('Uitgevoerde controles:').' '
             .$document['chronology']['check_count'];
 
+        $statusLabels = [
+            'valid' => __('Geldig'),
+            'not_applicable' => __('Niet van toepassing'),
+            'existing_violation' => __('Bestaande afwijking'),
+            'improved_violation' => __('Verbeterde afwijking'),
+            'resolved_violation' => __('Opgeloste afwijking'),
+        ];
+
         foreach ($document['chronology']['checks'] as $key => $check) {
-            $lines[] = $key.': '.$check['status'];
+            [$type, $identity] = explode(':', $key, 2);
+
+            $typeLabel = match ($type) {
+                'record' => __('Recordchronologie'),
+                'history' => __('Geschiedenischronologie'),
+                default => $type,
+            };
+
+            $statusLabel = $statusLabels[$check['status']]
+                ?? $check['status'];
+
+            $lines[] = $typeLabel.': '.$identity.': '.$statusLabel;
         }
 
         $lines[] = '';
-        $lines[] = 'Dit rapport bevat de geverifieerde herstelwaarden.';
-        $lines[] = 'Publicatie vindt uitsluitend plaats na bevestigde databasecommit.';
+        $lines[] = __('Dit rapport bevat de geverifieerde herstelwaarden.');
+        $lines[] = __('Publicatie vindt uitsluitend plaats na bevestigde databasecommit.');
 
         return implode("\n", $lines)."\n";
     }
@@ -462,7 +481,7 @@ class TimestampCorrectionReversionDocumentService
 
         if ($files === false) {
             throw new RuntimeException(
-                'De herstelrapportmap kon niet worden gelezen.'
+                __('De herstelrapportmap kon niet worden gelezen.')
             );
         }
 
@@ -480,7 +499,7 @@ class TimestampCorrectionReversionDocumentService
 
         if ($actualFiles !== $expectedFiles) {
             throw new RuntimeException(
-                'De herstelrapportmap bevat ontbrekende of onverwachte bestanden.'
+                __('De herstelrapportmap bevat ontbrekende of onverwachte bestanden.')
             );
         }
 
@@ -516,13 +535,13 @@ class TimestampCorrectionReversionDocumentService
 
         if ($content === false) {
             throw new RuntimeException(
-                'Het JSON-herstelrapport kon niet worden gelezen.'
+                __('Het JSON-herstelrapport kon niet worden gelezen.')
             );
         }
 
         if (! hash_equals($expectedHash, hash('sha256', $content))) {
             throw new RuntimeException(
-                'De SHA256-hash van het herstelrapport komt niet overeen.'
+                __('De SHA256-hash van het herstelrapport komt niet overeen.')
             );
         }
 
@@ -542,7 +561,7 @@ class TimestampCorrectionReversionDocumentService
             || ($document['attempt_uuid'] ?? null) !== $attemptUuid
         ) {
             throw new RuntimeException(
-                'Het herstelrapport bevat ongeldige documentmetadata.'
+                __('Het herstelrapport bevat ongeldige documentmetadata.')
             );
         }
 
@@ -556,7 +575,7 @@ class TimestampCorrectionReversionDocumentService
             || ! is_array($integrity['files'][self::TEXT_FILENAME])
         ) {
             throw new RuntimeException(
-                'Het herstelrapport bevat ongeldige integriteitsmetadata.'
+                __('Het herstelrapport bevat ongeldige integriteitsmetadata.')
             );
         }
 
@@ -571,7 +590,7 @@ class TimestampCorrectionReversionDocumentService
 
         if (! hash_equals($expectedHash, $metadata['sha256'])) {
             throw new RuntimeException(
-                'Het herstelrapport is tijdens de verificatie gewijzigd.'
+                __('Het herstelrapport is tijdens de verificatie gewijzigd.')
             );
         }
 
@@ -607,13 +626,13 @@ class TimestampCorrectionReversionDocumentService
 
         if (file_exists($finalPath) || is_link($finalPath)) {
             throw new RuntimeException(
-                'De definitieve herstelrapportmap bestaat al.'
+                __('De definitieve herstelrapportmap bestaat al.')
             );
         }
 
         if (! @rename($temporaryPath, $finalPath)) {
             throw new RuntimeException(
-                'De herstelrapporten konden niet worden gepubliceerd.'
+                __('De herstelrapporten konden niet worden gepubliceerd.')
             );
         }
 
@@ -731,7 +750,7 @@ class TimestampCorrectionReversionDocumentService
                 !== $batch->reverted_count + $batch->skipped_count
         ) {
             throw new RuntimeException(
-                'De voltooide herstelregistratie is inconsistent.'
+                __('De voltooide herstelregistratie is inconsistent.')
             );
         }
 
@@ -759,7 +778,7 @@ class TimestampCorrectionReversionDocumentService
                     !== (string) $batch->id
             ) {
                 throw new RuntimeException(
-                    'Een correctielog behoort niet tot de herstelbatch.'
+                    __('Een correctielog behoort niet tot de herstelbatch.')
                 );
             }
 
@@ -783,7 +802,7 @@ class TimestampCorrectionReversionDocumentService
                     !== $log->reverted_unix_timestamp
             ) {
                 throw new RuntimeException(
-                    'Een hersteld correctielog is inconsistent.'
+                    __('Een hersteld correctielog is inconsistent.')
                 );
             }
 
@@ -793,7 +812,7 @@ class TimestampCorrectionReversionDocumentService
 
             if (isset($timestamps[$identity])) {
                 throw new RuntimeException(
-                    'De herstelregistratie bevat een dubbele timestamp.'
+                    __('De herstelregistratie bevat een dubbele timestamp.')
                 );
             }
 
@@ -816,7 +835,7 @@ class TimestampCorrectionReversionDocumentService
             || $skippedCount !== $batch->skipped_count
         ) {
             throw new RuntimeException(
-                'De herstelde correctielogs komen niet overeen met de batchtellers.'
+                __('De herstelde correctielogs komen niet overeen met de batchtellers.')
             );
         }
 
@@ -861,7 +880,7 @@ class TimestampCorrectionReversionDocumentService
                 ->format('Y-m-d H:i:s')
         ) {
             throw new RuntimeException(
-                'Het verificatiemoment van het herstelrapport is ongeldig.'
+                __('Het verificatiemoment van het herstelrapport is ongeldig.')
             );
         }
 
@@ -881,7 +900,7 @@ class TimestampCorrectionReversionDocumentService
 
         if ($actualDocument !== $expectedDocument) {
             throw new RuntimeException(
-                'Het herstelrapport komt niet overeen met de geregistreerde herstelgegevens.'
+                __('Het herstelrapport komt niet overeen met de geregistreerde herstelgegevens.')
             );
         }
 

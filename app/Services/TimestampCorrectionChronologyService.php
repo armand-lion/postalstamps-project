@@ -39,7 +39,7 @@ class TimestampCorrectionChronologyService
             || ! $context->pdo->inTransaction()
         ) {
             throw new RuntimeException(
-                'Chronologiecontrole vereist een actieve UTC-transactie.'
+                __('Chronologiecontrole vereist een actieve UTC-transactie.')
             );
         }
 
@@ -51,7 +51,7 @@ class TimestampCorrectionChronologyService
 
         if ($session->timezone !== '+00:00') {
             throw new RuntimeException(
-                'De databasesessie gebruikt geen UTC.'
+                __('De databasesessie gebruikt geen UTC.')
             );
         }
 
@@ -63,7 +63,7 @@ class TimestampCorrectionChronologyService
 
         if (! in_array($lock->owned, [1, '1'], true)) {
             throw new RuntimeException(
-                'De exclusieve databasevergrendeling ontbreekt.'
+                __('De exclusieve databasevergrendeling ontbreekt.')
             );
         }
     }
@@ -88,7 +88,9 @@ class TimestampCorrectionChronologyService
             )
         ) {
             throw new RuntimeException(
-                "De tabel {$table} is niet geschikt voor chronologiecontrole."
+                __('De tabel :table is niet geschikt voor chronologiecontrole.', [
+                    'table' => $table,
+                ])
             );
         }
     }
@@ -131,7 +133,10 @@ class TimestampCorrectionChronologyService
 
         if ($record === null) {
             throw new RuntimeException(
-                "Het record {$table}, record {$id}, ontbreekt bij de chronologiecontrole."
+                __('Het record :table, record :id, ontbreekt bij de chronologiecontrole.', [
+                    'table' => $table,
+                    'id' => $id,
+                ])
             );
         }
 
@@ -152,7 +157,7 @@ class TimestampCorrectionChronologyService
 
             if ($record->{$foreignKey} === null) {
                 throw new RuntimeException(
-                    'Een geschiedenislog heeft geen bijbehorende batch.'
+                    __('Een geschiedenislog heeft geen bijbehorende batch.')
                 );
             }
 
@@ -192,7 +197,7 @@ class TimestampCorrectionChronologyService
     ): array {
         if ($proposals === []) {
             throw new RuntimeException(
-                'De chronologiecontrole bevat geen correctievoorstellen.'
+                __('De chronologiecontrole bevat geen correctievoorstellen.')
             );
         }
 
@@ -201,7 +206,7 @@ class TimestampCorrectionChronologyService
         foreach ($proposals as $proposal) {
             if (! $proposal instanceof TimestampCorrectionProposal) {
                 throw new RuntimeException(
-                    'De chronologiecontrole bevat een ongeldig correctievoorstel.'
+                    __('De chronologiecontrole bevat een ongeldig correctievoorstel.')
                 );
             }
 
@@ -303,13 +308,13 @@ class TimestampCorrectionChronologyService
                 || $item->originalUnixTimestamp === null
             ) {
                 throw new RuntimeException(
-                    'Een correctievoorstel is ongeschikt voor chronologiecontrole.'
+                    __('Een correctievoorstel is ongeschikt voor chronologiecontrole.')
                 );
             }
 
             if (isset($processed[$timestampKey])) {
                 throw new RuntimeException(
-                    'De chronologiecontrole bevat een dubbele timestamp.'
+                    __('De chronologiecontrole bevat een dubbele timestamp.')
                 );
             }
 
@@ -324,8 +329,8 @@ class TimestampCorrectionChronologyService
             if ($originalRecords[$key][$column] !== $expectedTimestamp) {
                 throw new RuntimeException(
                     $reversion
-                        ? 'De toegepaste timestamp wijkt af van het herstelvoorstel.'
-                        : 'De oorspronkelijke timestamp wijkt af van het correctievoorstel.'
+                        ? __('De toegepaste timestamp wijkt af van het herstelvoorstel.')
+                        : __('De oorspronkelijke timestamp wijkt af van het correctievoorstel.')
                 );
             }
 
@@ -382,7 +387,7 @@ class TimestampCorrectionChronologyService
 
             if (! isset($records[$batchKey])) {
                 throw new RuntimeException(
-                    'De bijbehorende geschiedenisbatch ontbreekt.'
+                    __('De bijbehorende geschiedenisbatch ontbreekt.')
                 );
             }
 
@@ -418,7 +423,7 @@ class TimestampCorrectionChronologyService
             !== array_keys($proposedChecks)
         ) {
             throw new RuntimeException(
-                'De chronologiecontroles komen niet overeen.'
+                __('De chronologiecontroles komen niet overeen.')
             );
         }
 
@@ -471,11 +476,10 @@ class TimestampCorrectionChronologyService
                 true,
             )) {
                 throw new RuntimeException(
-                    'De timestampcorrectie veroorzaakt een ontoelaatbare chronologische afwijking voor '
-                    .$result['table_name']
-                    .', record '
-                    .$result['record_id']
-                    .'.'
+                    __('De timestampcorrectie veroorzaakt een ontoelaatbare chronologische afwijking voor :table, record :id.', [
+                        'table' => $result['table_name'],
+                        'id' => $result['record_id'],
+                    ])
                 );
             }
         }
@@ -541,7 +545,7 @@ class TimestampCorrectionChronologyService
             !== $beforeCorrection['proposed_records']
         ) {
             throw new RuntimeException(
-                'De opgeslagen situatie wijkt af van de vooraf gecontroleerde chronologische situatie.'
+                __('De opgeslagen situatie wijkt af van de vooraf gecontroleerde chronologische situatie.')
             );
         }
 

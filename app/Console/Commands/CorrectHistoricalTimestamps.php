@@ -149,8 +149,10 @@ class CorrectHistoricalTimestamps extends Command
     {
         if (! array_key_exists($action, self::ACTION_OPTIONS)) {
             throw new InvalidArgumentException(
-                "Onbekende actie: {$action}. Toegestane acties: "
-                .implode(', ', array_keys(self::ACTION_OPTIONS)).'.'
+                __('Onbekende actie: :action. Toegestane acties: :actions.', [
+                    'action' => $action,
+                    'actions' => implode(', ', array_keys(self::ACTION_OPTIONS)),
+                ])
             );
         }
 
@@ -178,7 +180,9 @@ class CorrectHistoricalTimestamps extends Command
                 && $this->input->hasParameterOption('--'.$name, true)
             ) {
                 throw new InvalidArgumentException(
-                    "Optie --{$name} vereist een waarde."
+                    __('Optie --:name vereist een waarde.', [
+                        'name' => $name,
+                    ])
                 );
             }
 
@@ -189,13 +193,18 @@ class CorrectHistoricalTimestamps extends Command
                     true,
                 )) {
                     throw new InvalidArgumentException(
-                        "Optie --{$name} is niet toegestaan bij actie {$action}."
+                        __('Optie --:name is niet toegestaan bij actie :action.', [
+                            'name' => $name,
+                            'action' => $action,
+                        ])
                     );
                 }
 
                 if (! is_string($value) || trim($value) === '') {
                     throw new InvalidArgumentException(
-                        "Optie --{$name} mag niet leeg zijn."
+                        __('Optie --:name mag niet leeg zijn.', [
+                            'name' => $name,
+                        ])
                     );
                 }
 
@@ -208,7 +217,10 @@ class CorrectHistoricalTimestamps extends Command
         foreach (self::REQUIRED_OPTIONS[$action] as $name) {
             if ($options[$name] === null) {
                 throw new InvalidArgumentException(
-                    "Optie --{$name} is verplicht bij actie {$action}."
+                    __('Optie --:name is verplicht bij actie :action.', [
+                        'name' => $name,
+                        'action' => $action,
+                    ])
                 );
             }
         }
@@ -219,7 +231,9 @@ class CorrectHistoricalTimestamps extends Command
                 && ! Str::isUuid($options[$name])
             ) {
                 throw new InvalidArgumentException(
-                    "Optie --{$name} bevat geen geldige UUID."
+                    __('Optie --:name bevat geen geldige UUID.', [
+                        'name' => $name,
+                    ])
                 );
             }
         }
@@ -233,7 +247,9 @@ class CorrectHistoricalTimestamps extends Command
                 ) !== 1
             ) {
                 throw new InvalidArgumentException(
-                    "Optie --{$name} bevat geen geldige SHA256-hash."
+                    __('Optie --:name bevat geen geldige SHA256-hash.', [
+                        'name' => $name,
+                    ])
                 );
             }
         }
@@ -243,7 +259,7 @@ class CorrectHistoricalTimestamps extends Command
             && mb_strlen($options['operator']) > 255
         ) {
             throw new InvalidArgumentException(
-                'De operator mag maximaal 255 tekens bevatten.'
+                __('De operator mag maximaal 255 tekens bevatten.')
             );
         }
 
@@ -254,7 +270,9 @@ class CorrectHistoricalTimestamps extends Command
             && mb_strlen($options['notes']) > $maximumNotesLength
         ) {
             throw new InvalidArgumentException(
-                "De opmerkingen mogen maximaal {$maximumNotesLength} tekens bevatten."
+                __('De opmerkingen mogen maximaal :maximum tekens bevatten.', [
+                    'maximum' => $maximumNotesLength,
+                ])
             );
         }
 
@@ -268,7 +286,7 @@ class CorrectHistoricalTimestamps extends Command
             || ! array_key_exists($connectionName, $connections)
         ) {
             throw new InvalidArgumentException(
-                'De opgegeven databaseverbinding bestaat niet.'
+                __('De opgegeven databaseverbinding bestaat niet.')
             );
         }
 
@@ -283,7 +301,7 @@ class CorrectHistoricalTimestamps extends Command
             )
         ) {
             throw new InvalidArgumentException(
-                'De opgegeven historische brontijdzone is ongeldig.'
+                __('De opgegeven historische brontijdzone is ongeldig.')
             );
         }
 
@@ -292,7 +310,7 @@ class CorrectHistoricalTimestamps extends Command
             && ! $this->input->isInteractive()
         ) {
             throw new InvalidArgumentException(
-                'Deze actie vereist een interactieve bevestiging.'
+                __('Deze actie vereist een interactieve bevestiging.')
             );
         }
 
@@ -304,17 +322,18 @@ class CorrectHistoricalTimestamps extends Command
      */
     private function executeDryRun(array $options): int
     {
-        $this->info('Historische timestamps inventariseren');
+        $this->info(__('Historische timestamps inventariseren'));
 
-        $this->line("Databaseverbinding: {$options['connection']}");
+        $this->line(__('Databaseverbinding: :connection', [
+            'connection' => $options['connection'],
+        ]));
 
-        $this->line(
-            'Historische brontijdzone: '
-            .($options['source-timezone'] ?? 'Niet opgegeven')
-        );
+        $this->line(__('Historische brontijdzone: :timezone', [
+            'timezone' => $options['source-timezone'] ?? __('Niet opgegeven'),
+        ]));
 
         $this->comment(
-            'Deze inventarisatie wijzigt geen databasegegevens.'
+            __('Deze inventarisatie wijzigt geen databasegegevens.')
         );
 
         $this->newLine();
@@ -325,27 +344,30 @@ class CorrectHistoricalTimestamps extends Command
                 $options['source-timezone'],
             );
 
-        $this->info('Inventarisatie succesvol afgerond.');
+        $this->info(__('Inventarisatie succesvol afgerond.'));
 
         $this->newLine();
 
         $this->table(
-            ['Onderdeel', 'Resultaat'],
             [
-                ['Rapport-UUID', $result['report_identifier']],
-                ['SHA256', $result['report_sha256']],
-                ['Rapportlocatie', $result['report_path']],
-                ['Geïnventariseerde timestamps', $result['inventory_count']],
+                __('Onderdeel'),
+                __('Resultaat'),
+            ],
+            [
+                [__('Rapport-UUID'), $result['report_identifier']],
+                [__('SHA256'), $result['report_sha256']],
+                [__('Rapportlocatie'), $result['report_path']],
+                [__('Geïnventariseerde timestamps'), $result['inventory_count']],
             ],
         );
 
         $classificationLabels = [
-            'correction_required' => 'Correctie noodzakelijk',
-            'already_correct' => 'Reeds correct',
-            'uncertain' => 'Onzeker',
-            'ambiguous' => 'Dubbelzinnig',
-            'excluded' => 'Uitgesloten',
-            'empty' => 'Leeg',
+            'correction_required' => __('Correctie noodzakelijk'),
+            'already_correct' => __('Reeds correct'),
+            'uncertain' => __('Onzeker'),
+            'ambiguous' => __('Dubbelzinnig'),
+            'excluded' => __('Uitgesloten'),
+            'empty' => __('Leeg'),
         ];
 
         $rows = [];
@@ -360,7 +382,10 @@ class CorrectHistoricalTimestamps extends Command
         $this->newLine();
 
         $this->table(
-            ['Classificatie', 'Aantal'],
+            [
+                __('Classificatie'),
+                __('Aantal'),
+            ],
             $rows,
         );
 
@@ -370,16 +395,16 @@ class CorrectHistoricalTimestamps extends Command
             ($result['classification_counts']['correction_required'] ?? 0) === 0
         ) {
             $this->info(
-                'Er zijn geen bewezen noodzakelijke correcties gevonden.'
+                __('Er zijn geen bewezen noodzakelijke correcties gevonden.')
             );
         } else {
             $this->warn(
-                'Correctievoorstellen moeten afzonderlijk worden geregistreerd en goedgekeurd.'
+                __('Correctievoorstellen moeten afzonderlijk worden geregistreerd en goedgekeurd.')
             );
         }
 
         $this->comment(
-            'Er zijn geen timestampcorrecties uitgevoerd.'
+            __('Er zijn geen timestampcorrecties uitgevoerd.')
         );
 
         return self::SUCCESS;
@@ -409,7 +434,7 @@ class CorrectHistoricalTimestamps extends Command
 
                     if (isset($proposals[$identityHash])) {
                         throw new RuntimeException(
-                            'Het rapport bevat een dubbele correctie-identiteit.'
+                            __('Het rapport bevat een dubbele correctie-identiteit.')
                         );
                     }
 
@@ -422,7 +447,7 @@ class CorrectHistoricalTimestamps extends Command
             !== $options['connection']
         ) {
             throw new RuntimeException(
-                'De databaseverbinding komt niet overeen met het rapport.'
+                __('De databaseverbinding komt niet overeen met het rapport.')
             );
         }
 
@@ -440,7 +465,9 @@ class CorrectHistoricalTimestamps extends Command
         }
 
         throw new RuntimeException(
-            "Tabel {$table} behoort niet tot een toegestane categorie."
+            __('Tabel :table behoort niet tot een toegestane categorie.', [
+                'table' => $table,
+            ])
         );
     }
 
@@ -464,12 +491,12 @@ class CorrectHistoricalTimestamps extends Command
 
         $this->table(
             [
-                'Tabel',
-                'Record-ID',
-                'Kolom',
-                'Oorspronkelijk UTC',
-                'Voorgesteld UTC',
-                'Verschil (sec.)',
+                __('Tabel'),
+                __('Record-ID'),
+                __('Kolom'),
+                __('Oorspronkelijk UTC'),
+                __('Voorgesteld UTC'),
+                __('Verschil (sec.)'),
             ],
             $rows,
         );
@@ -486,23 +513,23 @@ class CorrectHistoricalTimestamps extends Command
         }
 
         $method = $this->choice(
-            'Hoe wil je correctievoorstellen selecteren?',
+            __('Hoe wil je correctievoorstellen selecteren?'),
             [
-                'Annuleren',
-                'Individueel',
-                'Per record',
-                'Per tabel',
-                'Per categorie',
-                'Alles',
+                __('Annuleren'),
+                __('Individueel'),
+                __('Per record'),
+                __('Per tabel'),
+                __('Per categorie'),
+                __('Alles'),
             ],
             0,
         );
 
-        if ($method === 'Annuleren') {
+        if ($method === __('Annuleren')) {
             return [];
         }
 
-        if ($method === 'Alles') {
+        if ($method === __('Alles')) {
             return $proposals;
         }
 
@@ -514,19 +541,27 @@ class CorrectHistoricalTimestamps extends Command
             $column = $proposal['column_name'];
 
             $label = match ($method) {
-                'Individueel' => sprintf(
-                    '%s | ID %s | %s | %s -> %s',
-                    $table,
-                    $recordId,
-                    $column,
-                    $proposal['original_utc'],
-                    $proposal['proposed_utc'],
+                __('Individueel') => __(
+                    ':table | ID :record_id | :column | :original -> :proposed',
+                    [
+                        'table' => $table,
+                        'record_id' => $recordId,
+                        'column' => $column,
+                        'original' => $proposal['original_utc'],
+                        'proposed' => $proposal['proposed_utc'],
+                    ]
                 ),
-                'Per record' => "{$table} | ID {$recordId}",
-                'Per tabel' => $table,
-                'Per categorie' => $this->resolveTableCategory($table),
+                __('Per record') => __(
+                    ':table | ID :record_id',
+                    [
+                        'table' => $table,
+                        'record_id' => $recordId,
+                    ]
+                ),
+                __('Per tabel') => $table,
+                __('Per categorie') => $this->resolveTableCategory($table),
                 default => throw new RuntimeException(
-                    'Onbekende selectiemethode.'
+                    __('Onbekende selectiemethode.')
                 ),
             };
 
@@ -539,14 +574,17 @@ class CorrectHistoricalTimestamps extends Command
         $choiceGroups = [];
 
         foreach ($groups as $label => $hashes) {
-            $choice = $label.' ('.count($hashes).' voorstellen)';
+            $choice = __(':label (:count voorstellen)', [
+                'label' => $label,
+                'count' => count($hashes),
+            ]);
 
             $choices[] = $choice;
             $choiceGroups[$choice] = $hashes;
         }
 
         $selectedChoices = $this->choice(
-            'Selecteer een of meerdere opties (komma-gescheiden)',
+            __('Selecteer een of meerdere opties (komma-gescheiden)'),
             $choices,
             null,
             null,
@@ -558,7 +596,7 @@ class CorrectHistoricalTimestamps extends Command
         foreach ((array) $selectedChoices as $choice) {
             if (! isset($choiceGroups[$choice])) {
                 throw new RuntimeException(
-                    'De selectie bevat een onbekende optie.'
+                    __('De selectie bevat een onbekende optie.')
                 );
             }
 
@@ -575,64 +613,75 @@ class CorrectHistoricalTimestamps extends Command
      */
     private function executeRegistration(array $options): int
     {
-        $this->info('Historische timestampcorrecties registreren');
+        $this->info(__('Historische timestampcorrecties registreren'));
 
-        $this->line("Databaseverbinding: {$options['connection']}");
-        $this->line("Rapport-UUID: {$options['report']}");
-        $this->line("Rapport-SHA256: {$options['report-sha256']}");
-        $this->line("Verantwoordelijke: {$options['operator']}");
+        $this->line(__('Databaseverbinding: :connection', [
+            'connection' => $options['connection'],
+        ]));
+
+        $this->line(__('Rapport-UUID: :report', [
+            'report' => $options['report'],
+        ]));
+
+        $this->line(__('Rapport-SHA256: :hash', [
+            'hash' => $options['report-sha256'],
+        ]));
+
+        $this->line(__('Verantwoordelijke: :operator', [
+            'operator' => $options['operator'],
+        ]));
 
         $this->newLine();
 
         $proposals = $this->collectCorrectionProposals($options);
 
-        $this->info('Rapportintegriteit succesvol gecontroleerd.');
+        $this->info(__('Rapportintegriteit succesvol gecontroleerd.'));
 
         if ($proposals === []) {
             $this->info(
-                'Er zijn geen bewezen noodzakelijke correctievoorstellen.'
+                __('Er zijn geen bewezen noodzakelijke correctievoorstellen.')
             );
 
             $this->comment(
-                'Er is geen correctiebatch aangemaakt.'
+                __('Er is geen correctiebatch aangemaakt.')
             );
 
             return self::SUCCESS;
         }
 
-        $this->line(
-            'Beschikbare correctievoorstellen: '.count($proposals)
-        );
+        $this->line(__('Beschikbare correctievoorstellen: :count', [
+            'count' => count($proposals),
+        ]));
 
         $this->newLine();
 
         $selected = $this->selectCorrectionProposals($proposals);
 
         if ($selected === []) {
-            $this->comment('Registratie geannuleerd.');
+            $this->comment(__('Registratie geannuleerd.'));
 
             return self::SUCCESS;
         }
 
         $this->newLine();
 
-        $this->info('Geselecteerde correctievoorstellen');
+        $this->info(__('Geselecteerde correctievoorstellen'));
 
         $this->displayCorrectionProposals($selected);
 
-        $this->line(
-            'Aantal geselecteerde voorstellen: '.count($selected)
-        );
+        $this->line(__('Aantal geselecteerde voorstellen: :count', [
+            'count' => count($selected),
+        ]));
 
         $this->warn(
-            'De voorstellen worden geregistreerd, maar nog niet uitgevoerd.'
+            __('De voorstellen worden geregistreerd, maar nog niet uitgevoerd.')
         );
 
         if (! $this->confirm(
-            'Wil je deze correctievoorstellen registreren?',
+            __('Wil je deze correctievoorstellen registreren?'),
             false,
         )) {
-            $this->comment('Registratie geannuleerd.');
+            $this->comment(__('Registratie geannuleerd.'));
 
             return self::SUCCESS;
         }
@@ -648,19 +697,22 @@ class CorrectHistoricalTimestamps extends Command
 
         $this->newLine();
 
-        $this->info('Correctievoorstellen succesvol geregistreerd.');
+        $this->info(__('Correctievoorstellen succesvol geregistreerd.'));
 
         $this->table(
-            ['Onderdeel', 'Resultaat'],
             [
-                ['Batch-UUID', $result['batch_uuid']],
-                ['Status', $result['status']],
-                ['Geregistreerde voorstellen', $result['registered_count']],
+                __('Onderdeel'),
+                __('Resultaat'),
+            ],
+            [
+                [__('Batch-UUID'), $result['batch_uuid']],
+                [__('Status'), __($result['status'])],
+                [__('Geregistreerde voorstellen'), $result['registered_count']],
             ],
         );
 
         $this->comment(
-            'De correctiebatch moet nog afzonderlijk worden goedgekeurd.'
+            __('De correctiebatch moet nog afzonderlijk worden goedgekeurd.')
         );
 
         return self::SUCCESS;
@@ -679,7 +731,7 @@ class CorrectHistoricalTimestamps extends Command
 
         if ($batch === null) {
             throw new RuntimeException(
-                'De opgegeven correctiebatch is niet gevonden.'
+                __('De opgegeven correctiebatch is niet gevonden.')
             );
         }
 
@@ -688,7 +740,7 @@ class CorrectHistoricalTimestamps extends Command
             || $batch->database_name !== $connection->getDatabaseName()
         ) {
             throw new RuntimeException(
-                'De correctiebatch behoort tot een andere databaseomgeving.'
+                __('De correctiebatch behoort tot een andere databaseomgeving.')
             );
         }
 
@@ -699,18 +751,21 @@ class CorrectHistoricalTimestamps extends Command
         TimestampCorrectionBatch $batch,
     ): void {
         $this->table(
-            ['Onderdeel', 'Resultaat'],
             [
-                ['Batch-UUID', $batch->uuid],
-                ['Databaseverbinding', $batch->connection_name],
-                ['Database', $batch->database_name],
-                ['Status', $batch->status->value],
-                ['Rapport-UUID', $batch->report_identifier],
-                ['Geregistreerd', $batch->selected_count],
-                ['Goedgekeurd', $batch->approved_count],
-                ['Overgeslagen', $batch->skipped_count],
-                ['Uitgevoerd', $batch->applied_count],
-                ['Hersteld', $batch->reverted_count],
+                __('Onderdeel'),
+                __('Resultaat'),
+            ],
+            [
+                [__('Batch-UUID'), $batch->uuid],
+                [__('Databaseverbinding'), $batch->connection_name],
+                [__('Database'), $batch->database_name],
+                [__('Status'), __($batch->status->value)],
+                [__('Rapport-UUID'), $batch->report_identifier],
+                [__('Geregistreerd'), $batch->selected_count],
+                [__('Goedgekeurd'), $batch->approved_count],
+                [__('Overgeslagen'), $batch->skipped_count],
+                [__('Uitgevoerd'), $batch->applied_count],
+                [__('Hersteld'), $batch->reverted_count],
             ],
         );
     }
@@ -735,7 +790,7 @@ class CorrectHistoricalTimestamps extends Command
 
         if ($logs->count() !== $batch->selected_count) {
             throw new RuntimeException(
-                'Het aantal geregistreerde correctievoorstellen is inconsistent.'
+                __('Het aantal geregistreerde correctievoorstellen is inconsistent.')
             );
         }
 
@@ -749,13 +804,13 @@ class CorrectHistoricalTimestamps extends Command
                 || isset($registered[$identityHash])
             ) {
                 throw new RuntimeException(
-                    'Een geregistreerd correctievoorstel ontbreekt of komt dubbel voor.'
+                    __('Een geregistreerd correctievoorstel ontbreekt of komt dubbel voor.')
                 );
             }
 
             if ($log->status->value !== 'pending') {
                 throw new RuntimeException(
-                    'Een geregistreerd correctievoorstel heeft een ongeldige status.'
+                    __('Een geregistreerd correctievoorstel heeft een ongeldige status.')
                 );
             }
 
@@ -764,7 +819,7 @@ class CorrectHistoricalTimestamps extends Command
                 !== $proposals[$identityHash]['proposal_sha256']
             ) {
                 throw new RuntimeException(
-                    'De geregistreerde voorstelhash wijkt af van het rapport.'
+                    __('De geregistreerde voorstelhash wijkt af van het rapport.')
                 );
             }
 
@@ -779,20 +834,25 @@ class CorrectHistoricalTimestamps extends Command
      */
     private function executeApproval(array $options): int
     {
-        $this->info('Historische timestampcorrecties goedkeuren');
+        $this->info(__('Historische timestampcorrecties goedkeuren'));
 
         $batch = $this->findCorrectionBatch($options);
 
         if ($batch->status !== TimestampCorrectionBatchStatus::Pending) {
             throw new RuntimeException(
-                'Alleen geregistreerde correctiebatches mogen worden goedgekeurd.'
+                __('Alleen geregistreerde correctiebatches mogen worden goedgekeurd.')
             );
         }
 
         $this->displayBatchInformation($batch);
 
-        $this->line("Verantwoordelijke: {$options['operator']}");
-        $this->line('Opmerkingen: '.($options['notes'] ?? 'Geen'));
+        $this->line(__('Verantwoordelijke: :operator', [
+            'operator' => $options['operator'],
+        ]));
+
+        $this->line(__('Opmerkingen: :notes', [
+            'notes' => $options['notes'] ?? __('Geen'),
+        ]));
 
         $this->newLine();
 
@@ -800,21 +860,21 @@ class CorrectHistoricalTimestamps extends Command
 
         if ($proposals === []) {
             throw new RuntimeException(
-                'De correctiebatch bevat geen geregistreerde voorstellen.'
+                __('De correctiebatch bevat geen geregistreerde voorstellen.')
             );
         }
 
         $selected = $this->selectCorrectionProposals($proposals);
 
         if ($selected === []) {
-            $this->comment('Goedkeuring geannuleerd.');
+            $this->comment(__('Goedkeuring geannuleerd.'));
 
             return self::SUCCESS;
         }
 
         $this->newLine();
 
-        $this->info('Goed te keuren correctievoorstellen');
+        $this->info(__('Goed te keuren correctievoorstellen'));
 
         $this->displayCorrectionProposals($selected);
 
@@ -823,28 +883,28 @@ class CorrectHistoricalTimestamps extends Command
         if ($skipped !== []) {
             $this->newLine();
 
-            $this->warn('Over te slaan correctievoorstellen');
+            $this->warn(__('Over te slaan correctievoorstellen'));
 
             $this->displayCorrectionProposals($skipped);
         }
 
-        $this->line(
-            'Goed te keuren voorstellen: '.count($selected)
-        );
+        $this->line(__('Goed te keuren voorstellen: :count', [
+            'count' => count($selected),
+        ]));
 
-        $this->line(
-            'Over te slaan voorstellen: '.count($skipped)
-        );
+        $this->line(__('Over te slaan voorstellen: :count', [
+            'count' => count($skipped),
+        ]));
 
         $this->warn(
-            'Niet-geselecteerde voorstellen worden definitief overgeslagen binnen deze batch.'
+            __('Niet-geselecteerde voorstellen worden definitief overgeslagen binnen deze batch.')
         );
 
         if (! $this->confirm(
-            'Wil je deze correctievoorstellen goedkeuren?',
+            __('Wil je deze correctievoorstellen goedkeuren?'),
             false,
         )) {
-            $this->comment('Goedkeuring geannuleerd.');
+            $this->comment(__('Goedkeuring geannuleerd.'));
 
             return self::SUCCESS;
         }
@@ -860,22 +920,25 @@ class CorrectHistoricalTimestamps extends Command
 
         $this->newLine();
 
-        $this->info('Correctiebatch succesvol goedgekeurd.');
+        $this->info(__('Correctiebatch succesvol goedgekeurd.'));
 
         $this->table(
-            ['Onderdeel', 'Resultaat'],
             [
-                ['Batch-UUID', $result['batch_uuid']],
-                ['Status', $result['status']],
-                ['Goedgekeurd', $result['approved_count']],
-                ['Overgeslagen', $result['skipped_count']],
-                ['Goedkeuringshash', $result['approval_sha256']],
-                ['Documentlocatie', $result['approval_path']],
+                __('Onderdeel'),
+                __('Resultaat'),
+            ],
+            [
+                [__('Batch-UUID'), $result['batch_uuid']],
+                [__('Status'), __($result['status'])],
+                [__('Goedgekeurd'), $result['approved_count']],
+                [__('Overgeslagen'), $result['skipped_count']],
+                [__('Goedkeuringshash'), $result['approval_sha256']],
+                [__('Documentlocatie'), $result['approval_path']],
             ],
         );
 
         $this->comment(
-            'Er zijn nog geen timestampcorrecties uitgevoerd.'
+            __('Er zijn nog geen timestampcorrecties uitgevoerd.')
         );
 
         return self::SUCCESS;
@@ -886,7 +949,7 @@ class CorrectHistoricalTimestamps extends Command
      */
     private function executeCancellation(array $options): int
     {
-        $this->info('Correctiebatch annuleren');
+        $this->info(__('Correctiebatch annuleren'));
 
         $batch = $this->findCorrectionBatch($options);
 
@@ -899,26 +962,31 @@ class CorrectHistoricalTimestamps extends Command
             true,
         )) {
             throw new RuntimeException(
-                'Alleen geregistreerde of goedgekeurde correctiebatches mogen worden geannuleerd.'
+                __('Alleen geregistreerde of goedgekeurde correctiebatches mogen worden geannuleerd.')
             );
         }
 
         $this->displayBatchInformation($batch);
 
-        $this->line("Verantwoordelijke: {$options['operator']}");
-        $this->line("Reden: {$options['notes']}");
+        $this->line(__('Verantwoordelijke: :operator', [
+            'operator' => $options['operator'],
+        ]));
+
+        $this->line(__('Reden: :notes', [
+            'notes' => $options['notes'],
+        ]));
 
         $this->newLine();
 
         $this->warn(
-            'Een geannuleerde correctiebatch kan niet opnieuw worden geactiveerd.'
+            __('Een geannuleerde correctiebatch kan niet opnieuw worden geactiveerd.')
         );
 
         if (! $this->confirm(
-            'Wil je deze correctiebatch definitief annuleren?',
+            __('Wil je deze correctiebatch definitief annuleren?'),
             false,
         )) {
-            $this->comment('Annulering afgebroken.');
+            $this->comment(__('Annulering afgebroken.'));
 
             return self::SUCCESS;
         }
@@ -933,23 +1001,26 @@ class CorrectHistoricalTimestamps extends Command
 
         $this->newLine();
 
-        $this->info('Correctiebatch succesvol geannuleerd.');
+        $this->info(__('Correctiebatch succesvol geannuleerd.'));
 
         $this->table(
-            ['Onderdeel', 'Resultaat'],
             [
-                ['Batch-UUID', $result['batch_uuid']],
-                ['Vorige status', $result['previous_status']],
-                ['Huidige status', $result['status']],
-                ['Geannuleerd door', $result['cancelled_by']],
-                ['Geannuleerd op (UTC)', $result['cancelled_at']],
-                ['Annuleringshash', $result['cancellation_sha256']],
-                ['Documentlocatie', $result['cancellation_path']],
+                __('Onderdeel'),
+                __('Resultaat'),
+            ],
+            [
+                [__('Batch-UUID'), $result['batch_uuid']],
+                [__('Vorige status'), __($result['previous_status'])],
+                [__('Huidige status'), __($result['status'])],
+                [__('Geannuleerd door'), $result['cancelled_by']],
+                [__('Geannuleerd op (UTC)'), $result['cancelled_at']],
+                [__('Annuleringshash'), $result['cancellation_sha256']],
+                [__('Documentlocatie'), $result['cancellation_path']],
             ],
         );
 
         $this->comment(
-            'Er zijn geen historische timestamps gewijzigd.'
+            __('Er zijn geen historische timestamps gewijzigd.')
         );
 
         return self::SUCCESS;
@@ -966,12 +1037,12 @@ class CorrectHistoricalTimestamps extends Command
         }
 
         $confirmation = $this->ask(
-            'Voer ter bevestiging de volledige batch-UUID in'
+            __('Voer ter bevestiging de volledige batch-UUID in')
         );
 
         if ($confirmation !== $batch->uuid) {
             $this->warn(
-                'De ingevoerde batch-UUID komt niet overeen.'
+                __('De ingevoerde batch-UUID komt niet overeen.')
             );
 
             return false;
@@ -986,12 +1057,15 @@ class CorrectHistoricalTimestamps extends Command
     private function displayBackupInformation(array $options): void
     {
         $this->table(
-            ['Onderdeel', 'Resultaat'],
             [
-                ['Back-up-UUID', $options['backup']],
-                ['Back-up-SHA256', $options['backup-sha256']],
-                ['Verantwoordelijke', $options['operator']],
-                ['Opmerkingen', $options['notes'] ?? 'Geen'],
+                __('Onderdeel'),
+                __('Resultaat'),
+            ],
+            [
+                [__('Back-up-UUID'), $options['backup']],
+                [__('Back-up-SHA256'), $options['backup-sha256']],
+                [__('Verantwoordelijke'), $options['operator']],
+                [__('Opmerkingen'), $options['notes'] ?? __('Geen')],
             ],
         );
     }
@@ -999,19 +1073,19 @@ class CorrectHistoricalTimestamps extends Command
     private function displayCriticalActionWarning(): void
     {
         $this->warn(
-            'Deze actie wijzigt daadwerkelijk historische timestamps.'
+            __('Deze actie wijzigt daadwerkelijk historische timestamps.')
         );
 
         $this->warn(
-            'Alle andere processen die naar de database schrijven moeten zijn gestopt.'
+            __('Alle andere processen die naar de database schrijven moeten zijn gestopt.')
         );
 
         $this->warn(
-            'Een actuele back-up met succesvolle herstelverificatie is verplicht.'
+            __('Een actuele back-up met succesvolle herstelverificatie is verplicht.')
         );
 
         $this->warn(
-            'Bij een onzeker transactieresultaat mag deze actie niet opnieuw worden uitgevoerd.'
+            __('Bij een onzeker transactieresultaat mag deze actie niet opnieuw worden uitgevoerd.')
         );
     }
 
@@ -1020,13 +1094,13 @@ class CorrectHistoricalTimestamps extends Command
      */
     private function executeCorrection(array $options): int
     {
-        $this->info('Historische timestampcorrecties uitvoeren');
+        $this->info(__('Historische timestampcorrecties uitvoeren'));
 
         $batch = $this->findCorrectionBatch($options);
 
         if ($batch->status !== TimestampCorrectionBatchStatus::Approved) {
             throw new RuntimeException(
-                'Alleen goedgekeurde correctiebatches mogen worden uitgevoerd.'
+                __('Alleen goedgekeurde correctiebatches mogen worden uitgevoerd.')
             );
         }
 
@@ -1038,9 +1112,9 @@ class CorrectHistoricalTimestamps extends Command
 
         if (! $this->confirmCriticalAction(
             $batch,
-            'Zijn alle andere schrijfprocessen gestopt en wil je deze correcties uitvoeren?',
+            __('Zijn alle andere schrijfprocessen gestopt en wil je deze correcties uitvoeren?'),
         )) {
-            $this->comment('Uitvoering geannuleerd.');
+            $this->comment(__('Uitvoering geannuleerd.'));
 
             return self::SUCCESS;
         }
@@ -1057,21 +1131,24 @@ class CorrectHistoricalTimestamps extends Command
 
         $this->newLine();
 
-        $this->info('Timestampcorrecties succesvol uitgevoerd.');
+        $this->info(__('Timestampcorrecties succesvol uitgevoerd.'));
 
         $this->table(
-            ['Onderdeel', 'Resultaat'],
             [
-                ['Batch-UUID', $result['batch_uuid']],
-                ['Status', $result['status']],
-                ['Uitgevoerde correcties', $result['applied_count']],
-                ['Overgeslagen', $result['skipped_count']],
-                ['Gewijzigde tabellen', $result['corrected_table_count']],
-                ['Gewijzigde records', $result['corrected_record_count']],
-                ['Gewijzigde timestamps', $result['corrected_timestamp_count']],
-                ['Geverifieerde timestamps', $result['verified_timestamp_count']],
-                ['Chronologiecontroles', $result['chronology']['check_count']],
-                ['Voltooid op (UTC)', $result['execution_completed_at']],
+                __('Onderdeel'),
+                __('Resultaat'),
+            ],
+            [
+                [__('Batch-UUID'), $result['batch_uuid']],
+                [__('Status'), __($result['status'])],
+                [__('Uitgevoerde correcties'), $result['applied_count']],
+                [__('Overgeslagen'), $result['skipped_count']],
+                [__('Gewijzigde tabellen'), $result['corrected_table_count']],
+                [__('Gewijzigde records'), $result['corrected_record_count']],
+                [__('Gewijzigde timestamps'), $result['corrected_timestamp_count']],
+                [__('Geverifieerde timestamps'), $result['verified_timestamp_count']],
+                [__('Chronologiecontroles'), $result['chronology']['check_count']],
+                [__('Voltooid op (UTC)'), $result['execution_completed_at']],
             ],
         );
 
@@ -1083,13 +1160,13 @@ class CorrectHistoricalTimestamps extends Command
      */
     private function executeReversion(array $options): int
     {
-        $this->info('Uitgevoerde timestampcorrecties herstellen');
+        $this->info(__('Uitgevoerde timestampcorrecties herstellen'));
 
         $batch = $this->findCorrectionBatch($options);
 
         if ($batch->status !== TimestampCorrectionBatchStatus::Applied) {
             throw new RuntimeException(
-                'Alleen uitgevoerde correctiebatches mogen worden hersteld.'
+                __('Alleen uitgevoerde correctiebatches mogen worden hersteld.')
             );
         }
 
@@ -1100,18 +1177,18 @@ class CorrectHistoricalTimestamps extends Command
         $this->displayCriticalActionWarning();
 
         $this->warn(
-            'Voor herstel is een nieuwe, afzonderlijke back-up verplicht.'
+            __('Voor herstel is een nieuwe, afzonderlijke back-up verplicht.')
         );
 
         $this->warn(
-            'Alle uitgevoerde correcties binnen deze batch worden teruggedraaid.'
+            __('Alle uitgevoerde correcties binnen deze batch worden teruggedraaid.')
         );
 
         if (! $this->confirmCriticalAction(
             $batch,
-            'Zijn alle andere schrijfprocessen gestopt en wil je deze correcties herstellen?',
+            __('Zijn alle andere schrijfprocessen gestopt en wil je deze correcties herstellen?'),
         )) {
-            $this->comment('Herstel geannuleerd.');
+            $this->comment(__('Herstel geannuleerd.'));
 
             return self::SUCCESS;
         }
@@ -1128,26 +1205,29 @@ class CorrectHistoricalTimestamps extends Command
 
         $this->newLine();
 
-        $this->info('Timestampcorrecties succesvol hersteld.');
+        $this->info(__('Timestampcorrecties succesvol hersteld.'));
 
         $this->table(
-            ['Onderdeel', 'Resultaat'],
             [
-                ['Batch-UUID', $result['batch_uuid']],
-                ['Herstelpoging-UUID', $result['attempt_uuid']],
-                ['Batchstatus', $result['status']],
-                ['Herstelstatus', $result['attempt_status']],
-                ['Oorspronkelijk uitgevoerd', $result['applied_count']],
-                ['Herstelde correcties', $result['reverted_count']],
-                ['Overgeslagen', $result['skipped_count']],
-                ['Herstelde tabellen', $result['reverted_table_count']],
-                ['Herstelde records', $result['reverted_record_count']],
-                ['Herstelde timestamps', $result['reverted_timestamp_count']],
-                ['Geverifieerde timestamps', $result['verified_timestamp_count']],
-                ['Chronologiecontroles', $result['chronology']['check_count']],
-                ['Hersteld op (UTC)', $result['reverted_at']],
-                ['Herstelrapport-SHA256', $result['report_sha256']],
-                ['Rapportlocatie', $result['report_path']],
+                __('Onderdeel'),
+                __('Resultaat'),
+            ],
+            [
+                [__('Batch-UUID'), $result['batch_uuid']],
+                [__('Herstelpoging-UUID'), $result['attempt_uuid']],
+                [__('Batchstatus'), __($result['status'])],
+                [__('Herstelstatus'), __($result['attempt_status'])],
+                [__('Oorspronkelijk uitgevoerd'), $result['applied_count']],
+                [__('Herstelde correcties'), $result['reverted_count']],
+                [__('Overgeslagen'), $result['skipped_count']],
+                [__('Herstelde tabellen'), $result['reverted_table_count']],
+                [__('Herstelde records'), $result['reverted_record_count']],
+                [__('Herstelde timestamps'), $result['reverted_timestamp_count']],
+                [__('Geverifieerde timestamps'), $result['verified_timestamp_count']],
+                [__('Chronologiecontroles'), $result['chronology']['check_count']],
+                [__('Hersteld op (UTC)'), $result['reverted_at']],
+                [__('Herstelrapport-SHA256'), $result['report_sha256']],
+                [__('Rapportlocatie'), $result['report_path']],
             ],
         );
 
@@ -1175,7 +1255,7 @@ class CorrectHistoricalTimestamps extends Command
             true,
         )) {
             $this->error(
-                'Voor deze batchstatus is geen herstelprocedure beschikbaar.'
+                __('Voor deze batchstatus is geen herstelprocedure beschikbaar.')
             );
 
             return self::FAILURE;
@@ -1184,26 +1264,30 @@ class CorrectHistoricalTimestamps extends Command
         $this->newLine();
 
         $this->warn(
-            'Deze herstelcontrole voert geen historische timestampcorrecties uit.'
+            __('Deze herstelcontrole voert geen historische timestampcorrecties uit.')
         );
 
         $this->warn(
-            'Zorg dat alle andere schrijvende processen zijn gestopt.'
+            __('Zorg dat alle andere schrijvende processen zijn gestopt.')
         );
 
         $this->line(
-            'Verantwoordelijke: '.$options['operator']
+            __('Verantwoordelijke: :operator', [
+                'operator' => $options['operator'],
+            ])
         );
 
         $this->line(
-            'Toelichting: '.$options['notes']
+            __('Toelichting: :notes', [
+                'notes' => $options['notes'],
+            ])
         );
 
         if (! $this->confirmCriticalAction(
             $batch,
-            'Wil je deze herstelcontrole uitvoeren?',
+            __('Wil je deze herstelcontrole uitvoeren?'),
         )) {
-            $this->info('De herstelcontrole is geannuleerd.');
+            $this->info(__('De herstelcontrole is geannuleerd.'));
 
             return self::SUCCESS;
         }
@@ -1217,40 +1301,46 @@ class CorrectHistoricalTimestamps extends Command
             );
 
         $message = match ($result['recovery_action']) {
-            'execution_failure_registered' => 'De onderbroken correctie is als mislukt geregistreerd.',
-            'reversion_failure_registered' => 'De onderbroken herstelpoging is als mislukt geregistreerd.',
-            'approval_documents_published' => 'De goedkeuringsdocumenten zijn gepubliceerd.',
-            'cancellation_documents_published' => 'De annuleringsdocumenten zijn gepubliceerd.',
-            'reversion_documents_published' => 'De hersteldocumenten zijn gepubliceerd.',
-            'approval_documents_already_valid' => 'De goedkeuringsdocumenten zijn al geldig.',
-            'cancellation_documents_already_valid' => 'De annuleringsdocumenten zijn al geldig.',
-            'reversion_documents_already_valid' => 'De hersteldocumenten zijn al geldig.',
-            default => 'De herstelcontrole is voltooid.',
+            'execution_failure_registered' => __('De onderbroken correctie is als mislukt geregistreerd.'),
+            'reversion_failure_registered' => __('De onderbroken herstelpoging is als mislukt geregistreerd.'),
+            'approval_documents_published' => __('De goedkeuringsdocumenten zijn gepubliceerd.'),
+            'cancellation_documents_published' => __('De annuleringsdocumenten zijn gepubliceerd.'),
+            'reversion_documents_published' => __('De hersteldocumenten zijn gepubliceerd.'),
+            'approval_documents_already_valid' => __('De goedkeuringsdocumenten zijn al geldig.'),
+            'cancellation_documents_already_valid' => __('De annuleringsdocumenten zijn al geldig.'),
+            'reversion_documents_already_valid' => __('De hersteldocumenten zijn al geldig.'),
+            default => __('De herstelcontrole is voltooid.'),
         };
 
         $this->newLine();
         $this->info($message);
 
         $rows = [
-            ['Batch UUID', $result['batch_uuid']],
-            ['Batchstatus', $result['status']],
-            ['Verantwoordelijke', $result['recovery_operator']],
-            ['Toelichting', $result['recovery_notes']],
+            [__('Batch UUID'), $result['batch_uuid']],
+            [__('Batchstatus'), __($result['status'])],
+            [__('Verantwoordelijke'), $result['recovery_operator']],
+            [__('Toelichting'), $result['recovery_notes']],
         ];
 
         foreach ([
-            'attempt_uuid' => 'Herstelpoging UUID',
-            'attempt_status' => 'Status herstelpoging',
-            'verified_timestamp_count' => 'Geverifieerde timestamps',
-            'document_sha256' => 'Document SHA256',
-            'document_path' => 'Documentlocatie',
+            'attempt_uuid' => __('Herstelpoging UUID'),
+            'attempt_status' => __('Status herstelpoging'),
+            'verified_timestamp_count' => __('Geverifieerde timestamps'),
+            'document_sha256' => __('Document SHA256'),
+            'document_path' => __('Documentlocatie'),
         ] as $key => $label) {
             if (isset($result[$key])) {
                 $rows[] = [$label, $result[$key]];
             }
         }
 
-        $this->table(['Onderdeel', 'Resultaat'], $rows);
+        $this->table(
+            [
+                __('Onderdeel'),
+                __('Resultaat'),
+            ],
+            $rows,
+        );
 
         return self::SUCCESS;
     }
@@ -1262,71 +1352,71 @@ class CorrectHistoricalTimestamps extends Command
     {
         $batch = $this->findCorrectionBatch($options);
 
-        $this->info('Status historische timestampcorrecties');
+        $this->info(__('Status historische timestampcorrecties'));
 
         $this->displayBatchInformation($batch);
 
         $this->newLine();
-        $this->info('Databaseomgeving');
+        $this->info(__('Databaseomgeving'));
 
         $this->table(
-            ['Onderdeel', 'Resultaat'],
+            [__('Onderdeel'), __('Resultaat')],
             [
-                ['Databaseversie', $batch->database_version],
-                ['Applicatietijdzone', $batch->application_timezone],
-                ['Databasesessietijdzone', $batch->database_session_timezone],
-                ['Historische tijdzone', $batch->source_timezone ?? '-'],
-                ['Git-commit', $batch->git_commit ?? '-'],
-                ['Rapportschemaversie', $batch->schema_version],
-                ['Geïnventariseerd', $batch->inventory_count],
+                [__('Databaseversie'), $batch->database_version],
+                [__('Applicatietijdzone'), $batch->application_timezone],
+                [__('Databasesessietijdzone'), $batch->database_session_timezone],
+                [__('Historische tijdzone'), $batch->source_timezone ?? '-'],
+                [__('Git-commit'), $batch->git_commit ?? '-'],
+                [__('Rapportschemaversie'), $batch->schema_version],
+                [__('Geïnventariseerd'), $batch->inventory_count],
             ],
         );
 
         $this->newLine();
-        $this->info('Registratie en levenscyclus');
+        $this->info(__('Registratie en levenscyclus'));
 
         $this->table(
-            ['Onderdeel', 'Resultaat'],
+            [__('Onderdeel'), __('Resultaat')],
             [
-                ['Inventarisatie (UTC)', $batch->inventory_at->format('Y-m-d H:i:s')],
-                ['Geregistreerd door', $batch->created_by ?? '-'],
-                ['Geregistreerd op (UTC)', $batch->created_at?->format('Y-m-d H:i:s') ?? '-'],
-                ['Goedgekeurd door', $batch->approved_by ?? '-'],
-                ['Goedgekeurd op (UTC)', $batch->approved_at?->format('Y-m-d H:i:s') ?? '-'],
-                ['Goedkeuringsopmerkingen', $batch->approval_notes ?? '-'],
-                ['Uitgevoerd door', $batch->executed_by ?? '-'],
-                ['Uitvoering gestart (UTC)', $batch->execution_started_at?->format('Y-m-d H:i:s') ?? '-'],
-                ['Uitvoering voltooid (UTC)', $batch->execution_completed_at?->format('Y-m-d H:i:s') ?? '-'],
-                ['Uitvoeringsopmerkingen', $batch->execution_notes ?? '-'],
-                ['Mislukt op (UTC)', $batch->failed_at?->format('Y-m-d H:i:s') ?? '-'],
-                ['Foutreden', $batch->failure_reason ?? '-'],
-                ['Geannuleerd door', $batch->cancelled_by ?? '-'],
-                ['Geannuleerd op (UTC)', $batch->cancelled_at?->format('Y-m-d H:i:s') ?? '-'],
-                ['Annuleringsreden', $batch->cancellation_reason ?? '-'],
-                ['Hersteld door', $batch->reverted_by ?? '-'],
-                ['Hersteld op (UTC)', $batch->reverted_at?->format('Y-m-d H:i:s') ?? '-'],
-                ['Herstelopmerkingen', $batch->reversion_notes ?? '-'],
+                [__('Inventarisatie (UTC)'), $batch->inventory_at->format('Y-m-d H:i:s')],
+                [__('Geregistreerd door'), $batch->created_by ?? '-'],
+                [__('Geregistreerd op (UTC)'), $batch->created_at?->format('Y-m-d H:i:s') ?? '-'],
+                [__('Goedgekeurd door'), $batch->approved_by ?? '-'],
+                [__('Goedgekeurd op (UTC)'), $batch->approved_at?->format('Y-m-d H:i:s') ?? '-'],
+                [__('Goedkeuringsopmerkingen'), $batch->approval_notes ?? '-'],
+                [__('Uitgevoerd door'), $batch->executed_by ?? '-'],
+                [__('Uitvoering gestart (UTC)'), $batch->execution_started_at?->format('Y-m-d H:i:s') ?? '-'],
+                [__('Uitvoering voltooid (UTC)'), $batch->execution_completed_at?->format('Y-m-d H:i:s') ?? '-'],
+                [__('Uitvoeringsopmerkingen'), $batch->execution_notes ?? '-'],
+                [__('Mislukt op (UTC)'), $batch->failed_at?->format('Y-m-d H:i:s') ?? '-'],
+                [__('Foutreden'), $batch->failure_reason ?? '-'],
+                [__('Geannuleerd door'), $batch->cancelled_by ?? '-'],
+                [__('Geannuleerd op (UTC)'), $batch->cancelled_at?->format('Y-m-d H:i:s') ?? '-'],
+                [__('Annuleringsreden'), $batch->cancellation_reason ?? '-'],
+                [__('Hersteld door'), $batch->reverted_by ?? '-'],
+                [__('Hersteld op (UTC)'), $batch->reverted_at?->format('Y-m-d H:i:s') ?? '-'],
+                [__('Herstelopmerkingen'), $batch->reversion_notes ?? '-'],
             ],
         );
 
         $this->newLine();
-        $this->info('Rapporten, documenten en backups');
+        $this->info(__('Rapporten, documenten en backups'));
 
         $this->table(
-            ['Onderdeel', 'Resultaat'],
+            [__('Onderdeel'), __('Resultaat')],
             [
-                ['Rapport-UUID', $batch->report_identifier],
-                ['Rapport SHA256', $batch->report_sha256],
-                ['Goedkeuring SHA256', $batch->approval_sha256 ?? '-'],
-                ['Annulering SHA256', $batch->cancellation_sha256 ?? '-'],
-                ['Uitvoeringsbackup-UUID', $batch->backup_identifier ?? '-'],
-                ['Uitvoeringsbackup SHA256', $batch->backup_sha256 ?? '-'],
-                ['Herstelrapport SHA256', $batch->reversion_sha256 ?? '-'],
+                [__('Rapport-UUID'), $batch->report_identifier],
+                [__('Rapport SHA256'), $batch->report_sha256],
+                [__('Goedkeuring SHA256'), $batch->approval_sha256 ?? '-'],
+                [__('Annulering SHA256'), $batch->cancellation_sha256 ?? '-'],
+                [__('Uitvoeringsbackup-UUID'), $batch->backup_identifier ?? '-'],
+                [__('Uitvoeringsbackup SHA256'), $batch->backup_sha256 ?? '-'],
+                [__('Herstelrapport SHA256'), $batch->reversion_sha256 ?? '-'],
             ],
         );
 
         $this->newLine();
-        $this->info('Correctielogs per status');
+        $this->info(__('Correctielogs per status'));
 
         $logCounts = $batch->logs()
             ->selectRaw('status, COUNT(*) AS total')
@@ -1339,71 +1429,71 @@ class CorrectHistoricalTimestamps extends Command
             );
 
         $this->table(
-            ['Status', 'Aantal'],
+            [__('Status'), __('Aantal')],
             [
-                ['Geregistreerd', $logCounts->get('pending', 0)],
-                ['Goedgekeurd', $logCounts->get('approved', 0)],
-                ['Overgeslagen', $logCounts->get('skipped', 0)],
-                ['Uitgevoerd', $logCounts->get('applied', 0)],
-                ['Mislukt', $logCounts->get('failed', 0)],
-                ['Hersteld', $logCounts->get('reverted', 0)],
+                [__('Geregistreerd'), $logCounts->get('pending', 0)],
+                [__('Goedgekeurd'), $logCounts->get('approved', 0)],
+                [__('Overgeslagen'), $logCounts->get('skipped', 0)],
+                [__('Uitgevoerd'), $logCounts->get('applied', 0)],
+                [__('Mislukt'), $logCounts->get('failed', 0)],
+                [__('Hersteld'), $logCounts->get('reverted', 0)],
             ],
         );
 
         if ($logCounts->sum() !== $batch->selected_count) {
             $this->warn(
-                'Het aantal correctielogs wijkt af van het geregistreerde aantal.'
+                __('Het aantal correctielogs wijkt af van het geregistreerde aantal.')
             );
         }
 
         $this->newLine();
-        $this->info('Herstelpogingen');
+        $this->info(__('Herstelpogingen'));
 
         $attempts = $batch->reversionAttempts()
             ->orderBy('id')
             ->get();
 
         if ($attempts->isEmpty()) {
-            $this->line('Er zijn geen herstelpogingen geregistreerd.');
+            $this->line(__('Er zijn geen herstelpogingen geregistreerd.'));
         }
 
         foreach ($attempts as $attempt) {
             $this->table(
-                ['Onderdeel', 'Resultaat'],
+                [__('Onderdeel'), __('Resultaat')],
                 [
-                    ['Herstelpoging-UUID', $attempt->uuid],
-                    ['Status', $attempt->status->value],
-                    ['Uitgevoerd door', $attempt->executed_by ?? '-'],
-                    ['Gestart (UTC)', $attempt->started_at?->format('Y-m-d H:i:s') ?? '-'],
-                    ['Voltooid (UTC)', $attempt->completed_at?->format('Y-m-d H:i:s') ?? '-'],
-                    ['Mislukt (UTC)', $attempt->failed_at?->format('Y-m-d H:i:s') ?? '-'],
-                    ['Foutreden', $attempt->failure_reason ?? '-'],
-                    ['Backup-UUID', $attempt->backup_identifier ?? '-'],
-                    ['Backup SHA256', $attempt->backup_sha256 ?? '-'],
-                    ['Herstelrapport SHA256', $attempt->report_sha256 ?? '-'],
+                    [__('Herstelpoging-UUID'), $attempt->uuid],
+                    [__('Status'), __($attempt->status->value)],
+                    [__('Uitgevoerd door'), $attempt->executed_by ?? '-'],
+                    [__('Gestart (UTC)'), $attempt->started_at?->format('Y-m-d H:i:s') ?? '-'],
+                    [__('Voltooid (UTC)'), $attempt->completed_at?->format('Y-m-d H:i:s') ?? '-'],
+                    [__('Mislukt (UTC)'), $attempt->failed_at?->format('Y-m-d H:i:s') ?? '-'],
+                    [__('Foutreden'), $attempt->failure_reason ?? '-'],
+                    [__('Backup-UUID'), $attempt->backup_identifier ?? '-'],
+                    [__('Backup SHA256'), $attempt->backup_sha256 ?? '-'],
+                    [__('Herstelrapport SHA256'), $attempt->report_sha256 ?? '-'],
                 ],
             );
         }
 
         $this->newLine();
-        $this->info('Vervolgactie');
+        $this->info(__('Vervolgactie'));
 
         $message = match ($batch->status) {
-            TimestampCorrectionBatchStatus::Pending => 'De batch wacht op goedkeuring of annulering.',
+            TimestampCorrectionBatchStatus::Pending => __('De batch wacht op goedkeuring of annulering.'),
 
-            TimestampCorrectionBatchStatus::Approved => 'De batch is goedgekeurd. Controleer de vereiste documenten en backup voordat je de correctie uitvoert.',
+            TimestampCorrectionBatchStatus::Approved => __('De batch is goedgekeurd. Controleer de vereiste documenten en backup voordat je de correctie uitvoert.'),
 
-            TimestampCorrectionBatchStatus::Executing => 'De uitvoering is als actief geregistreerd. Gebruik recover uitsluitend wanneer de uitvoering daadwerkelijk is onderbroken.',
+            TimestampCorrectionBatchStatus::Executing => __('De uitvoering is als actief geregistreerd. Gebruik recover uitsluitend wanneer de uitvoering daadwerkelijk is onderbroken.'),
 
-            TimestampCorrectionBatchStatus::Applied => 'De correctie is uitgevoerd. Een eventuele terugdraaioperatie vereist een nieuwe geverifieerde backup.',
+            TimestampCorrectionBatchStatus::Applied => __('De correctie is uitgevoerd. Een eventuele terugdraaioperatie vereist een nieuwe geverifieerde backup.'),
 
-            TimestampCorrectionBatchStatus::Reverting => 'De herstelpoging is als actief geregistreerd. Gebruik recover uitsluitend wanneer de herstelpoging daadwerkelijk is onderbroken.',
+            TimestampCorrectionBatchStatus::Reverting => __('De herstelpoging is als actief geregistreerd. Gebruik recover uitsluitend wanneer de herstelpoging daadwerkelijk is onderbroken.'),
 
-            TimestampCorrectionBatchStatus::Failed => 'De correctie is als mislukt geregistreerd. Onderzoek de foutreden voordat je verdere acties onderneemt.',
+            TimestampCorrectionBatchStatus::Failed => __('De correctie is als mislukt geregistreerd. Onderzoek de foutreden voordat je verdere acties onderneemt.'),
 
-            TimestampCorrectionBatchStatus::Cancelled => 'De batch is definitief geannuleerd. Bij een onderbroken documentpublicatie kan recover worden gebruikt.',
+            TimestampCorrectionBatchStatus::Cancelled => __('De batch is definitief geannuleerd. Bij een onderbroken documentpublicatie kan recover worden gebruikt.'),
 
-            TimestampCorrectionBatchStatus::Reverted => 'De correctie is teruggedraaid. Bij een onderbroken documentpublicatie kan recover worden gebruikt.',
+            TimestampCorrectionBatchStatus::Reverted => __('De correctie is teruggedraaid. Bij een onderbroken documentpublicatie kan recover worden gebruikt.'),
         };
 
         if (in_array(
@@ -1423,7 +1513,7 @@ class CorrectHistoricalTimestamps extends Command
         $this->newLine();
 
         $this->line(
-            'Deze statusweergave controleert uitsluitend de opgeslagen registratie. De integriteit van externe documenten, backups en historische timestampwaarden is hiermee niet geverifieerd.'
+            __('Deze statusweergave controleert uitsluitend de opgeslagen registratie. De integriteit van externe documenten, backups en historische timestampwaarden is hiermee niet geverifieerd.')
         );
 
         return self::SUCCESS;
@@ -1436,7 +1526,7 @@ class CorrectHistoricalTimestamps extends Command
 
             if (! is_string($action)) {
                 throw new InvalidArgumentException(
-                    'De opgegeven actie is ongeldig.'
+                    __('De opgegeven actie is ongeldig.')
                 );
             }
 
@@ -1471,7 +1561,9 @@ class CorrectHistoricalTimestamps extends Command
     private function executeUnavailableAction(string $action): int
     {
         $this->warn(
-            "De actie {$action} is nog niet gekoppeld aan de uitvoerende service."
+            __('De actie :action is nog niet gekoppeld aan de uitvoerende service.', [
+                'action' => $action,
+            ])
         );
 
         return self::FAILURE;

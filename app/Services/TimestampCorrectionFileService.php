@@ -44,13 +44,13 @@ class TimestampCorrectionFileService
 
         if (! is_string($path) || trim($path) === '') {
             throw new \RuntimeException(
-                'Er is geen geldige rapportageopslaglocatie geconfigureerd.'
+                __('Er is geen geldige rapportageopslaglocatie geconfigureerd.')
             );
         }
 
         if (! str_starts_with($path, '/') || str_contains($path, "\0")) {
             throw new \RuntimeException(
-                'De rapportageopslaglocatie moet een geldig absoluut pad zijn.'
+                __('De rapportageopslaglocatie moet een geldig absoluut pad zijn.')
             );
         }
 
@@ -58,7 +58,7 @@ class TimestampCorrectionFileService
 
         if ($path === '') {
             throw new \RuntimeException(
-                'De hoofdmap van het bestandssysteem is geen toegestane opslaglocatie.'
+                __('De hoofdmap van het bestandssysteem is geen toegestane opslaglocatie.')
             );
         }
 
@@ -67,7 +67,7 @@ class TimestampCorrectionFileService
         foreach ($components as $component) {
             if (in_array($component, ['', '.', '..'], true)) {
                 throw new \RuntimeException(
-                    'De rapportageopslaglocatie bevat een ongeldige padcomponent.'
+                    __('De rapportageopslaglocatie bevat een ongeldige padcomponent.')
                 );
             }
         }
@@ -90,7 +90,7 @@ class TimestampCorrectionFileService
 
             if (is_link($currentPath)) {
                 throw new \RuntimeException(
-                    'Symbolische koppelingen zijn niet toegestaan in de rapportageopslaglocatie.'
+                    __('Symbolische koppelingen zijn niet toegestaan in de rapportageopslaglocatie.')
                 );
             }
         }
@@ -102,7 +102,7 @@ class TimestampCorrectionFileService
 
         if ($publicPath === false) {
             throw new \RuntimeException(
-                'De publieke webmap kon niet worden vastgesteld.'
+                __('De publieke webmap kon niet worden vastgesteld.')
             );
         }
 
@@ -113,7 +113,7 @@ class TimestampCorrectionFileService
             || str_starts_with($path, $publicPath.'/')
         ) {
             throw new \RuntimeException(
-                'Rapportageopslag binnen de publieke webmap is niet toegestaan.'
+                __('Rapportageopslag binnen de publieke webmap is niet toegestaan.')
             );
         }
     }
@@ -124,7 +124,7 @@ class TimestampCorrectionFileService
 
         if (is_link($path) || ! is_dir($path)) {
             throw new \RuntimeException(
-                'De rapportagemap is geen geldige directory.'
+                __('De rapportagemap is geen geldige directory.')
             );
         }
 
@@ -135,7 +135,7 @@ class TimestampCorrectionFileService
             || ($permissions & 07777) !== self::DIRECTORY_PERMISSIONS
         ) {
             throw new \RuntimeException(
-                'De rapportagemap heeft niet de vereiste toegangsrechten 0700.'
+                __('De rapportagemap heeft niet de vereiste toegangsrechten 0700.')
             );
         }
     }
@@ -148,13 +148,13 @@ class TimestampCorrectionFileService
         if (! is_dir($path)) {
             if (file_exists($path)) {
                 throw new \RuntimeException(
-                    'De rapportagemap kan niet worden aangemaakt omdat het pad al bestaat.'
+                    __('De rapportagemap kan niet worden aangemaakt omdat het pad al bestaat.')
                 );
             }
 
             if (! mkdir($path, self::DIRECTORY_PERMISSIONS)) {
                 throw new \RuntimeException(
-                    'De beveiligde rapportagemap kon niet worden aangemaakt.'
+                    __('De beveiligde rapportagemap kon niet worden aangemaakt.')
                 );
             }
         }
@@ -171,7 +171,7 @@ class TimestampCorrectionFileService
 
         if (! is_file($path)) {
             throw new \RuntimeException(
-                'Het rapportagebestand is geen geldig regulier bestand.'
+                __('Het rapportagebestand is geen geldig regulier bestand.')
             );
         }
 
@@ -182,7 +182,7 @@ class TimestampCorrectionFileService
             || ($permissions & 07777) !== self::FILE_PERMISSIONS
         ) {
             throw new \RuntimeException(
-                'Het rapportagebestand heeft niet de vereiste toegangsrechten 0600.'
+                __('Het rapportagebestand heeft niet de vereiste toegangsrechten 0600.')
             );
         }
     }
@@ -206,7 +206,7 @@ class TimestampCorrectionFileService
 
         if ($handle === false) {
             throw new \RuntimeException(
-                'Het beveiligde rapportagebestand kon niet worden aangemaakt.'
+                __('Het beveiligde rapportagebestand kon niet worden aangemaakt.')
             );
         }
 
@@ -234,7 +234,7 @@ class TimestampCorrectionFileService
 
             if ($written === false || $written === 0) {
                 throw new \RuntimeException(
-                    'De rapportagegegevens konden niet volledig worden geschreven.'
+                    __('De rapportagegegevens konden niet volledig worden geschreven.')
                 );
             }
 
@@ -249,13 +249,13 @@ class TimestampCorrectionFileService
     {
         if (! @fflush($handle)) {
             throw new \RuntimeException(
-                'De gebufferde rapportagegegevens konden niet worden weggeschreven.'
+                __('De gebufferde rapportagegegevens konden niet worden weggeschreven.')
             );
         }
 
         if (! @fsync($handle)) {
             throw new \RuntimeException(
-                'De rapportagegegevens konden niet met het opslagmedium worden gesynchroniseerd.'
+                __('De rapportagegegevens konden niet met het opslagmedium worden gesynchroniseerd.')
             );
         }
     }
@@ -275,7 +275,7 @@ class TimestampCorrectionFileService
 
         if (! @fclose($handle)) {
             throw new \RuntimeException(
-                'Het rapportagebestand kon niet correct worden gesloten.'
+                __('Het rapportagebestand kon niet correct worden gesloten.')
             );
         }
     }
@@ -293,7 +293,9 @@ class TimestampCorrectionFileService
 
         if ($size === false) {
             throw new \RuntimeException(
-                'De bestandsgrootte kon niet worden vastgesteld: '.$path,
+                __('De bestandsgrootte kon niet worden vastgesteld: :path', [
+                    'path' => $path,
+                ]),
             );
         }
 
@@ -301,7 +303,9 @@ class TimestampCorrectionFileService
 
         if ($hash === false) {
             throw new \RuntimeException(
-                'De bestandshash kon niet worden berekend: '.$path,
+                __('De bestandshash kon niet worden berekend: :path', [
+                    'path' => $path,
+                ]),
             );
         }
 
@@ -322,7 +326,7 @@ class TimestampCorrectionFileService
             || $metadata['size_bytes'] < 0
         ) {
             throw new \RuntimeException(
-                'Ongeldige bestandsgrootte in de integriteitsmetadata.',
+                __('Ongeldige bestandsgrootte in de integriteitsmetadata.'),
             );
         }
 
@@ -332,7 +336,7 @@ class TimestampCorrectionFileService
             || preg_match('/\A[a-f0-9]{64}\z/', $metadata['sha256']) !== 1
         ) {
             throw new \RuntimeException(
-                'Ongeldige SHA256-hash in de integriteitsmetadata.',
+                __('Ongeldige SHA256-hash in de integriteitsmetadata.'),
             );
         }
     }
@@ -350,7 +354,9 @@ class TimestampCorrectionFileService
 
         if ($actualMetadata['size_bytes'] !== $expectedMetadata['size_bytes']) {
             throw new \RuntimeException(
-                'De bestandsgrootte komt niet overeen: '.$path,
+                __('De bestandsgrootte komt niet overeen: :path', [
+                    'path' => $path,
+                ]),
             );
         }
 
@@ -359,7 +365,9 @@ class TimestampCorrectionFileService
             $actualMetadata['sha256'],
         )) {
             throw new \RuntimeException(
-                'De SHA256-hash komt niet overeen: '.$path,
+                __('De SHA256-hash komt niet overeen: :path', [
+                    'path' => $path,
+                ]),
             );
         }
     }
