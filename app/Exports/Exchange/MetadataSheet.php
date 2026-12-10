@@ -32,7 +32,7 @@ class MetadataSheet implements FromArray, WithEvents, WithTitle
         return [
             ['key', 'value'],
             ['format', 'postalstamps-catalog-exchange'],
-            ['format_version', '1.0'],
+            ['format_version', '1.1'],
             ['exported_at', now()->toIso8601String()],
         ];
     }

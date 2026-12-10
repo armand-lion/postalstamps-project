@@ -2,6 +2,7 @@
 
 namespace App\Imports\Exchange;
 
+use App\Exceptions\CatalogEditionExchangeException;
 use App\Models\Catalog;
 use App\Models\CatalogConditionRule;
 use App\Models\CatalogEdition;
@@ -52,8 +53,11 @@ class CatalogEditionExchangeImporter
             $catalogSheet = $spreadsheet->getSheetByName('Catalogus');
 
             if ($catalogSheet === null) {
-                throw new RuntimeException(
-                    'Het tabblad Catalogus ontbreekt.'
+                throw new CatalogEditionExchangeException(
+                    'Het tabblad :sheet ontbreekt.',
+                    [
+                        'sheet' => 'Catalogus',
+                    ]
                 );
             }
 
@@ -64,7 +68,7 @@ class CatalogEditionExchangeImporter
 
             // Controleer of de catalogusnamen overeenkomen.
             if ($catalogName !== trim($catalog->name)) {
-                throw new RuntimeException(
+                throw new CatalogEditionExchangeException(
                     'De catalogusnaam in het Excel-bestand komt niet overeen met de geselecteerde catalogus.'
                 );
             }
@@ -88,8 +92,11 @@ class CatalogEditionExchangeImporter
             $editionSheet = $spreadsheet->getSheetByName('Editie');
 
             if ($editionSheet === null) {
-                throw new RuntimeException(
-                    'Het tabblad Editie ontbreekt.'
+                throw new CatalogEditionExchangeException(
+                    'Het tabblad :sheet ontbreekt.',
+                    [
+                        'sheet' => 'Editie',
+                    ]
                 );
             }
 
@@ -109,7 +116,7 @@ class CatalogEditionExchangeImporter
                 ->exists();
 
             if ($editionExists) {
-                throw new RuntimeException(
+                throw new CatalogEditionExchangeException(
                     'Deze cataloguseditie bestaat al binnen de geselecteerde catalogus.'
                 );
             }
@@ -207,7 +214,7 @@ class CatalogEditionExchangeImporter
                         in_array($importMode, ['merge', 'replace'], true)
                         && $existingEdition === null
                     ) {
-                        throw new RuntimeException(
+                        throw new CatalogEditionExchangeException(
                             'De cataloguseditie bestaat niet. Aanvullen of vervangen is daarom niet mogelijk.'
                         );
                     }
@@ -357,7 +364,12 @@ class CatalogEditionExchangeImporter
         $countriesSheet = $spreadsheet->getSheetByName('Landen');
 
         if ($countriesSheet === null) {
-            throw new RuntimeException('Het tabblad Landen ontbreekt.');
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Landen',
+                ]
+            );
         }
 
         for ($row = 2; $row <= $countriesSheet->getHighestDataRow(); $row++) {
@@ -382,9 +394,13 @@ class CatalogEditionExchangeImporter
                     $existingCountry->name !== $name ||
                     ($existingCountry->iso_code ?? '') !== $isoCode
                 ) {
-                    throw new RuntimeException(
-                        'Conflicterende landgegevens voor country_slug '.$slug.
-                        ' in tabblad Landen, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Conflicterende landgegevens voor country_slug :value in tabblad :sheet, rij :row',
+                        [
+                            'value' => $slug,
+                            'row' => $row,
+                            'sheet' => 'Landen',
+                        ]
                     );
                 }
 
@@ -401,9 +417,13 @@ class CatalogEditionExchangeImporter
                 ->exists();
 
             if ($conflict) {
-                throw new RuntimeException(
-                    'Landnaam of ISO-code bestaat al voor country_slug '.$slug.
-                    ' in tabblad Landen, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Landnaam of ISO-code bestaat al voor country_slug :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $slug,
+                        'row' => $row,
+                        'sheet' => 'Landen',
+                    ]
                 );
             }
 
@@ -432,7 +452,12 @@ class CatalogEditionExchangeImporter
         $translationsSheet = $spreadsheet->getSheetByName('Landvertalingen');
 
         if ($translationsSheet === null) {
-            throw new RuntimeException('Het tabblad Landvertalingen ontbreekt.');
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Landvertalingen',
+                ]
+            );
         }
 
         for ($row = 2; $row <= $translationsSheet->getHighestDataRow(); $row++) {
@@ -449,17 +474,26 @@ class CatalogEditionExchangeImporter
                 ->first();
 
             if ($country === null) {
-                throw new RuntimeException(
-                    'Onbekende country_slug '.$countrySlug.
-                    ' in tabblad Landvertalingen, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $countrySlug,
+                        'row' => $row,
+                        'sheet' => 'Landvertalingen',
+                        'field' => 'country_slug',
+                    ]
                 );
             }
 
             // Controleer of de ISO-code overeenkomt.
             if (($country->iso_code ?? '') !== $countryIsoCode) {
-                throw new RuntimeException(
-                    'Conflicterende country_iso_code voor country_slug '.$countrySlug.
-                    ' in tabblad Landvertalingen, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Conflicterende country_iso_code voor country_slug :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $countrySlug,
+                        'row' => $row,
+                        'sheet' => 'Landvertalingen',
+                    ]
                 );
             }
 
@@ -497,7 +531,12 @@ class CatalogEditionExchangeImporter
         $conditionsSheet = $spreadsheet->getSheetByName('Waarderingscategorieen');
 
         if ($conditionsSheet === null) {
-            throw new RuntimeException('Het tabblad Waarderingscategorieen ontbreekt.');
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Waarderingscategorieen',
+                ]
+            );
         }
 
         for ($row = 2; $row <= $conditionsSheet->getHighestDataRow(); $row++) {
@@ -537,7 +576,12 @@ class CatalogEditionExchangeImporter
         $translationsSheet = $spreadsheet->getSheetByName('Waarderingsvertalingen');
 
         if ($translationsSheet === null) {
-            throw new RuntimeException('Het tabblad Waarderingsvertalingen ontbreekt.');
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Waarderingsvertalingen',
+                ]
+            );
         }
 
         for ($row = 2; $row <= $translationsSheet->getHighestDataRow(); $row++) {
@@ -553,9 +597,14 @@ class CatalogEditionExchangeImporter
                 ->first();
 
             if ($condition === null) {
-                throw new RuntimeException(
-                    'Onbekende condition_slug '.$conditionSlug.
-                    ' in tabblad Waarderingsvertalingen, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $conditionSlug,
+                        'row' => $row,
+                        'sheet' => 'Waarderingsvertalingen',
+                        'field' => 'condition_slug',
+                    ]
                 );
             }
 
@@ -595,7 +644,12 @@ class CatalogEditionExchangeImporter
         $rulesSheet = $spreadsheet->getSheetByName('Waarderingsregels');
 
         if ($rulesSheet === null) {
-            throw new RuntimeException('Het tabblad Waarderingsregels ontbreekt.');
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Waarderingsregels',
+                ]
+            );
         }
 
         for ($row = 2; $row <= $rulesSheet->getHighestDataRow(); $row++) {
@@ -616,9 +670,14 @@ class CatalogEditionExchangeImporter
                     ->first();
 
                 if ($country === null) {
-                    throw new RuntimeException(
-                        'Onbekende country_slug '.$countrySlug.
-                        ' in tabblad Waarderingsregels, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Onbekende :field :value in tabblad :sheet, rij :row',
+                        [
+                            'value' => $countrySlug,
+                            'row' => $row,
+                            'sheet' => 'Waarderingsregels',
+                            'field' => 'country_slug',
+                        ]
                     );
                 }
 
@@ -631,9 +690,14 @@ class CatalogEditionExchangeImporter
                 ->first();
 
             if ($condition === null) {
-                throw new RuntimeException(
-                    'Onbekende condition_slug '.$conditionSlug.
-                    ' in tabblad Waarderingsregels, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $conditionSlug,
+                        'row' => $row,
+                        'sheet' => 'Waarderingsregels',
+                        'field' => 'condition_slug',
+                    ]
                 );
             }
 
@@ -683,8 +747,11 @@ class CatalogEditionExchangeImporter
         $seriesSheet = $spreadsheet->getSheetByName('Postzegelseries');
 
         if ($seriesSheet === null) {
-            throw new RuntimeException(
-                'Het tabblad Postzegelseries ontbreekt.'
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Postzegelseries',
+                ]
             );
         }
 
@@ -706,9 +773,12 @@ class CatalogEditionExchangeImporter
 
             // Controleer of het land bestaat.
             if ($country === null) {
-                throw new RuntimeException(
-                    'Onbekend land '.$countrySlug.
-                    ' bij postzegelserie op rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekend land :value bij postzegelserie op rij :row',
+                    [
+                        'value' => $countrySlug,
+                        'row' => $row,
+                    ]
                 );
             }
 
@@ -742,9 +812,13 @@ class CatalogEditionExchangeImporter
 
             // Voorkom een onduidelijke koppeling bij meerdere overeenkomsten.
             if ($existingSeries->count() > 1) {
-                throw new RuntimeException(
-                    'Meerdere bestaande postzegelseries gevonden voor '.
-                    $name.' op rij '.$row.' in tabblad Postzegelseries.'
+                throw new CatalogEditionExchangeException(
+                    'Meerdere bestaande postzegelseries gevonden voor :value op rij :row in tabblad :sheet.',
+                    [
+                        'value' => $name,
+                        'row' => $row,
+                        'sheet' => 'Postzegelseries',
+                    ]
                 );
             }
 
@@ -781,8 +855,11 @@ class CatalogEditionExchangeImporter
         $translationsSheet = $spreadsheet->getSheetByName('Serievertalingen');
 
         if ($translationsSheet === null) {
-            throw new RuntimeException(
-                'Het tabblad Serievertalingen ontbreekt.'
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Serievertalingen',
+                ]
             );
         }
 
@@ -799,9 +876,14 @@ class CatalogEditionExchangeImporter
 
             // Controleer of de postzegelserie tijdens de import is gekoppeld.
             if ($seriesId === null) {
-                throw new RuntimeException(
-                    'Onbekende exchange_series_id '.$exchangeSeriesId.
-                    ' in tabblad Serievertalingen, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $exchangeSeriesId,
+                        'row' => $row,
+                        'sheet' => 'Serievertalingen',
+                        'field' => 'exchange_series_id',
+                    ]
                 );
             }
 
@@ -841,8 +923,11 @@ class CatalogEditionExchangeImporter
         $themesSheet = $spreadsheet->getSheetByName('Themas');
 
         if ($themesSheet === null) {
-            throw new RuntimeException(
-                'Het tabblad Themas ontbreekt.'
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Themas',
+                ]
             );
         }
 
@@ -886,8 +971,11 @@ class CatalogEditionExchangeImporter
         $translationsSheet = $spreadsheet->getSheetByName('Themavertalingen');
 
         if ($translationsSheet === null) {
-            throw new RuntimeException(
-                'Het tabblad Themavertalingen ontbreekt.'
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Themavertalingen',
+                ]
             );
         }
 
@@ -906,9 +994,14 @@ class CatalogEditionExchangeImporter
 
             // Controleer of het thema bestaat.
             if ($theme === null) {
-                throw new RuntimeException(
-                    'Onbekende theme_slug '.$themeSlug.
-                    ' in tabblad Themavertalingen, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $themeSlug,
+                        'row' => $row,
+                        'sheet' => 'Themavertalingen',
+                        'field' => 'theme_slug',
+                    ]
                 );
             }
 
@@ -952,8 +1045,11 @@ class CatalogEditionExchangeImporter
         $stampThemesSheet = $spreadsheet->getSheetByName('Postzegelthemas');
 
         if ($stampThemesSheet === null) {
-            throw new RuntimeException(
-                'Het tabblad Postzegelthemas ontbreekt.'
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Postzegelthemas',
+                ]
             );
         }
 
@@ -973,9 +1069,14 @@ class CatalogEditionExchangeImporter
             $stampId = $stampIdMap[$exchangeStampId] ?? null;
 
             if ($stampId === null) {
-                throw new RuntimeException(
-                    'Onbekende exchange_stamp_id '.$exchangeStampId.
-                    ' in tabblad Postzegelthemas, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $exchangeStampId,
+                        'row' => $row,
+                        'sheet' => 'Postzegelthemas',
+                        'field' => 'exchange_stamp_id',
+                    ]
                 );
             }
 
@@ -985,9 +1086,14 @@ class CatalogEditionExchangeImporter
                 ->first();
 
             if ($theme === null) {
-                throw new RuntimeException(
-                    'Onbekende theme_slug '.$themeSlug.
-                    ' in tabblad Postzegelthemas, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $themeSlug,
+                        'row' => $row,
+                        'sheet' => 'Postzegelthemas',
+                        'field' => 'theme_slug',
+                    ]
                 );
             }
 
@@ -1026,8 +1132,11 @@ class CatalogEditionExchangeImporter
         $stampsSheet = $spreadsheet->getSheetByName('Postzegels');
 
         if ($stampsSheet === null) {
-            throw new RuntimeException(
-                'Het tabblad Postzegels ontbreekt.'
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Postzegels',
+                ]
             );
         }
 
@@ -1075,9 +1184,12 @@ class CatalogEditionExchangeImporter
             if ($faceValue === '') {
                 $faceValue = null;
             } elseif (mb_strlen($faceValue) > 50) {
-                throw new RuntimeException(
-                    'Veld face_value overschrijdt de maximale lengte van 50 tekens'.
-                    ' in tabblad Postzegels, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Veld face_value overschrijdt de maximale lengte van 50 tekens in tabblad :sheet, rij :row',
+                    [
+                        'row' => $row,
+                        'sheet' => 'Postzegels',
+                    ]
                 );
             }
 
@@ -1096,10 +1208,14 @@ class CatalogEditionExchangeImporter
                     $date === false
                     || $date->format('Y-m-d') !== $issueDate
                 ) {
-                    throw new RuntimeException(
-                        'Ongeldige issue_date '.$issueDate.
-                        ' in tabblad Postzegels, rij '.$row.
-                        '. Verwacht formaat: JJJJ-MM-DD.'
+                    throw new CatalogEditionExchangeException(
+                        'Ongeldige :field :value in tabblad :sheet, rij :row. Verwacht formaat: JJJJ-MM-DD.',
+                        [
+                            'value' => $issueDate,
+                            'row' => $row,
+                            'sheet' => 'Postzegels',
+                            'field' => 'issue_date',
+                        ]
                     );
                 }
             }
@@ -1118,28 +1234,41 @@ class CatalogEditionExchangeImporter
                     $value !== null
                     && mb_strlen((string) $value) > $maxLength
                 ) {
-                    throw new RuntimeException(
-                        'Veld '.$field.
-                        ' overschrijdt de maximale lengte van '.$maxLength.
-                        ' tekens in tabblad Postzegels, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Veld :field overschrijdt de maximale lengte van :max tekens in tabblad :sheet, rij :row',
+                        [
+                            'field' => $field,
+                            'max' => $maxLength,
+                            'row' => $row,
+                            'sheet' => 'Postzegels',
+                        ]
                     );
                 }
             }
 
             // Controleer de verplichte identificatie.
             if ($exchangeStampId === '') {
-                throw new RuntimeException(
-                    'exchange_stamp_id ontbreekt in tabblad Postzegels, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    ':field ontbreekt in tabblad :sheet, rij :row',
+                    [
+                        'row' => $row,
+                        'sheet' => 'Postzegels',
+                        'field' => 'exchange_stamp_id',
+                    ]
                 );
             }
 
             // Controleer of de Excel-identificatie uniek is.
             if (isset($processedExchangeStampIds[$exchangeStampId])) {
-                throw new RuntimeException(
-                    'Dubbele exchange_stamp_id '.$exchangeStampId.
-                    ' in tabblad Postzegels, rij '.$row.
-                    '. Deze identificatie komt al voor op rij '.
-                    $processedExchangeStampIds[$exchangeStampId].'.'
+                throw new CatalogEditionExchangeException(
+                    'Dubbele :field :value in tabblad :sheet, rij :row. Deze identificatie komt al voor op rij :previous_row.',
+                    [
+                        'value' => $exchangeStampId,
+                        'row' => $row,
+                        'previous_row' => $processedExchangeStampIds[$exchangeStampId],
+                        'sheet' => 'Postzegels',
+                        'field' => 'exchange_stamp_id',
+                    ]
                 );
             }
 
@@ -1148,18 +1277,26 @@ class CatalogEditionExchangeImporter
 
             // Controleer het catalogusnummer.
             if ($catalogNumber === '') {
-                throw new RuntimeException(
-                    'catalog_number ontbreekt in tabblad Postzegels, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    ':field ontbreekt in tabblad :sheet, rij :row',
+                    [
+                        'row' => $row,
+                        'sheet' => 'Postzegels',
+                        'field' => 'catalog_number',
+                    ]
                 );
             }
 
             // Controleer of het catalogusnummer uniek is binnen het Excel-bestand.
             if (isset($processedCatalogNumbers[$catalogNumber])) {
-                throw new RuntimeException(
-                    'Dubbel catalogusnummer '.$catalogNumber.
-                    ' in tabblad Postzegels, rij '.$row.
-                    '. Dit catalogusnummer komt al voor op rij '.
-                    $processedCatalogNumbers[$catalogNumber].'.'
+                throw new CatalogEditionExchangeException(
+                    'Dubbel catalogusnummer :value in tabblad :sheet, rij :row. Dit catalogusnummer komt al voor op rij :previous_row.',
+                    [
+                        'value' => $catalogNumber,
+                        'row' => $row,
+                        'previous_row' => $processedCatalogNumbers[$catalogNumber],
+                        'sheet' => 'Postzegels',
+                    ]
                 );
             }
 
@@ -1168,8 +1305,13 @@ class CatalogEditionExchangeImporter
 
             // Controleer de naam van de postzegel.
             if ($name === '' || mb_strlen($name) > 200) {
-                throw new RuntimeException(
-                    'Ongeldige name in tabblad Postzegels, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Ongeldige :field in tabblad :sheet, rij :row',
+                    [
+                        'row' => $row,
+                        'sheet' => 'Postzegels',
+                        'field' => 'name',
+                    ]
                 );
             }
 
@@ -1187,8 +1329,13 @@ class CatalogEditionExchangeImporter
                     ]
                 ) === false
             ) {
-                throw new RuntimeException(
-                    'Ongeldig issue_year in tabblad Postzegels, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Ongeldig :field in tabblad :sheet, rij :row',
+                    [
+                        'row' => $row,
+                        'sheet' => 'Postzegels',
+                        'field' => 'issue_year',
+                    ]
                 );
             }
 
@@ -1199,9 +1346,14 @@ class CatalogEditionExchangeImporter
 
             // Controleer of het land bestaat.
             if ($country === null) {
-                throw new RuntimeException(
-                    'Onbekende country_slug '.$countrySlug.
-                    ' in tabblad Postzegels, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $countrySlug,
+                        'row' => $row,
+                        'sheet' => 'Postzegels',
+                        'field' => 'country_slug',
+                    ]
                 );
             }
 
@@ -1211,9 +1363,14 @@ class CatalogEditionExchangeImporter
             // Zoek de geïmporteerde serie op via de Excel-identificatie.
             if ($exchangeSeriesId !== '') {
                 if (! array_key_exists($exchangeSeriesId, $seriesIdMap)) {
-                    throw new RuntimeException(
-                        'Onbekende exchange_series_id '.$exchangeSeriesId.
-                        ' in tabblad Postzegels, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Onbekende :field :value in tabblad :sheet, rij :row',
+                        [
+                            'value' => $exchangeSeriesId,
+                            'row' => $row,
+                            'sheet' => 'Postzegels',
+                            'field' => 'exchange_series_id',
+                        ]
                     );
                 }
 
@@ -1226,10 +1383,14 @@ class CatalogEditionExchangeImporter
                     ->first();
 
                 if ($stampSeries === null) {
-                    throw new RuntimeException(
-                        'Postzegelserie '.$exchangeSeriesId.
-                        ' hoort niet bij country_slug '.$countrySlug.
-                        ' in tabblad Postzegels, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Postzegelserie :value hoort niet bij country_slug :other_value in tabblad :sheet, rij :row',
+                        [
+                            'value' => $exchangeSeriesId,
+                            'other_value' => $countrySlug,
+                            'row' => $row,
+                            'sheet' => 'Postzegels',
+                        ]
                     );
                 }
             }
@@ -1282,10 +1443,13 @@ class CatalogEditionExchangeImporter
             // Eén catalogusnummer mag binnen dezelfde catalogus
             // niet naar verschillende postzegels verwijzen.
             if ($existingStampIds->count() > 1) {
-                throw new RuntimeException(
-                    'Catalogusnummer '.$catalogNumber.
-                    ' verwijst naar verschillende postzegels binnen dezelfde catalogus'.
-                    ' in tabblad Postzegels, rij '.$row.'.'
+                throw new CatalogEditionExchangeException(
+                    'Catalogusnummer :value verwijst naar verschillende postzegels binnen dezelfde catalogus in tabblad :sheet, rij :row.',
+                    [
+                        'value' => $catalogNumber,
+                        'row' => $row,
+                        'sheet' => 'Postzegels',
+                    ]
                 );
             }
 
@@ -1422,8 +1586,11 @@ class CatalogEditionExchangeImporter
         $parentStampsSheet = $spreadsheet->getSheetByName('BovenliggendePostzegels');
 
         if ($parentStampsSheet === null) {
-            throw new RuntimeException(
-                'Het tabblad BovenliggendePostzegels ontbreekt.'
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'BovenliggendePostzegels',
+                ]
             );
         }
 
@@ -1460,9 +1627,13 @@ class CatalogEditionExchangeImporter
                     isset($parentIdMap[$parentExchangeId]) &&
                     $parentIdMap[$parentExchangeId] !== $existingParentId
                 ) {
-                    throw new RuntimeException(
-                        'Conflicterende bovenliggende postzegels voor parent_exchange_id '.
-                        $parentExchangeId.' in tabblad BovenliggendePostzegels, rij '.$row.'.'
+                    throw new CatalogEditionExchangeException(
+                        'Conflicterende bovenliggende postzegels voor parent_exchange_id :value in tabblad :sheet, rij :row.',
+                        [
+                            'value' => $parentExchangeId,
+                            'row' => $row,
+                            'sheet' => 'BovenliggendePostzegels',
+                        ]
                     );
                 }
 
@@ -1501,9 +1672,14 @@ class CatalogEditionExchangeImporter
                 $parentSeriesId = $seriesIdMap[$parentSeriesExchangeId] ?? null;
 
                 if ($parentSeriesId === null) {
-                    throw new RuntimeException(
-                        'Onbekende exchange_series_id '.$parentSeriesExchangeId.
-                        ' in tabblad BovenliggendePostzegels, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Onbekende :field :value in tabblad :sheet, rij :row',
+                        [
+                            'value' => $parentSeriesExchangeId,
+                            'row' => $row,
+                            'sheet' => 'BovenliggendePostzegels',
+                            'field' => 'exchange_series_id',
+                        ]
                     );
                 }
             }
@@ -1512,9 +1688,14 @@ class CatalogEditionExchangeImporter
             $childStampId = $stampIdMap[$childExchangeId] ?? null;
 
             if ($childStampId === null) {
-                throw new RuntimeException(
-                    'Onbekende child_exchange_stamp_id '.$childExchangeId.
-                    ' in tabblad BovenliggendePostzegels, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $childExchangeId,
+                        'row' => $row,
+                        'sheet' => 'BovenliggendePostzegels',
+                        'field' => 'child_exchange_stamp_id',
+                    ]
                 );
             }
 
@@ -1542,10 +1723,13 @@ class CatalogEditionExchangeImporter
                 ! $isNewChildStamp &&
                 $existingParentStamp === null
             ) {
-                throw new RuntimeException(
-                    'Bestaande variant zonder bovenliggende postzegel: '.
-                    $childExchangeId.
-                    ' in tabblad BovenliggendePostzegels, rij '.$row.'.'
+                throw new CatalogEditionExchangeException(
+                    'Bestaande variant zonder bovenliggende postzegel: :value in tabblad :sheet, rij :row.',
+                    [
+                        'value' => $childExchangeId,
+                        'row' => $row,
+                        'sheet' => 'BovenliggendePostzegels',
+                    ]
                 );
             }
 
@@ -1555,9 +1739,12 @@ class CatalogEditionExchangeImporter
                     isset($parentIdMap[$parentExchangeId]) &&
                     $parentIdMap[$parentExchangeId] !== $existingParentStamp->id
                 ) {
-                    throw new RuntimeException(
-                        'Conflicterende bovenliggende postzegel voor parent_exchange_id '.
-                        $parentExchangeId.' in rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Conflicterende bovenliggende postzegel voor parent_exchange_id :value in rij :row',
+                        [
+                            'value' => $parentExchangeId,
+                            'row' => $row,
+                        ]
                     );
                 }
 
@@ -1573,9 +1760,13 @@ class CatalogEditionExchangeImporter
                 $existingParent = Stamp::query()->find($parentIdMap[$parentExchangeId]);
 
                 if ($existingParent === null) {
-                    throw new RuntimeException(
-                        'Bovenliggende postzegel niet gevonden voor parent_exchange_id '.
-                        $parentExchangeId.' in tabblad BovenliggendePostzegels, rij '.$row.'.'
+                    throw new CatalogEditionExchangeException(
+                        'Bovenliggende postzegel niet gevonden voor parent_exchange_id :value in tabblad :sheet, rij :row.',
+                        [
+                            'value' => $parentExchangeId,
+                            'row' => $row,
+                            'sheet' => 'BovenliggendePostzegels',
+                        ]
                     );
                 }
 
@@ -1588,10 +1779,13 @@ class CatalogEditionExchangeImporter
                     (int) $existingParent->issue_year !== (int) $issueYear ||
                     $existingParent->stamp_series_id !== $parentSeriesId
                 ) {
-                    throw new RuntimeException(
-                        'Gegevens van bestaande bovenliggende postzegel komen niet overeen met Excel '.
-                        'voor parent_exchange_id '.$parentExchangeId.
-                        ' in tabblad BovenliggendePostzegels, rij '.$row.'.'
+                    throw new CatalogEditionExchangeException(
+                        'Gegevens van bestaande bovenliggende postzegel komen niet overeen met Excel voor parent_exchange_id :value in tabblad :sheet, rij :row.',
+                        [
+                            'value' => $parentExchangeId,
+                            'row' => $row,
+                            'sheet' => 'BovenliggendePostzegels',
+                        ]
                     );
                 }
             }
@@ -1603,22 +1797,36 @@ class CatalogEditionExchangeImporter
                     ->first();
 
                 if ($country === null) {
-                    throw new RuntimeException(
-                        'Onbekende country_slug '.$countrySlug.
-                        ' in tabblad BovenliggendePostzegels, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Onbekende :field :value in tabblad :sheet, rij :row',
+                        [
+                            'value' => $countrySlug,
+                            'row' => $row,
+                            'sheet' => 'BovenliggendePostzegels',
+                            'field' => 'country_slug',
+                        ]
                     );
                 }
 
                 if (($country->iso_code ?? '') !== $countryIsoCode) {
-                    throw new RuntimeException(
-                        'Conflicterende country_iso_code voor country_slug '.$countrySlug.
-                        ' in tabblad BovenliggendePostzegels, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Conflicterende country_iso_code voor country_slug :value in tabblad :sheet, rij :row',
+                        [
+                            'value' => $countrySlug,
+                            'row' => $row,
+                            'sheet' => 'BovenliggendePostzegels',
+                        ]
                     );
                 }
 
                 if ($name === '' || mb_strlen($name) > 200) {
-                    throw new RuntimeException(
-                        'Ongeldige name in tabblad BovenliggendePostzegels, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Ongeldige :field in tabblad :sheet, rij :row',
+                        [
+                            'row' => $row,
+                            'sheet' => 'BovenliggendePostzegels',
+                            'field' => 'name',
+                        ]
                     );
                 }
 
@@ -1634,8 +1842,13 @@ class CatalogEditionExchangeImporter
                         ]
                     ) === false
                 ) {
-                    throw new RuntimeException(
-                        'Ongeldig issue_year in tabblad BovenliggendePostzegels, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Ongeldig :field in tabblad :sheet, rij :row',
+                        [
+                            'row' => $row,
+                            'sheet' => 'BovenliggendePostzegels',
+                            'field' => 'issue_year',
+                        ]
                     );
                 }
 
@@ -1643,17 +1856,25 @@ class CatalogEditionExchangeImporter
                     $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $issueDate);
 
                     if ($date === false || $date->format('Y-m-d') !== $issueDate) {
-                        throw new RuntimeException(
-                            'Ongeldige issue_date '.$issueDate.
-                            ' in tabblad BovenliggendePostzegels, rij '.$row
+                        throw new CatalogEditionExchangeException(
+                            'Ongeldige :field :value in tabblad :sheet, rij :row',
+                            [
+                                'value' => $issueDate,
+                                'row' => $row,
+                                'sheet' => 'BovenliggendePostzegels',
+                                'field' => 'issue_date',
+                            ]
                         );
                     }
                 }
 
                 if (mb_strlen($faceValue) > 50) {
-                    throw new RuntimeException(
-                        'Veld face_value overschrijdt de maximale lengte van 50 tekens'.
-                        ' in tabblad BovenliggendePostzegels, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Veld face_value overschrijdt de maximale lengte van 50 tekens in tabblad :sheet, rij :row',
+                        [
+                            'row' => $row,
+                            'sheet' => 'BovenliggendePostzegels',
+                        ]
                     );
                 }
 
@@ -1666,10 +1887,14 @@ class CatalogEditionExchangeImporter
 
                 foreach ($textFields as $field => [$value, $maxLength]) {
                     if ($value !== null && mb_strlen((string) $value) > $maxLength) {
-                        throw new RuntimeException(
-                            'Veld '.$field.
-                            ' overschrijdt de maximale lengte van '.$maxLength.
-                            ' tekens in tabblad BovenliggendePostzegels, rij '.$row
+                        throw new CatalogEditionExchangeException(
+                            'Veld :field overschrijdt de maximale lengte van :max tekens in tabblad :sheet, rij :row',
+                            [
+                                'field' => $field,
+                                'max' => $maxLength,
+                                'row' => $row,
+                                'sheet' => 'BovenliggendePostzegels',
+                            ]
                         );
                     }
                 }
@@ -1724,8 +1949,11 @@ class CatalogEditionExchangeImporter
         $translationsSheet = $spreadsheet->getSheetByName('Postzegelvertalingen');
 
         if ($translationsSheet === null) {
-            throw new RuntimeException(
-                'Het tabblad Postzegelvertalingen ontbreekt.'
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Postzegelvertalingen',
+                ]
             );
         }
 
@@ -1752,9 +1980,14 @@ class CatalogEditionExchangeImporter
 
             // Controleer of de postzegel tijdens de import is gekoppeld.
             if ($stampId === null) {
-                throw new RuntimeException(
-                    'Onbekende exchange_stamp_id '.$exchangeStampId.
-                    ' in tabblad Postzegelvertalingen, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $exchangeStampId,
+                        'row' => $row,
+                        'sheet' => 'Postzegelvertalingen',
+                        'field' => 'exchange_stamp_id',
+                    ]
                 );
             }
 
@@ -1805,8 +2038,11 @@ class CatalogEditionExchangeImporter
         $catalogValuesSheet = $spreadsheet->getSheetByName('Cataloguswaarden');
 
         if ($catalogValuesSheet === null) {
-            throw new RuntimeException(
-                'Het tabblad Cataloguswaarden ontbreekt.'
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Cataloguswaarden',
+                ]
             );
         }
 
@@ -1844,9 +2080,14 @@ class CatalogEditionExchangeImporter
 
             // Controleer of de catalogusvermelding tijdens de import is gekoppeld.
             if ($catalogEntryId === null) {
-                throw new RuntimeException(
-                    'Onbekende exchange_stamp_id '.$exchangeStampId.
-                    ' in tabblad Cataloguswaarden, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $exchangeStampId,
+                        'row' => $row,
+                        'sheet' => 'Cataloguswaarden',
+                        'field' => 'exchange_stamp_id',
+                    ]
                 );
             }
 
@@ -1857,9 +2098,14 @@ class CatalogEditionExchangeImporter
 
             // Controleer of de waarderingscategorie bestaat.
             if ($condition === null) {
-                throw new RuntimeException(
-                    'Onbekende condition_slug '.$conditionSlug.
-                    ' in tabblad Cataloguswaarden, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $conditionSlug,
+                        'row' => $row,
+                        'sheet' => 'Cataloguswaarden',
+                        'field' => 'condition_slug',
+                    ]
                 );
             }
 
@@ -1955,8 +2201,11 @@ class CatalogEditionExchangeImporter
         $seriesValuesSheet = $spreadsheet->getSheetByName('Seriecataloguswaarden');
 
         if ($seriesValuesSheet === null) {
-            throw new RuntimeException(
-                'Het tabblad Seriecataloguswaarden ontbreekt.'
+            throw new CatalogEditionExchangeException(
+                'Het tabblad :sheet ontbreekt.',
+                [
+                    'sheet' => 'Seriecataloguswaarden',
+                ]
             );
         }
 
@@ -1972,9 +2221,14 @@ class CatalogEditionExchangeImporter
             $seriesId = $seriesIdMap[$exchangeSeriesId] ?? null;
 
             if ($seriesId === null) {
-                throw new RuntimeException(
-                    'Onbekende exchange_series_id '.$exchangeSeriesId.
-                    ' in tabblad Seriecataloguswaarden, rij '.$row
+                throw new CatalogEditionExchangeException(
+                    'Onbekende :field :value in tabblad :sheet, rij :row',
+                    [
+                        'value' => $exchangeSeriesId,
+                        'row' => $row,
+                        'sheet' => 'Seriecataloguswaarden',
+                        'field' => 'exchange_series_id',
+                    ]
                 );
             }
 
@@ -1992,9 +2246,14 @@ class CatalogEditionExchangeImporter
                     ->first();
 
                 if ($condition === null) {
-                    throw new RuntimeException(
-                        'Onbekende condition_slug '.$conditionSlug.
-                        ' in tabblad Seriecataloguswaarden, rij '.$row
+                    throw new CatalogEditionExchangeException(
+                        'Onbekende :field :value in tabblad :sheet, rij :row',
+                        [
+                            'value' => $conditionSlug,
+                            'row' => $row,
+                            'sheet' => 'Seriecataloguswaarden',
+                            'field' => 'condition_slug',
+                        ]
                     );
                 }
 

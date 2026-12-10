@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Backend;
 
+use App\Exceptions\CatalogEditionExchangeException;
 use App\Http\Controllers\Controller;
 use App\Imports\Exchange\CatalogEditionExchangeImporter;
 use App\Imports\Exchange\CatalogEditionExchangePreview;
@@ -43,7 +44,7 @@ class CatalogEditionImportController extends Controller
             );
         } catch (RuntimeException $exception) {
             throw ValidationException::withMessages([
-                'file' => $exception->getMessage(),
+                'file' => $this->importErrorMessage($exception),
             ]);
         }
 
@@ -105,9 +106,17 @@ class CatalogEditionImportController extends Controller
         }
 
         // Lees de gegevens uit het tijdelijk opgeslagen Excel-bestand.
-        $preview = $exchangePreview->getPreview(
-            Storage::disk('local')->path($import['file_path'])
-        );
+        try {
+            $preview = $exchangePreview->getPreview(
+                Storage::disk('local')->path($import['file_path'])
+            );
+        } catch (RuntimeException $exception) {
+            return redirect()
+                ->route('backend.catalogs.editions.import.create', $catalog)
+                ->withErrors([
+                    'file' => $this->importErrorMessage($exception),
+                ]);
+        }
 
         // Controleer of de cataloguseditie al bestaat.
         $existingEdition = $catalog->editions()
@@ -180,7 +189,7 @@ class CatalogEditionImportController extends Controller
             return redirect()
                 ->route('backend.catalogs.editions.import.preview', $catalog)
                 ->withErrors([
-                    'file' => $exception->getMessage(),
+                    'file' => $this->importErrorMessage($exception),
                 ]);
         }
 
@@ -197,5 +206,16 @@ class CatalogEditionImportController extends Controller
                 'edition' => $importedEdition,
             ])
             ->with('success', __('De cataloguseditie is succesvol geïmporteerd.'));
+    }
+
+    private function importErrorMessage(RuntimeException $exception): string
+    {
+        if ($exception instanceof CatalogEditionExchangeException) {
+            return $exception->localizedMessage();
+        }
+
+        report($exception);
+
+        return __('Er is een onverwachte fout opgetreden tijdens het verwerken van het Excel-bestand. Probeer het opnieuw.');
     }
 }

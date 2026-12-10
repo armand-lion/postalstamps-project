@@ -3901,7 +3901,10 @@ test('een gewijzigd catalogusnummer wordt als aanmaken en verwijderen geregistre
     }
 });
 
-test('een volledig ongewijzigde cataloguseditie veroorzaakt geen importgeschiedenis bij vervangen', function () {
+test('een volledig ongewijzigde cataloguseditie veroorzaakt geen importgeschiedenis bij vervangen', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     $catalog = Catalog::create([
         'name' => 'Testcatalogus geschiedenis ongewijzigde editie',
     ]);
@@ -4045,9 +4048,12 @@ test('een volledig ongewijzigde cataloguseditie veroorzaakt geen importgeschiede
     } finally {
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('een volgende import behoudt de bestaande catalogusgeschiedenis', function () {
+test('een volgende import behoudt de bestaande catalogusgeschiedenis', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     $catalog = Catalog::create([
         'name' => 'Testcatalogus behoud importgeschiedenis',
     ]);
@@ -4204,4 +4210,4 @@ test('een volgende import behoudt de bestaande catalogusgeschiedenis', function 
 
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);

@@ -2,8 +2,8 @@
 
 namespace App\Imports\Exchange;
 
+use App\Exceptions\CatalogEditionExchangeException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
-use RuntimeException;
 
 class CatalogEditionExchangePreview
 {
@@ -26,7 +26,7 @@ class CatalogEditionExchangePreview
 
             $spreadsheet = $reader->load($filePath);
         } catch (\Throwable $exception) {
-            throw new RuntimeException(
+            throw new CatalogEditionExchangeException(
                 'Het Excel-bestand kan niet worden geopend.',
                 previous: $exception
             );

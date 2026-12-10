@@ -115,7 +115,10 @@ afterEach(function () {
     }
 });
 
-test('een succesvolle import ruimt de actieve geschiedeniscontext volledig op', function () {
+test('een succesvolle import ruimt de actieve geschiedeniscontext volledig op', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     expect($this->history->getActiveBatch())->toBeNull();
 
     // Voer een import met een daadwerkelijke wijziging uit.
@@ -159,9 +162,12 @@ test('een succesvolle import ruimt de actieve geschiedeniscontext volledig op', 
     expect(
         (float) $log->fresh()->new_values['catalog_value']
     )->toBe(50.00);
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('een import beschermt een reeds actieve geschiedenisbatch', function () {
+test('een import beschermt een reeds actieve geschiedenisbatch', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak vooraf een afzonderlijke geschiedenisbatch aan.
     $existingBatch = $this->history->createBatch(
         $this->edition,
@@ -216,4 +222,4 @@ test('een import beschermt een reeds actieve geschiedenisbatch', function () {
         ->and(CatalogEdition::query()->count())->toBe(1);
 
     $this->assertDatabaseCount('catalog_change_logs', 1);
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);

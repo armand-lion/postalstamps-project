@@ -22,7 +22,10 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 uses(RefreshDatabase::class);
 
-test('een mislukte import draait catalogusgegevens en geschiedenis volledig terug', function (string $importMode) {
+test('een mislukte import draait catalogusgegevens en geschiedenis volledig terug', function (string $importMode, string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     $catalog = Catalog::create([
         'name' => 'Testcatalogus rollback importgeschiedenis',
     ]);
@@ -323,4 +326,4 @@ test('een mislukte import draait catalogusgegevens en geschiedenis volledig teru
     'nieuwe cataloguseditie' => ['create'],
     'aanvullen' => ['merge'],
     'vervangen' => ['replace'],
-]);
+])->with(['nl', 'en', 'de', 'fr', 'es']);

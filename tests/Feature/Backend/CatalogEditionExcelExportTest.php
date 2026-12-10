@@ -7,6 +7,7 @@ use App\Models\Stamp;
 use App\Models\StampCatalogValue;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 uses(RefreshDatabase::class);
@@ -57,6 +58,20 @@ test('een lege cataloguseditie kan naar Excel worden geëxporteerd', function ()
     );
 
     try {
+        // Controleer de metadata van het uitwisselingsformaat.
+        $metadataWorksheet = $spreadsheet->getSheetByName('Metadata');
+
+        expect($metadataWorksheet)->not->toBeNull();
+
+        expect($metadataWorksheet->getCell('B2')->getValue())
+            ->toBe('postalstamps-catalog-exchange');
+
+        expect($metadataWorksheet->getCell('B3')->getValue())
+            ->toBe('1.1');
+
+        expect($metadataWorksheet->getCell('B3')->getDataType())
+            ->toBe(DataType::TYPE_STRING);
+
         // Het uitwisselingsformaat v1.1 bevat 18 werkbladen.
         expect($spreadsheet->getSheetCount())->toBe(18);
 

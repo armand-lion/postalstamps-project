@@ -15889,7 +15889,10 @@ test('importmethode aanvullen voegt een nieuwe postzegel toe', function () {
     }
 });
 
-test('importmethode aanvullen behoudt een bestaande cataloguswaarde', function () {
+test('importmethode aanvullen behoudt een bestaande cataloguswaarde', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een testcatalogus aan.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus aanvullen bestaande cataloguswaarde',
@@ -16022,9 +16025,12 @@ test('importmethode aanvullen behoudt een bestaande cataloguswaarde', function (
 
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode aanvullen voegt een ontbrekende cataloguswaarde toe', function () {
+test('importmethode aanvullen voegt een ontbrekende cataloguswaarde toe', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een testcatalogus en bestaande cataloguseditie aan.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus aanvullen ontbrekende cataloguswaarde',
@@ -16195,9 +16201,12 @@ test('importmethode aanvullen voegt een ontbrekende cataloguswaarde toe', functi
 
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode vervangen werkt een bestaande cataloguswaarde bij', function () {
+test('importmethode vervangen werkt een bestaande cataloguswaarde bij', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een testcatalogus aan.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus vervangen bestaande cataloguswaarde',
@@ -16338,7 +16347,7 @@ test('importmethode vervangen werkt een bestaande cataloguswaarde bij', function
 
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
 test('importmethode vervangen voegt een ontbrekende cataloguswaarde toe', function () {
     // Maak een testcatalogus en bestaande cataloguseditie aan.
@@ -16799,7 +16808,10 @@ test('importmethode vervangen voegt een nieuwe postzegel toe', function () {
     }
 });
 
-test('importmethode aanvullen behoudt een bestaande seriecataloguswaarde', function () {
+test('importmethode aanvullen behoudt een bestaande seriecataloguswaarde', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een testcatalogus aan.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus aanvullen bestaande seriecataloguswaarde',
@@ -16938,9 +16950,12 @@ test('importmethode aanvullen behoudt een bestaande seriecataloguswaarde', funct
 
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode aanvullen voegt een ontbrekende seriecataloguswaarde toe', function () {
+test('importmethode aanvullen voegt een ontbrekende seriecataloguswaarde toe', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een testcatalogus aan.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus aanvullen ontbrekende seriecataloguswaarde',
@@ -17098,7 +17113,7 @@ test('importmethode aanvullen voegt een ontbrekende seriecataloguswaarde toe', f
 
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
 test('importmethode vervangen werkt een bestaande seriecataloguswaarde bij', function () {
     // Maak een testcatalogus aan.
@@ -17412,7 +17427,10 @@ test('importmethode vervangen voegt een ontbrekende seriecataloguswaarde toe', f
     }
 });
 
-test('importmethode vervangen draait gewijzigde seriecataloguswaarden terug bij een fout', function () {
+test('importmethode vervangen draait gewijzigde seriecataloguswaarden terug bij een fout', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een catalogus en bestaande cataloguseditie aan.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus rollback vervangen seriecataloguswaarden',
@@ -17607,9 +17625,12 @@ test('importmethode vervangen draait gewijzigde seriecataloguswaarden terug bij 
         // Verwijder het tijdelijke Excel-bestand.
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode vervangen draait gewijzigde cataloguswaarden terug bij een fout', function () {
+test('importmethode vervangen draait gewijzigde cataloguswaarden terug bij een fout', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een catalogus en bestaande cataloguseditie aan.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus rollback vervangen cataloguswaarden',
@@ -17817,9 +17838,12 @@ test('importmethode vervangen draait gewijzigde cataloguswaarden terug bij een f
         // Verwijder het tijdelijke Excel-bestand.
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode vervangen verwijdert catalogusvermeldingen die ontbreken in Excel', function () {
+test('importmethode vervangen verwijdert catalogusvermeldingen die ontbreken in Excel', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een catalogus en cataloguseditie aan.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus vervangen ontbrekende vermeldingen',
@@ -17952,7 +17976,7 @@ test('importmethode vervangen verwijdert catalogusvermeldingen die ontbreken in 
         // Verwijder het tijdelijke Excel-bestand.
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
 test('importmethode vervangen verwijdert cataloguswaarden die ontbreken in Excel', function () {
     // Maak een catalogus en bestaande cataloguseditie aan.
@@ -18210,7 +18234,10 @@ test('importmethode vervangen verwijdert seriecataloguswaarden die ontbreken in 
     }
 });
 
-test('importmethode vervangen behoudt seriecataloguswaarden van andere catalogusedities', function () {
+test('importmethode vervangen behoudt seriecataloguswaarden van andere catalogusedities', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een catalogus aan.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus bescherming andere serie-edities',
@@ -18378,9 +18405,12 @@ test('importmethode vervangen behoudt seriecataloguswaarden van andere catalogus
         // Verwijder het tijdelijke Excel-bestand.
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode vervangen behoudt bestaande postzegelthemas die ontbreken in Excel', function () {
+test('importmethode vervangen behoudt bestaande postzegelthemas die ontbreken in Excel', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een catalogus met twee edities.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus bescherming postzegelthemas',
@@ -18511,9 +18541,12 @@ test('importmethode vervangen behoudt bestaande postzegelthemas die ontbreken in
         // Verwijder het tijdelijke Excel-bestand.
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode vervangen behoudt persoonlijke postzegelexemplaren bij ontbrekende catalogusvermelding', function () {
+test('importmethode vervangen behoudt persoonlijke postzegelexemplaren bij ontbrekende catalogusvermelding', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     // Maak een catalogus en cataloguseditie aan.
     $catalog = Catalog::create([
         'name' => 'Testcatalogus bescherming persoonlijke exemplaren',
@@ -18671,9 +18704,12 @@ test('importmethode vervangen behoudt persoonlijke postzegelexemplaren bij ontbr
         // Verwijder het tijdelijke Excel-bestand.
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode vervangen behoudt algemene en persoonlijke postzegelafbeeldingen', function () {
+test('importmethode vervangen behoudt algemene en persoonlijke postzegelafbeeldingen', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     $catalog = Catalog::create([
         'name' => 'Testcatalogus bescherming afbeeldingen',
     ]);
@@ -18859,9 +18895,12 @@ test('importmethode vervangen behoudt algemene en persoonlijke postzegelafbeeldi
     } finally {
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode vervangen behoudt historische postzegelwaarderingen', function () {
+test('importmethode vervangen behoudt historische postzegelwaarderingen', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     $catalog = Catalog::create([
         'name' => 'Testcatalogus bescherming waarderingshistorie',
     ]);
@@ -19005,9 +19044,12 @@ test('importmethode vervangen behoudt historische postzegelwaarderingen', functi
     } finally {
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode vervangen behoudt bestaande postzegelvertalingen', function () {
+test('importmethode vervangen behoudt bestaande postzegelvertalingen', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     $catalog = Catalog::create([
         'name' => 'Testcatalogus bescherming postzegelvertalingen',
     ]);
@@ -19169,9 +19211,12 @@ test('importmethode vervangen behoudt bestaande postzegelvertalingen', function 
     } finally {
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode vervangen behoudt persoonlijke variantvertalingen', function () {
+test('importmethode vervangen behoudt persoonlijke variantvertalingen', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     $catalog = Catalog::create([
         'name' => 'Testcatalogus bescherming variantvertalingen',
     ]);
@@ -19353,9 +19398,12 @@ test('importmethode vervangen behoudt persoonlijke variantvertalingen', function
     } finally {
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
-test('importmethode vervangen behoudt persoonlijke waarderingshistorie', function () {
+test('importmethode vervangen behoudt persoonlijke waarderingshistorie', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(app()->getLocale())->toBe($locale);
     $catalog = Catalog::create([
         'name' => 'Testcatalogus bescherming persoonlijke waarderingen',
     ]);
@@ -19573,7 +19621,7 @@ test('importmethode vervangen behoudt persoonlijke waarderingshistorie', functio
     } finally {
         unlink($filePath);
     }
-});
+})->with(['nl', 'en', 'de', 'fr', 'es']);
 
 test('een nieuwe cataloguseditie hergebruikt een postzegel uit een eerdere editie van dezelfde catalogus', function () {
     // Maak een catalogus aan.
