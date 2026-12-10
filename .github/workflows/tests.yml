@@ -37,7 +37,7 @@ jobs:
       - name: Prepare isolated test environment
         run: |
           umask 077
-          (set -C; printf '%s\n' 'LOG_CHANNEL=single' > .env.testing)
+          (set -C; printf 'LOG_CHANNEL=single\nAPP_KEY=base64:%s\n' "$(php -r 'echo base64_encode(random_bytes(32));')" > .env.testing)
           chmod 600 .env.testing
 
       - name: Run CI Checks
