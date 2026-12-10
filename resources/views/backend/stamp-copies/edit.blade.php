@@ -16,6 +16,16 @@
                 </flux:text>
             </div>
 
+            @if ($stampCopy->user_id === auth()->id())
+                <flux:button
+                    :href="route('backend.stamp-copies.history.index', $stampCopy)"
+                    icon="arrow-path"
+                    class="border-theme-accent-3! bg-brown-6! text-zinc-900! hover:bg-brown-5!"
+                >
+                    {{ __('Wijzigingsgeschiedenis') }}
+                </flux:button>
+            @endif
+
         </div>
 
         {{-- Succes- en foutmeldingen --}}
@@ -497,14 +507,26 @@
 
                             $selectedWatermark = $watermarks->firstWhere('slug', $selectedWatermarkSlug);
 
-                            $selectedWatermarkName = $selectedWatermark
-                                ? $selectedWatermark->translationWithFallback()?->name ?? $selectedWatermark->slug
-                                : __('Selecteer een watermerk');
+                            $hasUnavailableWatermark =
+                                is_string($selectedWatermarkSlug) &&
+                                $selectedWatermarkSlug !== '' &&
+                                $selectedWatermark === null;
+
+                            $selectedWatermarkName = match (true) {
+                                $selectedWatermark !== null =>
+                                    $selectedWatermark->translationWithFallback()?->name ?? $selectedWatermark->slug,
+
+                                $hasUnavailableWatermark =>
+                                    $selectedWatermarkSlug . ' (' . __('Niet meer beschikbaar') . ')',
+
+                                default => __('Selecteer een watermerk'),
+                            };
                         @endphp
 
                         <div x-data="{
                             selectedSlug: @js($selectedWatermarkSlug),
-                            selectedName: @js($selectedWatermarkName)
+                            selectedName: @js($selectedWatermarkName),
+                            unavailableSlug: @js($hasUnavailableWatermark ? $selectedWatermarkSlug : null)
                         }">
 
                             <input type="hidden" name="watermark" x-model="selectedSlug">
@@ -533,6 +555,19 @@
 
                                     </flux:menu.item>
 
+                                    @if ($hasUnavailableWatermark && $selectedWatermarkSlug === $stampCopy->watermark)
+                                        <flux:menu.item as="button" type="button"
+                                            x-on:click="
+                                                selectedSlug = @js($selectedWatermarkSlug);
+                                                selectedName = @js($selectedWatermarkName);
+                                            "
+                                            class="w-full cursor-pointer text-amber-800! hover:bg-brown-5!">
+
+                                            {{ $selectedWatermarkName }}
+
+                                        </flux:menu.item>
+                                    @endif
+
                                     {{-- Beschikbare watermerken --}}
                                     @foreach ($watermarks as $watermark)
                                         @php
@@ -555,6 +590,15 @@
                                 </flux:menu>
 
                             </flux:dropdown>
+
+                            <div
+                                x-cloak
+                                x-show="unavailableSlug !== null && selectedSlug === unavailableSlug"
+                                class="mt-2 rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900">
+
+                                {{ __('Dit watermerk is niet meer beschikbaar voor dit land. Je kunt de bestaande waarde behouden, verwijderen of vervangen.') }}
+
+                            </div>
 
                         </div>
 
@@ -1004,7 +1048,7 @@
 
                     {{-- Waarderingsdatum --}}
                     <div class="flex flex-col">
-                        <x-forms.date-picker name="valuation_date" :label="__('Waarderingsdatum')" :value="old('valuation_date', now()->format('Y-m-d'))" />
+                        <x-forms.date-picker name="valuation_date" :label="__('Waarderingsdatum')" :value="app(\App\Services\UserTimezoneService::class)->today(auth()->user())" />
                     </div>
 
                     {{-- Waarde --}}

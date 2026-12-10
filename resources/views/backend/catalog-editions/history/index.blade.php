@@ -115,7 +115,7 @@
 
                                         {{-- Datum en tijd --}}
                                         <td class="px-4 py-3 whitespace-nowrap">
-                                            {{ $batch->created_at?->format('d-m-Y H:i') ?? '—' }}
+                                            <x-datetime.local :value="$batch->created_at" format="d-m-Y H:i" />
                                         </td>
 
                                         {{-- Bewerking --}}

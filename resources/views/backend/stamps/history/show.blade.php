@@ -50,7 +50,7 @@
                     </flux:text>
 
                     <flux:text class="mt-1 font-medium">
-                        {{ $batch->created_at?->format('d-m-Y H:i:s') ?? '—' }}
+                        <x-datetime.local :value="$batch->created_at" format="d-m-Y H:i:s" />
                     </flux:text>
                 </div>
 
@@ -63,7 +63,7 @@
                     <flux:text class="mt-1 font-medium text-zinc-900!">
                         {{ match ($batch->operation) {
                             'bulk_edit' => __('Bulkbewerking'),
-                            default => $batch->operation,
+                            default => __('Onbekende bewerking (:operation)', ['operation' => $batch->operation]),
                         } }}
                     </flux:text>
                 </div>
@@ -262,7 +262,7 @@
 
                                                 {{-- Veldnaam --}}
                                                 <td class="px-4 py-3 align-top font-medium">
-                                                    {{ $fieldLabels[$field] ?? str_replace('_', ' ', ucfirst($field)) }}
+                                                    {{ $fieldLabels[$field] ?? __('Onbekend veld (:field)', ['field' => $field]) }}
                                                 </td>
 
                                                 {{-- Oude waarde --}}

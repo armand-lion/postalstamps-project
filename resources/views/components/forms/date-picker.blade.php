@@ -2,13 +2,22 @@
 
 @php
     $selectedDate = old($name, $value);
+
+    $user = auth()->user();
+
+    $localNow = $user !== null
+        ? app(\App\Services\UserTimezoneService::class)->now($user)
+        : \Carbon\CarbonImmutable::now('UTC');
+
+    $initialMonth = (int) $localNow->format('n') - 1;
+    $initialYear = (int) $localNow->format('Y');
 @endphp
 
 <div x-data="{
     open: false,
     selectedDate: @if ($livewireModel) $wire.entangle(@js($livewireModel)) @else @js($selectedDate) @endif,
-    currentMonth: new Date().getMonth(),
-    currentYear: new Date().getFullYear(),
+    currentMonth: @js($initialMonth),
+    currentYear: @js($initialYear),
 
     minYear: 1840,
     maxYear: 2200,
@@ -154,7 +163,7 @@
     {{-- Kalenderpopup --}}
     <div x-show="open" x-cloak x-on:click.outside="open = false" x-on:keydown.escape.window="open = false"
         role="dialog" aria-label="{{ __('Datum selecteren') }}"
-        class="absolute top-18 left-0 z-50 w-[300px] max-w-[calc(100vw-2rem)] rounded-xl border border-theme-accent-1 bg-brown-6 p-4 shadow-xl"">
+        class="absolute top-18 left-0 z-50 w-[300px] max-w-[calc(100vw-2rem)] rounded-xl border border-theme-accent-1 bg-brown-6 p-4 shadow-xl">
 
         {{-- Kalenderkop --}}
         <div class="flex items-center justify-between gap-3 rounded-lg bg-brown-2 p-3">

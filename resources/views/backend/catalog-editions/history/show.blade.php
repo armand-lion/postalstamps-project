@@ -50,7 +50,7 @@
                     </flux:text>
 
                     <flux:text class="mt-1 font-medium">
-                        {{ $batch->created_at?->format('d-m-Y H:i:s') ?? '—' }}
+                        <x-datetime.local :value="$batch->created_at" format="d-m-Y H:i:s" />
                     </flux:text>
                 </div>
 
@@ -329,7 +329,7 @@
                                                     <tr class="transition-colors hover:bg-brown-5!">
 
                                                         <td class="px-4 py-3 font-medium">
-                                                            {{ $fieldLabels[$field] ?? str_replace('_', ' ', ucfirst($field)) }}
+                                                            {{ $fieldLabels[$field] ?? __('Onbekend veld (:field)', ['field' => $field]) }}
                                                         </td>
 
                                                         <td class="px-4 py-3">
