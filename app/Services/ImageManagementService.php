@@ -211,7 +211,7 @@ class ImageManagementService
 
                 if (! $image->exists) {
                     throw new \RuntimeException(
-                        'De afbeelding kon niet worden geregistreerd.'
+                        __('De afbeelding kon niet worden geregistreerd.')
                     );
                 }
 
@@ -301,7 +301,7 @@ class ImageManagementService
                 // Werk de afbeeldingsgegevens bij.
                 if (! $lockedImage->update($attributes)) {
                     throw new \RuntimeException(
-                        'De afbeeldingsgegevens konden niet worden bijgewerkt.'
+                        __('De afbeeldingsgegevens konden niet worden bijgewerkt.')
                     );
                 }
 
@@ -396,7 +396,7 @@ class ImageManagementService
 
             if (! $lockedImage->delete()) {
                 throw new \RuntimeException(
-                    'De afbeelding kon niet worden verwijderd.'
+                    __('De afbeelding kon niet worden verwijderd.')
                 );
             }
 

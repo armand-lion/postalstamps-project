@@ -16,6 +16,14 @@
                 </flux:text>
             </div>
 
+            <flux:button
+                :href="route('backend.personal-collection.history.index')"
+                icon="arrow-path"
+                class="border-theme-accent-3! bg-brown-6! text-zinc-900! hover:bg-brown-5!"
+            >
+                {{ __('Wijzigingsgeschiedenis') }}
+            </flux:button>
+
         </div>
 
         {{-- Succesmelding --}}

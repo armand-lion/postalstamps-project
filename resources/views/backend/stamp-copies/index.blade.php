@@ -15,11 +15,23 @@
                 </flux:text>
             </div>
 
-            <flux:button :href="route('backend.stamp-copies.create')" variant="primary" icon="plus" class="bg-brown-2!">
+            <div class="flex flex-wrap gap-3">
 
-                {{ __('Postzegel aan verzameling toevoegen') }}
+                <flux:button
+                    :href="route('backend.personal-collection.history.index')"
+                    icon="arrow-path"
+                    class="border-theme-accent-3! bg-brown-6! text-zinc-900! hover:bg-brown-5!"
+                >
+                    {{ __('Wijzigingsgeschiedenis') }}
+                </flux:button>
 
-            </flux:button>
+                <flux:button :href="route('backend.stamp-copies.create')" variant="primary" icon="plus" class="bg-brown-2!">
+
+                    {{ __('Postzegel aan verzameling toevoegen') }}
+
+                </flux:button>
+
+            </div>
         </div>
 
         {{-- Succesmelding en foutmelding --}}

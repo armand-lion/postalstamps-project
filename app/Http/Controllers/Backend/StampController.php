@@ -364,8 +364,8 @@ class StampController extends Controller
             imageRequired: false,
             typeRequired: false
         ), $this->translationValidationRules()), [
-            'catalog_number.required_with' => 'Het catalogusnummer is verplicht wanneer je een cataloguseditie selecteert.',
-            'catalog_edition_id.required_with' => 'Selecteer een cataloguseditie wanneer je een catalogusnummer invult.',
+            'catalog_number.required_with' => __('Het catalogusnummer is verplicht wanneer je een cataloguseditie selecteert.'),
+            'catalog_edition_id.required_with' => __('Selecteer een cataloguseditie wanneer je een catalogusnummer invult.'),
         ], $this->translationValidationAttributes());
 
         // Haal de vertalingen uit de gevalideerde gegevens.
@@ -606,7 +606,9 @@ class StampController extends Controller
             ->route('backend.stamps.index')
             ->with(
                 'success',
-                "Postzegel '{$stamp->name}' is toegevoegd."
+                __('Postzegel \':name\' is toegevoegd.', [
+                    'name' => $stamp->name,
+                ])
             );
     }
 
@@ -852,8 +854,8 @@ class StampController extends Controller
                 'string',
             ],
         ], $this->translationValidationRules()), [
-            'catalog_number.required_with' => 'Het catalogusnummer is verplicht wanneer je een cataloguseditie selecteert.',
-            'catalog_edition_id.required_with' => 'Selecteer een cataloguseditie wanneer je een catalogusnummer invult.',
+            'catalog_number.required_with' => __('Het catalogusnummer is verplicht wanneer je een cataloguseditie selecteert.'),
+            'catalog_edition_id.required_with' => __('Selecteer een cataloguseditie wanneer je een catalogusnummer invult.'),
         ], $this->translationValidationAttributes());
 
         // Voorkom dat een hoofdpostzegel met bestaande varianten
@@ -1312,7 +1314,9 @@ class StampController extends Controller
             ->route('backend.stamps.index')
             ->with(
                 'success',
-                "Postzegel '{$stamp->name}' is bijgewerkt."
+                __('Postzegel \':name\' is bijgewerkt.', [
+                    'name' => $stamp->name,
+                ])
             );
     }
 
@@ -1338,7 +1342,9 @@ class StampController extends Controller
                 ->route('backend.stamps.index')
                 ->with(
                     'error',
-                    "Postzegel '{$name}' kan niet worden verwijderd, omdat er nog gekoppelde gegevens bestaan."
+                    __('Postzegel \':name\' kan niet worden verwijderd, omdat er nog gekoppelde gegevens bestaan.', [
+                        'name' => $name,
+                    ])
                 );
         }
 
@@ -1352,7 +1358,9 @@ class StampController extends Controller
             ->route('backend.stamps.index')
             ->with(
                 'success',
-                "Postzegel '{$name}' is verwijderd."
+                __('Postzegel \':name\' is verwijderd.', [
+                    'name' => $name,
+                ])
             );
     }
 }

@@ -77,7 +77,7 @@
                     </dt>
 
                     <dd class="mt-1 font-medium">
-                        {{ __($entityTypes[$country->entity_type] ?? $country->entity_type) }}
+                        {{ isset($entityTypes[$country->entity_type]) ? __($entityTypes[$country->entity_type]) : __('Onbekend type (:type)', ['type' => $country->entity_type]) }}
                     </dd>
                 </div>
 

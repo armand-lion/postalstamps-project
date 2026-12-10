@@ -355,7 +355,9 @@ test('de backend behoudt bestaande vertalingen bij lege taalvelden', function ()
 });
 
 test('een Engelstalige gebruiker kan een postzegel zonder Nederlandse naam toevoegen', function () {
-    app()->setLocale('en');
+    $this->withSession([
+        'locale' => 'en',
+    ]);
 
     $user = User::factory()->create(['is_admin' => true]);
     $country = Country::factory()->create();
@@ -404,7 +406,9 @@ test('een Engelstalige gebruiker kan een postzegel zonder Nederlandse naam toevo
 });
 
 test('de backend vereist een naam in de actieve applicatietaal', function () {
-    app()->setLocale('en');
+    $this->withSession([
+        'locale' => 'en',
+    ]);
 
     $user = User::factory()->create(['is_admin' => true]);
     $country = Country::factory()->create();
@@ -439,7 +443,9 @@ test('de backend vereist een naam in de actieve applicatietaal', function () {
 });
 
 test('een Engelstalige gebruiker kan een postzegel zonder Nederlandse naam wijzigen', function () {
-    app()->setLocale('en');
+    $this->withSession([
+        'locale' => 'en',
+    ]);
 
     $user = User::factory()->create(['is_admin' => true]);
 

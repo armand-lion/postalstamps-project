@@ -193,7 +193,7 @@
                     <flux:field>
                         <flux:label>{{ __('Nominale waarde') }}</flux:label>
                         <flux:input type="text" name="face_value" maxlength="50" value="{{ old('face_value') }}"
-                            placeholder="Bijv. 5, 7½, 12½, 1½ of A" />
+                            placeholder="{{ __('Bijv. 5, 7½, 12½, 1½ of A') }}" />
                         <div class="min-h-5">
                             <flux:error name="face_value" />
                         </div>

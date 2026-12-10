@@ -57,7 +57,7 @@
                 </flux:heading>
 
                 <flux:text class="mt-1">
-                    {{ trans_choice(__(':count stamp found|:count stamps found'), $stamps->total()) }}
+                    {{ trans_choice(':count stamp found|:count stamps found', $stamps->total()) }}
                 </flux:text>
             </div>
 

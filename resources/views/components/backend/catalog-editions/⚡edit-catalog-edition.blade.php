@@ -5,7 +5,8 @@ use App\Models\CatalogEdition;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
-new class extends Component {
+new class extends Component
+{
     public Catalog $catalog;
 
     public CatalogEdition $edition;
@@ -80,8 +81,23 @@ new class extends Component {
 
 ?>
 
-<div class=" rounded-xl border border-theme-accent-3 bg-brown-6 p-6">
-    <form wire:submit="save" class="space-y-6">
+<div class="flex flex-col gap-6">
+
+    {{-- Validatiefouten --}}
+    @if ($errors->any())
+        <div
+            role="alert"
+            class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+            <ul class="list-inside list-disc space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <div class="rounded-xl border border-theme-accent-3 bg-brown-6 p-6">
+    <form wire:submit="save" class="space-y-6" novalidate>
 
         {{-- Editienaam --}}
         <flux:field>
@@ -96,7 +112,9 @@ new class extends Component {
                 placeholder="{{ __('Bijvoorbeeld: NVPH 2026') }}" required
                 class="block h-10 w-full rounded-lg border border-theme-accent-3 bg-brown-5 px-3 text-sm text-zinc-900 placeholder:text-zinc-500 focus:border-theme-accent-3 focus:outline-none focus:ring-2 focus:ring-theme-accent-3 focus:ring-offset-2 focus:ring-offset-brown-5">
 
-            <flux:error name="edition_name" />
+            <div class="min-h-5">
+                <flux:error name="edition_name" />
+            </div>
         </flux:field>
 
         {{-- Editiejaar --}}
@@ -148,7 +166,9 @@ new class extends Component {
                 </div>
             </div>
 
-            <flux:error name="edition_year" />
+            <div class="min-h-5">
+                <flux:error name="edition_year" />
+            </div>
         </flux:field>
 
         {{-- Publicatiedatum --}}
@@ -255,7 +275,9 @@ new class extends Component {
             <textarea wire:model="notes" rows="4" placeholder="{{ __('Eventuele opmerkingen over deze cataloguseditie') }}"
                 class="block w-full resize-y rounded-lg border border-theme-accent-3 bg-brown-5 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-500 focus:border-theme-accent-3 focus:outline-none focus:ring-2 focus:ring-theme-accent-3 focus:ring-offset-2 focus:ring-offset-brown-5"></textarea>
 
-            <flux:error name="notes" />
+            <div class="min-h-5">
+                <flux:error name="notes" />
+            </div>
         </flux:field>
 
         {{-- Actieknoppen --}}
@@ -276,4 +298,5 @@ new class extends Component {
         </div>
 
     </form>
+</div>
 </div>

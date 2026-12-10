@@ -62,14 +62,14 @@ class CatalogEditionComparisonService
         // Beide edities moeten tot dezelfde catalogus behoren.
         if ($previousEdition->catalog_id !== $currentEdition->catalog_id) {
             throw new \InvalidArgumentException(
-                'De catalogusedities moeten tot dezelfde catalogus behoren.'
+                __('De catalogusedities moeten tot dezelfde catalogus behoren.')
             );
         }
 
         // Een editie mag niet met zichzelf worden vergeleken.
         if ($previousEdition->id === $currentEdition->id) {
             throw new \InvalidArgumentException(
-                'Selecteer twee verschillende catalogusedities.'
+                __('Selecteer twee verschillende catalogusedities.')
             );
         }
 

@@ -334,7 +334,7 @@
 
                         <input type="text" name="face_value" maxlength="50"
                             value="{{ old('face_value', $stamp->face_value) }}"
-                            placeholder="Bijv. 5, 7½, 12½, 1½ of A"
+                            placeholder="{{ __('Bijv. 5, 7½, 12½, 1½ of A') }}"
                             class="block h-10 w-full rounded-lg border border-theme-accent-3! bg-brown-5! px-3 text-sm text-zinc-900! shadow-xs outline-none transition-colors hover:bg-brown-5! focus:border-theme-accent-3! focus:ring-2 focus:ring-theme-accent-3/30" />
 
                         <flux:error name="face_value" />

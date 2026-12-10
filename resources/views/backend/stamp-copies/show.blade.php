@@ -32,6 +32,16 @@
 
             <div class="flex flex-wrap gap-3">
 
+                @if ($stampCopy->user_id === auth()->id())
+                    <flux:button
+                        :href="route('backend.stamp-copies.history.index', $stampCopy)"
+                        icon="arrow-path"
+                        class="border-theme-accent-3! bg-brown-6! text-zinc-900! hover:bg-brown-5!"
+                    >
+                        {{ __('Wijzigingsgeschiedenis') }}
+                    </flux:button>
+                @endif
+
                 <flux:button :href="route('backend.stamp-copies.index')" variant="ghost" icon="arrow-left">
                     {{ __('Terug naar overzicht') }}
                 </flux:button>
@@ -340,8 +350,16 @@
                         {{ __('Watermerk') }}
                     </dt>
                     <dd class="mt-1 font-medium text-zinc-900">
-                        {{ $stampCopy->stamp->country->watermarks()->where('slug', $stampCopy->watermark)->first()
-                            ?->translationWithFallback()?->name ?? '—' }}
+                        @if ($stampCopy->watermark === null || $stampCopy->watermark === '')
+                            —
+                        @elseif ($selectedWatermark !== null)
+                            {{ $selectedWatermark->translationWithFallback()?->name ?? $selectedWatermark->slug }}
+                        @else
+                            <span class="text-amber-800">
+                                {{ $stampCopy->watermark }}
+                                ({{ __('Niet meer beschikbaar') }})
+                            </span>
+                        @endif
                     </dd>
                 </div>
 

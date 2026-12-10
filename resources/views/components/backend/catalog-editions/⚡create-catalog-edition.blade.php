@@ -6,7 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
-new class extends Component {
+new class extends Component
+{
     public Catalog $catalog;
 
     public string $edition_name = '';
@@ -85,7 +86,7 @@ new class extends Component {
 
     private function duplicationConfirmationSessionKey(): string
     {
-        return 'catalog_edition_duplication_pending.' . $this->getId();
+        return 'catalog_edition_duplication_pending.'.$this->getId();
     }
 
     public function cancelDuplication(): void
@@ -168,8 +169,23 @@ new class extends Component {
 };
 ?>
 
-<div class="rounded-lg border border-theme-accent-1 bg-brown-6 p-5">
-    <form wire:submit="save" class="space-y-6">
+<div class="flex flex-col gap-6">
+
+    {{-- Validatiefouten --}}
+    @if ($errors->any())
+        <div
+            role="alert"
+            class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+            <ul class="list-inside list-disc space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <div class="rounded-lg border border-theme-accent-1 bg-brown-6 p-5">
+    <form wire:submit="save" class="space-y-6" novalidate>
 
         {{-- Editienaam --}}
         <flux:field>
@@ -183,7 +199,9 @@ new class extends Component {
             <input type="text" wire:model="edition_name" maxlength="150"
                 placeholder="{{ __('Bijvoorbeeld: NVPH 2026') }}"
                 class="w-[320px]! max-w-full block h-10 w-full rounded-lg border border-theme-accent-3 bg-brown-5 px-3 text-sm text-zinc-900 placeholder:text-zinc-500 focus:border-theme-accent-3 focus:outline-none focus:ring-2 focus:ring-theme-accent-3 focus:ring-offset-2 focus:ring-offset-brown-5">
-            <flux:error name="edition_name" />
+            <div class="min-h-5">
+                <flux:error name="edition_name" />
+            </div>
         </flux:field>
 
         {{-- Editiejaar --}}
@@ -232,7 +250,9 @@ new class extends Component {
 
                 </div>
             </div>
-            <flux:error name="edition_year" />
+            <div class="min-h-5">
+                <flux:error name="edition_year" />
+            </div>
         </flux:field>
 
         {{-- Publicatiedatum --}}
@@ -245,7 +265,6 @@ new class extends Component {
             <div class="w-full max-w-[320px]">
                 <x-forms.date-picker name="publication_date" :value="$publication_date" livewire-model="publication_date" />
             </div>
-            <flux:error name="publication_date" />
         </flux:field>
 
         {{-- Valuta --}}
@@ -362,7 +381,9 @@ new class extends Component {
             <textarea wire:model="notes" rows="4" placeholder="{{ __('Eventuele opmerkingen over deze cataloguseditie') }}"
                 class="block w-full rounded-lg border border-theme-accent-3 bg-brown-5 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-500 focus:border-theme-accent-3 focus:outline-none focus:ring-2 focus:ring-theme-accent-3 focus:ring-offset-2 focus:ring-offset-brown-5"></textarea>
 
-            <flux:error name="notes" />
+            <div class="min-h-5">
+                <flux:error name="notes" />
+            </div>
         </flux:field>
 
         {{-- Gegevens overnemen uit bestaande cataloguseditie --}}
@@ -432,7 +453,9 @@ new class extends Component {
 
                 </div>
 
-                <flux:error name="source_edition_id" />
+                <div class="min-h-5">
+                    <flux:error name="source_edition_id" />
+                </div>
             </flux:field>
 
             {{-- Voorbeeldweergave duplicatie --}}
@@ -508,7 +531,9 @@ new class extends Component {
                     {{ __('Wanneer deze optie is geselecteerd, worden ook de toegestane cataloguswaarden uit de broneditie overgenomen.') }}
                 </flux:description>
 
-                <flux:error name="copy_catalog_values" />
+                <div class="min-h-5">
+                    <flux:error name="copy_catalog_values" />
+                </div>
             </flux:field>
 
         </div>
@@ -622,4 +647,5 @@ new class extends Component {
 
         </div>
     </flux:modal>
+</div>
 </div>

@@ -574,7 +574,21 @@ class StampCopyController extends Controller
             'valuations',
         ]);
 
-        return view('backend.stamp-copies.show', compact('stampCopy'));
+        $selectedWatermark = null;
+
+        if ($stampCopy->watermark !== null && $stampCopy->watermark !== '') {
+            $selectedWatermark = Watermark::query()
+                ->where('country_id', $stampCopy->stamp->country_id)
+                ->where('slug', $stampCopy->watermark)
+                ->where('is_active', true)
+                ->with('translations')
+                ->first();
+        }
+
+        return view('backend.stamp-copies.show', compact(
+            'stampCopy',
+            'selectedWatermark'
+        ));
     }
 
     /**
@@ -648,8 +662,6 @@ class StampCopyController extends Controller
             404
         );
 
-        $stampCopy->load('stamp');
-
         $validated = $request->validate([
             'condition_id' => ['required', 'integer', 'exists:conditions,id'],
 
@@ -679,9 +691,7 @@ class StampCopyController extends Controller
             'watermark' => [
                 'nullable',
                 'string',
-                Rule::exists('watermarks', 'slug')
-                    ->where('country_id', $stampCopy->stamp->country_id)
-                    ->where('is_active', true),
+                'max:150',
             ],
 
             // Tanding
@@ -738,6 +748,7 @@ class StampCopyController extends Controller
         $user = $request->user();
 
         DB::transaction(function () use (
+            $request,
             $user,
             $stampCopy,
             $validated,
@@ -749,6 +760,27 @@ class StampCopyController extends Controller
                 ->whereKey($stampCopy->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            // Valideer een gewijzigd watermerk op basis van het
+            // actuele, vergrendelde persoonlijke exemplaar.
+            if (
+                array_key_exists('watermark', $validated)
+                && $validated['watermark'] !== null
+                && $validated['watermark'] !== $lockedCopy->watermark
+            ) {
+                $lockedCopy->load('stamp');
+
+                $request->validate([
+                    'watermark' => [
+                        'required',
+                        'string',
+                        'max:150',
+                        Rule::exists('watermarks', 'slug')
+                            ->where('country_id', $lockedCopy->stamp->country_id)
+                            ->where('is_active', true),
+                    ],
+                ]);
+            }
 
             $batch = $historyService->createBatch(
                 $user,

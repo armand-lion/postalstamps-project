@@ -1255,13 +1255,13 @@ class StampBulkEditService
     ): StampChangeBatch {
         if (DB::transactionLevel() === 0) {
             throw new \LogicException(
-                'Een bulkbewerking moet binnen een databasetransactie worden uitgevoerd.'
+                __('Een bulkbewerking moet binnen een databasetransactie worden uitgevoerd.')
             );
         }
 
         if (! $this->canApplyPreview($this->summarizePreview($preview))) {
             throw new \LogicException(
-                'Het wijzigingsoverzicht bevat conflicten of geen uitvoerbare wijzigingen.'
+                __('Het wijzigingsoverzicht bevat conflicten of geen uitvoerbare wijzigingen.')
             );
         }
 
@@ -1293,7 +1293,7 @@ class StampBulkEditService
             if ($attributes !== []) {
                 if (! $stamp->update($attributes)) {
                     throw new \RuntimeException(
-                        'De postzegelwijzigingen konden niet worden opgeslagen.'
+                        __('De postzegelwijzigingen konden niet worden opgeslagen.')
                     );
                 }
             }

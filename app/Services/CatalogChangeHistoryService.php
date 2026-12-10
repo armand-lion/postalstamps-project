@@ -80,7 +80,7 @@ class CatalogChangeHistoryService
     ): CatalogChangeLog {
         if (! in_array($action, ['created', 'updated', 'deleted'], true)) {
             throw new InvalidArgumentException(
-                'Ongeldige actie voor catalogusgeschiedenis.'
+                __('Ongeldige actie voor catalogusgeschiedenis.')
             );
         }
 
@@ -101,7 +101,7 @@ class CatalogChangeHistoryService
 
             if ($catalogEntry === null) {
                 throw new InvalidArgumentException(
-                    'De catalogusvermelding ontbreekt bij deze cataloguswaarde.'
+                    __('De catalogusvermelding ontbreekt bij deze cataloguswaarde.')
                 );
             }
 
@@ -116,13 +116,13 @@ class CatalogChangeHistoryService
             $conditionId = $record->condition_id;
         } else {
             throw new InvalidArgumentException(
-                'Dit model wordt niet ondersteund door de catalogusgeschiedenis.'
+                __('Dit model wordt niet ondersteund door de catalogusgeschiedenis.')
             );
         }
 
         if ($catalogEditionId !== $batch->catalog_edition_id) {
             throw new InvalidArgumentException(
-                'De cataloguseditie van het record komt niet overeen met de batch.'
+                __('De cataloguseditie van het record komt niet overeen met de batch.')
             );
         }
 

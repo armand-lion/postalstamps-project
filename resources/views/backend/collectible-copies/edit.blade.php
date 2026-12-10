@@ -6,15 +6,29 @@
 
         <div class="flex flex-col gap-6 p-4 md:p-6">
 
-            <div class="rounded-lg border border-theme-accent-1 bg-brown-6 p-5">
+            <div class="flex flex-col justify-between gap-4 rounded-lg border border-theme-accent-1 bg-brown-6 p-5 sm:flex-row sm:items-center">
 
-                <flux:heading size="xl">
-                    {{ __('Verzamelobject in verzameling bewerken') }}
-                </flux:heading>
+                <div>
 
-                <flux:text class="mt-2">
-                    {{ __('Bewerk de gegevens van een verzamelobject in je persoonlijke verzameling.') }}
-                </flux:text>
+                    <flux:heading size="xl">
+                        {{ __('Verzamelobject in verzameling bewerken') }}
+                    </flux:heading>
+
+                    <flux:text class="mt-2">
+                        {{ __('Bewerk de gegevens van een verzamelobject in je persoonlijke verzameling.') }}
+                    </flux:text>
+
+                </div>
+
+                @if ($collectibleCopy->user_id === auth()->id())
+                    <flux:button
+                        :href="route('backend.collectible-copies.history.index', $collectibleCopy)"
+                        icon="arrow-path"
+                        class="border-theme-accent-3! bg-brown-6! text-zinc-900! hover:bg-brown-5!"
+                    >
+                        {{ __('Wijzigingsgeschiedenis') }}
+                    </flux:button>
+                @endif
 
             </div>
 

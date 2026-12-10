@@ -566,9 +566,9 @@ class StampBulkEditController extends Controller
 
         return redirect()
             ->route('backend.stamps.bulk-edit.index')
-            ->with('success', __(
+            ->with('success', trans_choice(
                 ':count postzegels zijn succesvol gewijzigd.',
-                ['count' => $result->stamp_count]
+                $result->stamp_count
             ));
     }
 

@@ -32,7 +32,7 @@ class CatalogChangeBatch extends Model
             'import_create' => __('Nieuwe cataloguseditie importeren'),
             'import_merge' => __('Cataloguseditie aanvullen'),
             'import_replace' => __('Cataloguseditie vervangen'),
-            default => ucfirst(str_replace('_', ' ', $this->operation)),
+            default => __('Onbekende bewerking (:operation)', ['operation' => $this->operation]),
         };
     }
 

@@ -26,13 +26,13 @@ class CatalogEditionDuplicationService
     ): void {
         if ($sourceEdition->id === $targetEdition->id) {
             throw new InvalidArgumentException(
-                'Een cataloguseditie kan niet naar zichzelf worden gekopieerd.'
+                __('Een cataloguseditie kan niet naar zichzelf worden gekopieerd.')
             );
         }
 
         if ($sourceEdition->catalog_id !== $targetEdition->catalog_id) {
             throw new InvalidArgumentException(
-                'De bron- en doeleditie moeten bij dezelfde catalogus horen.'
+                __('De bron- en doeleditie moeten bij dezelfde catalogus horen.')
             );
         }
     }
@@ -99,7 +99,9 @@ class CatalogEditionDuplicationService
                     $targetEdition,
                     'duplicate',
                     $user,
-                    'Duplicatie van catalogusvermeldingen vanuit '.$sourceEdition->edition_name
+                    __('Duplicatie van catalogusvermeldingen vanuit :edition', [
+                        'edition' => $sourceEdition->edition_name,
+                    ])
                 );
 
                 // Activeer de geschiedenisbatch voor de observers.

@@ -89,7 +89,7 @@ class StampSeriesController extends Controller
 
         return redirect()
             ->route('backend.stamp-series.index')
-            ->with('success', 'Postzegelserie is aangemaakt.');
+            ->with('success', __('Postzegelserie is aangemaakt.'));
     }
 
     /**
@@ -140,7 +140,7 @@ class StampSeriesController extends Controller
 
         return redirect()
             ->route('backend.stamp-series.index')
-            ->with('success', 'Postzegelserie is bijgewerkt.');
+            ->with('success', __('Postzegelserie is bijgewerkt.'));
     }
 
     /**
@@ -159,7 +159,9 @@ class StampSeriesController extends Controller
                 ->route('backend.stamp-series.index')
                 ->with(
                     'error',
-                    "Postzegelserie '{$name}' kan niet worden verwijderd, omdat er nog postzegels of cataloguswaarden aan gekoppeld zijn."
+                    __('Postzegelserie \':name\' kan niet worden verwijderd, omdat er nog postzegels of cataloguswaarden aan gekoppeld zijn.', [
+                        'name' => $name,
+                    ])
                 );
         }
 
@@ -167,6 +169,8 @@ class StampSeriesController extends Controller
 
         return redirect()
             ->route('backend.stamp-series.index')
-            ->with('success', "Postzegelserie '{$name}' is verwijderd.");
+            ->with('success', __('Postzegelserie \':name\' is verwijderd.', [
+                'name' => $name,
+            ]));
     }
 }

@@ -144,7 +144,7 @@
 
                                     {{-- Type --}}
                                     <td class="px-4 py-3">
-                                        {{ __($entityTypes[$country->entity_type] ?? $country->entity_type) }}
+                                        {{ isset($entityTypes[$country->entity_type]) ? __($entityTypes[$country->entity_type]) : __('Onbekend type (:type)', ['type' => $country->entity_type]) }}
                                     </td>
 
                                     {{-- Historische periode --}}
