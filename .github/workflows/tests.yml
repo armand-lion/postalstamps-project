@@ -37,7 +37,7 @@ jobs:
       - name: Prepare isolated test environment
         run: |
           umask 077
-          (set -C; : > .env.testing)
+          (set -C; printf '%s\n' 'LOG_CHANNEL=single' > .env.testing)
           chmod 600 .env.testing
 
       - name: Run CI Checks
