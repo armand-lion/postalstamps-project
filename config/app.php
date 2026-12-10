@@ -80,6 +80,8 @@ return [
 
     'locale' => env('APP_LOCALE', 'nl'),
 
+    'default_locale' => env('APP_LOCALE', 'nl'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'nl'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'nl_NL'),

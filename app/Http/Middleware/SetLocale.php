@@ -2,36 +2,22 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\ApplicationLocaleService;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpFoundation\Response;
 
 class SetLocale
 {
-    /**
-     * The supported application locales.
-     */
-    private const SUPPORTED_LOCALES = [
-        'nl',
-        'en',
-        'de',
-        'fr',
-        'es',
-    ];
+    public function __construct(
+        private readonly ApplicationLocaleService $localeService
+    ) {}
 
-    /**
-     * Handle an incoming request.
-     */
-    public function handle(Request $request, Closure $next): Response
-    {
-        $locale = session('locale', config('app.locale'));
-
-        if (! in_array($locale, self::SUPPORTED_LOCALES, true)) {
-            $locale = config('app.fallback_locale');
-        }
-
-        App::setLocale($locale);
+    public function handle(
+        Request $request,
+        Closure $next
+    ): Response {
+        $this->localeService->apply($request);
 
         return $next($request);
     }

@@ -14,6 +14,7 @@ use App\Http\Controllers\Backend\CollectibleCopyController;
 use App\Http\Controllers\Backend\CollectibleCopyImageController;
 use App\Http\Controllers\Backend\CollectibleTypeController;
 use App\Http\Controllers\Backend\CountryController;
+use App\Http\Controllers\Backend\PersonalCollectionHistoryController;
 use App\Http\Controllers\Backend\StampBulkEditController;
 use App\Http\Controllers\Backend\StampCatalogValueReviewController;
 use App\Http\Controllers\Backend\StampChangeHistoryController;
@@ -26,20 +27,40 @@ use App\Http\Controllers\Backend\StampSeriesController;
 use App\Http\Controllers\Backend\ThemeController;
 use App\Http\Controllers\Backend\WatermarkController;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Services\ApplicationLocaleService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
 // Language switcher route
-Route::post('/language', function (Request $request) {
+Route::post('/language', function (
+    Request $request,
+    ApplicationLocaleService $localeService
+) {
     $locale = $request->validate([
-        'locale' => ['required', 'in:nl,en,de,fr,es'],
+        'locale' => [
+            'required',
+            'string',
+            'in:'.implode(',', ApplicationLocaleService::SUPPORTED_LOCALES),
+        ],
     ])['locale'];
 
-    session(['locale' => $locale]);
+    $request->session()->put('locale', $locale);
 
-    return redirect()->back();
+    $localeService->apply($request);
+
+    return redirect()->back()->withCookie(
+        cookie(
+            name: ApplicationLocaleService::COOKIE_NAME,
+            value: $locale,
+            minutes: ApplicationLocaleService::COOKIE_LIFETIME,
+            path: '/',
+            secure: config('session.secure') ?? $request->isSecure(),
+            httpOnly: true,
+            sameSite: 'lax',
+        )
+    );
 })->name('language.switch');
 
 // Dashboard and backend routes
@@ -51,6 +72,19 @@ Route::middleware(['auth'])->group(function () { //
     Route::prefix('backend')
         ->name('backend.')
         ->group(function () {
+            // Persoonlijke wijzigingsgeschiedenis
+            Route::get('personal-collection/history', [PersonalCollectionHistoryController::class, 'index'])
+                ->name('personal-collection.history.index');
+
+            Route::get('personal-collection/history/{batch}', [PersonalCollectionHistoryController::class, 'show'])
+                ->whereNumber('batch')
+                ->name('personal-collection.history.show');
+
+            // Wijzigingsgeschiedenis persoonlijk postzegelexemplaar
+            Route::get('stamp-copies/{stampCopy}/history', [PersonalCollectionHistoryController::class, 'stampCopyHistory'])
+                ->whereNumber('stampCopy')
+                ->name('stamp-copies.history.index');
+
             // Landen beheren: uitsluitend administrators.
             Route::resource('countries', CountryController::class)
                 ->except(['index', 'show'])
@@ -180,6 +214,11 @@ Route::middleware(['auth'])->group(function () { //
             // Verzamelobjecten raadplegen: alle ingelogde gebruikers.
             Route::resource('collectibles', CollectibleController::class)
                 ->only(['index', 'show']);
+
+            // Wijzigingsgeschiedenis overig persoonlijk verzamelexemplaar
+            Route::get('collectible-copies/{collectibleCopy}/history', [PersonalCollectionHistoryController::class, 'collectibleCopyHistory'])
+                ->whereNumber('collectibleCopy')
+                ->name('collectible-copies.history.index');
 
             Route::resource('collectible-copies', CollectibleCopyController::class)
                 ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
