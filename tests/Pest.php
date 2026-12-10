@@ -18,6 +18,24 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
+pest()->extend(TestCase::class)
+    ->in('Unit/TimezoneConversionServiceTest.php');
+
+pest()->extend(TestCase::class)
+    ->in('Unit/UserTimezoneServiceTest.php');
+
+pest()->extend(TestCase::class)
+    ->in('Unit/CatalogEditionComparisonServiceTest.php');
+
+pest()->extend(TestCase::class)
+    ->in('Unit/TimestampClassificationServiceTest.php');
+
+pest()->extend(TestCase::class)
+    ->in('Unit/TimestampConversionServiceTest.php');
+
+pest()->extend(TestCase::class)
+    ->in('Unit/TimestampInventoryServiceTest.php');
+
 /*
 |--------------------------------------------------------------------------
 | Expectations
