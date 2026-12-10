@@ -34,5 +34,11 @@ jobs:
       - name: Setup Application
         run: composer setup
 
+      - name: Prepare isolated test environment
+        run: |
+          umask 077
+          (set -C; : > .env.testing)
+          chmod 600 .env.testing
+
       - name: Run CI Checks
         run: composer ci:check
