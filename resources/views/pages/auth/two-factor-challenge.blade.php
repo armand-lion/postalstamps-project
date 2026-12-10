@@ -55,7 +55,7 @@
                 <div class="space-y-5 text-center">
                     <div x-show="!showRecoveryInput">
                         <div class="flex items-center justify-center my-5" x-ref="otp">
-                            <flux:otp x-model="code" length="6" name="code" label="OTP Code" label:sr-only
+                            <flux:otp x-model="code" length="6" name="code" :label="__('OTP Code')" label:sr-only
                                 class="mx-auto [&_input]:bg-brown-5! [&_input]:border-theme-accent-3! [&_input]:text-zinc-900! [&_input]:focus:ring-offset-0! [&_input]:focus:ring-1!" />
                         </div>
                     </div>

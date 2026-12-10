@@ -9,6 +9,12 @@
         name: '',
         loading: false,
         error: null,
+        errorMessages: {
+            notSupported: @js(__('Passkeys are not supported in this browser.')),
+            alreadyExists: @js(__('This passkey already exists.')),
+            invalidDomain: @js(__('Passkeys cannot be used on this domain.')),
+            generic: @js(__('The passkey could not be registered. Please try again.')),
+        },
         updateSupport() {
             this.supported = Boolean(window.Passkeys?.isSupported());
         },
@@ -31,13 +37,23 @@
                 { pattern: /Windows/, name: 'Windows' },
             ].find(({ pattern }) => pattern.test(ua))?.name;
 
-            return [browser, os].filter(Boolean).join(' on ') || '';
+            return window.PasskeyPresentation.formatName(
+                browser,
+                os,
+                @js(__(':browser on :os'))
+            );
         },
         init() {
-            this.name = this.getDefaultPasskeyName();
-            this.updateSupport();
+            const initialize = () => {
+                this.name = this.getDefaultPasskeyName();
+                this.updateSupport();
+            };
 
-            window.addEventListener('passkeys:ready', () => this.updateSupport(), { once: true });
+            if (window.PasskeyPresentation) {
+                initialize();
+            } else {
+                window.addEventListener('passkeys:ready', initialize, { once: true });
+            }
         },
         async register() {
             if (!this.name.trim()) return;
@@ -51,9 +67,10 @@
                 this.showForm = false;
                 await $wire.loadPasskeys();
             } catch (e) {
-                if (e.constructor?.name !== 'UserCancelledError') {
-                    this.error = e.message;
-                }
+                this.error = window.PasskeyPresentation.resolveError(
+                    e,
+                    this.errorMessages
+                );
             } finally {
                 this.loading = false;
             }

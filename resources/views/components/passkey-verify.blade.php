@@ -14,6 +14,12 @@
     supported: false,
     loading: false,
     error: null,
+    errorMessages: {
+        notSupported: @js(__('Passkeys are not supported in this browser.')),
+        alreadyExists: @js(__('This passkey already exists.')),
+        invalidDomain: @js(__('Passkeys cannot be used on this domain.')),
+        generic: @js(__('The passkey could not be verified. Please try again.')),
+    },
     updateSupport() {
         this.supported = Boolean(window.Passkeys?.isSupported());
     },
@@ -34,9 +40,10 @@
             });
             Livewire.navigate(response.redirect || '/dashboard');
         } catch (e) {
-            if (e.constructor?.name !== 'UserCancelledError') {
-                this.error = e.message;
-            }
+            this.error = window.PasskeyPresentation.resolveError(
+                e,
+                this.errorMessages
+            );
         } finally {
             this.loading = false;
         }
