@@ -79,7 +79,7 @@ class PersonalCollectionChangeHistoryService
     {
         if (DB::transactionLevel() === 0) {
             throw new LogicException(
-                'Persoonlijke wijzigingsgeschiedenis moet binnen een databasetransactie worden geregistreerd.'
+                __('Persoonlijke wijzigingsgeschiedenis moet binnen een databasetransactie worden geregistreerd.')
             );
         }
     }
@@ -106,7 +106,7 @@ class PersonalCollectionChangeHistoryService
 
         if (! $batch->exists) {
             throw new RuntimeException(
-                'De persoonlijke wijzigingsbatch kon niet worden aangemaakt.'
+                __('De persoonlijke wijzigingsbatch kon niet worden aangemaakt.')
             );
         }
 
@@ -123,13 +123,13 @@ class PersonalCollectionChangeHistoryService
     ): void {
         if (! $batch->exists || ! $copy->exists) {
             throw new LogicException(
-                'De wijzigingsbatch en het persoonlijke exemplaar moeten bestaan.'
+                __('De wijzigingsbatch en het persoonlijke exemplaar moeten bestaan.')
             );
         }
 
         if ((int) $batch->user_id !== (int) $copy->user_id) {
             throw new LogicException(
-                'Het persoonlijke exemplaar behoort niet toe aan de eigenaar van de wijzigingsbatch.'
+                __('Het persoonlijke exemplaar behoort niet toe aan de eigenaar van de wijzigingsbatch.')
             );
         }
     }
@@ -159,7 +159,7 @@ class PersonalCollectionChangeHistoryService
 
         if (! $entity->exists || ! $belongsToCopy) {
             throw new LogicException(
-                'De entiteit behoort niet toe aan het opgegeven persoonlijke exemplaar.'
+                __('De entiteit behoort niet toe aan het opgegeven persoonlijke exemplaar.')
             );
         }
     }
@@ -196,7 +196,7 @@ class PersonalCollectionChangeHistoryService
             $entity instanceof CollectibleCopyTranslation => PersonalCollectionEntityType::Translation,
 
             default => throw new LogicException(
-                'Onbekend entiteit-type voor persoonlijke wijzigingsgeschiedenis.'
+                __('Onbekend entiteit-type voor persoonlijke wijzigingsgeschiedenis.')
             ),
         };
     }
@@ -222,7 +222,7 @@ class PersonalCollectionChangeHistoryService
             $entity instanceof CollectibleCopyTranslation => self::TRANSLATION_FIELDS,
 
             default => throw new LogicException(
-                'Geen geschiedenisvelden beschikbaar voor dit entiteit-type.'
+                __('Geen geschiedenisvelden beschikbaar voor dit entiteit-type.')
             ),
         };
     }
@@ -296,7 +296,7 @@ class PersonalCollectionChangeHistoryService
                 || ! array_key_exists($field, $after)
             ) {
                 throw new LogicException(
-                    'De momentopname bevat niet alle vereiste geschiedenisvelden.'
+                    __('De momentopname bevat niet alle vereiste geschiedenisvelden.')
                 );
             }
 
@@ -368,7 +368,7 @@ class PersonalCollectionChangeHistoryService
 
         if (! $log->exists) {
             throw new RuntimeException(
-                'De persoonlijke wijziging kon niet worden geregistreerd.'
+                __('De persoonlijke wijziging kon niet worden geregistreerd.')
             );
         }
 
@@ -456,7 +456,7 @@ class PersonalCollectionChangeHistoryService
 
         if (! $batch->exists) {
             throw new LogicException(
-                'De persoonlijke wijzigingsbatch bestaat niet.'
+                __('De persoonlijke wijzigingsbatch bestaat niet.')
             );
         }
 
@@ -472,7 +472,7 @@ class PersonalCollectionChangeHistoryService
         if ($copyCount === 0) {
             if (! $batch->delete()) {
                 throw new RuntimeException(
-                    'De lege persoonlijke wijzigingsbatch kon niet worden verwijderd.'
+                    __('De lege persoonlijke wijzigingsbatch kon niet worden verwijderd.')
                 );
             }
 
@@ -481,7 +481,7 @@ class PersonalCollectionChangeHistoryService
 
         if (! $batch->update(['copy_count' => $copyCount])) {
             throw new RuntimeException(
-                'De persoonlijke wijzigingsbatch kon niet worden afgerond.'
+                __('De persoonlijke wijzigingsbatch kon niet worden afgerond.')
             );
         }
     }

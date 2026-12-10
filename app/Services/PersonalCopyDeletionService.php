@@ -88,7 +88,7 @@ class PersonalCopyDeletionService
 
             if (! $lockedCopy->delete()) {
                 throw new RuntimeException(
-                    'Het persoonlijke verzamelexemplaar kon niet worden verwijderd.'
+                    __('Het persoonlijke verzamelexemplaar kon niet worden verwijderd.')
                 );
             }
 
