@@ -1,14 +1,14 @@
 <?php
 
+use App\Livewire\Attributes\TranslatedTitle;
 use App\Models\Catalog;
 use App\Models\CatalogEdition;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use Flux\Flux;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Title('Catalogusvoorkeuren')] class extends Component {
+new #[TranslatedTitle('Catalogusvoorkeuren')] class extends Component
+{
     public string $catalogId = '';
 
     public string $catalogEditionId = '';
@@ -42,7 +42,7 @@ new #[Title('Catalogusvoorkeuren')] class extends Component {
 
         $user->save();
 
-        session()->flash('catalog_preferences_success', __('Catalogusvoorkeuren opgeslagen.'));
+        $this->dispatch('catalog-preferences-saved', message: __('Catalogusvoorkeuren opgeslagen.'));
     }
 
     public function with(): array
@@ -51,8 +51,8 @@ new #[Title('Catalogusvoorkeuren')] class extends Component {
             'catalogs' => Catalog::query()->orderBy('name')->get(),
 
             'catalogEditions' => CatalogEdition::query()
-                ->when($this->catalogId !== '', fn($query) => $query->where('catalog_id', $this->catalogId))
-                ->when($this->catalogId === '', fn($query) => $query->whereRaw('1 = 0'))
+                ->when($this->catalogId !== '', fn ($query) => $query->where('catalog_id', $this->catalogId))
+                ->when($this->catalogId === '', fn ($query) => $query->whereRaw('1 = 0'))
                 ->orderByDesc('edition_year')
                 ->get(),
         ];
@@ -94,14 +94,14 @@ new #[Title('Catalogusvoorkeuren')] class extends Component {
                             <flux:menu class="max-h-80 min-w-64 overflow-y-auto border-theme-accent-3! bg-brown-6!">
 
                                 <flux:menu.item as="button" type="button"
-                                    x-on:click="selectedName = @js(__('Selecteer een catalogus')); $wire.set('catalogId', '')"
+                                    x-on:click="$dispatch('catalog-preferences-saved-hide'); selectedName = @js(__('Selecteer een catalogus')); $wire.set('catalogId', '')"
                                     class="w-full cursor-pointer text-zinc-900! hover:bg-brown-5!">
                                     {{ __('Selecteer een catalogus') }}
                                 </flux:menu.item>
 
                                 @foreach ($catalogs as $catalog)
                                     <flux:menu.item as="button" type="button"
-                                        x-on:click="selectedName = @js($catalog->name); $wire.set('catalogId', @js((string) $catalog->id))"
+                                        x-on:click="$dispatch('catalog-preferences-saved-hide'); selectedName = @js($catalog->name); $wire.set('catalogId', @js((string) $catalog->id))"
                                         class="w-full cursor-pointer text-zinc-900! hover:bg-brown-5!">
                                         {{ $catalog->name }}
                                     </flux:menu.item>
@@ -135,14 +135,14 @@ new #[Title('Catalogusvoorkeuren')] class extends Component {
                                 <flux:menu class="max-h-80 min-w-64 overflow-y-auto border-theme-accent-3! bg-brown-6!">
 
                                     <flux:menu.item as="button" type="button"
-                                        x-on:click="selectedName = @js(__('Selecteer een cataloguseditie')); $wire.set('catalogEditionId', '')"
+                                        x-on:click="$dispatch('catalog-preferences-saved-hide'); selectedName = @js(__('Selecteer een cataloguseditie')); $wire.set('catalogEditionId', '')"
                                         class="w-full cursor-pointer text-zinc-900! hover:bg-brown-5!">
                                         {{ __('Selecteer een cataloguseditie') }}
                                     </flux:menu.item>
 
                                     @foreach ($catalogEditions as $edition)
                                         <flux:menu.item as="button" type="button"
-                                            x-on:click="selectedName = @js($edition->edition_name); $wire.set('catalogEditionId', @js((string) $edition->id))"
+                                            x-on:click="$dispatch('catalog-preferences-saved-hide'); selectedName = @js($edition->edition_name); $wire.set('catalogEditionId', @js((string) $edition->id))"
                                             class="w-full cursor-pointer text-zinc-900! hover:bg-brown-5!">
                                             {{ $edition->edition_name }}
                                         </flux:menu.item>
@@ -159,7 +159,9 @@ new #[Title('Catalogusvoorkeuren')] class extends Component {
 
                 {{-- Voorkeuren opslaan --}}
                 <div class="mt-6 flex justify-end">
-                    <flux:button type="button" wire:click="save" variant="primary" wire:loading.attr="disabled"
+                    <flux:button type="button" wire:click="save"
+                        x-data
+                        x-on:click="$dispatch('catalog-preferences-saved-hide')" variant="primary" wire:loading.attr="disabled"
                         wire:target="save" class="border-theme-accent-3! bg-brown-1! text-white hover:bg-brown-2!">
                         {{ __('Voorkeuren opslaan') }}
                     </flux:button>
@@ -167,12 +169,7 @@ new #[Title('Catalogusvoorkeuren')] class extends Component {
                 </div>
 
                 {{-- Succesmelding catalogusvoorkeuren --}}
-                @if (session()->has('catalog_preferences_success'))
-                    <div role="status"
-                        class="mt-6 rounded-lg border border-theme-accent-3 bg-brown-5 p-4 text-zinc-900">
-                        {{ session('catalog_preferences_success') }}
-                    </div>
-                @endif
+                <x-forms.success-message event="catalog-preferences-saved" />
 
             </div>
 
