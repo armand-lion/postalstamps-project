@@ -1059,7 +1059,7 @@ Quality assurance:
 
 ### Part I — Bulk Personal Collection Management
 
-**Status:** ⏳ Planned
+**Status:** 🟡 In Progress
 
 **Objective:** Allow users to manage multiple personal collection items in a single operation.
 
