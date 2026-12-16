@@ -143,6 +143,18 @@ test('een volledig veilige testconfiguratie wordt geaccepteerd', function () {
     ))->not->toThrow(RuntimeException::class);
 });
 
+test('een afwijkend standaardlogkanaal wordt geweigerd', function () {
+    $this->configuration->set(
+        'logging.default',
+        'stack'
+    );
+
+    expect(fn () => TestFilesystemConfigurationGuard::assertSafeConfiguration(
+        $this->configuration,
+        $this->storage
+    ))->toThrow(RuntimeException::class);
+});
+
 /*
 |--------------------------------------------------------------------------
 | Filesystem disks
