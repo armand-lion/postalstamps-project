@@ -17,8 +17,10 @@ final class TestMariaDbConfiguration
      *
      * @return array<string, mixed>
      */
-    public static function make(string $driver = 'mysql'): array
-    {
+    public static function make(
+        string $driver = 'mysql',
+        string $profile = 'timestamp'
+    ): array {
         if (! TestEnvironmentGuard::mariaDbTestsEnabled()) {
             throw new RuntimeException(
                 'Testbeveiliging: MariaDB-integratietests '
@@ -32,14 +34,37 @@ final class TestMariaDbConfiguration
             );
         }
 
+        $profiles = [
+            'timestamp' => [
+                'database' => TestDatabaseGuard::ALLOWED_MARIADB_DATABASE,
+                'username' => TestDatabaseGuard::ALLOWED_MARIADB_USERNAME,
+                'password_variable' => self::PASSWORD_VARIABLE,
+            ],
+            'images' => [
+                'database' => TestDatabaseGuard::ALLOWED_IMAGES_MARIADB_DATABASE,
+                'username' => TestDatabaseGuard::ALLOWED_IMAGES_MARIADB_USERNAME,
+                'password_variable' => 'TEST_IMAGES_MARIADB_PASSWORD',
+            ],
+        ];
+
+        if (! isset($profiles[$profile])) {
+            throw new RuntimeException(
+                'Testbeveiliging: onbekend MariaDB-testprofiel.'
+            );
+        }
+
+        $selectedProfile = $profiles[$profile];
+
         $configuration = [
             'driver' => $driver,
             'url' => null,
             'host' => '127.0.0.1',
             'port' => 3306,
-            'database' => TestDatabaseGuard::ALLOWED_MARIADB_DATABASE,
-            'username' => TestDatabaseGuard::ALLOWED_MARIADB_USERNAME,
-            'password' => self::resolvePassword(),
+            'database' => $selectedProfile['database'],
+            'username' => $selectedProfile['username'],
+            'password' => self::resolvePassword(
+                $selectedProfile['password_variable']
+            ),
             'unix_socket' => '',
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_unicode_ci',
@@ -66,11 +91,12 @@ final class TestMariaDbConfiguration
      *
      * Tegenstrijdige omgevingswaarden worden geweigerd.
      */
-    private static function resolvePassword(): string
-    {
+    private static function resolvePassword(
+        string $passwordVariable
+    ): string {
         $values = [];
 
-        $processValue = getenv(self::PASSWORD_VARIABLE);
+        $processValue = getenv($passwordVariable);
 
         if ($processValue !== false) {
             $values[] = $processValue;
@@ -78,10 +104,10 @@ final class TestMariaDbConfiguration
 
         foreach ([$_ENV, $_SERVER] as $environment) {
             if (array_key_exists(
-                self::PASSWORD_VARIABLE,
+                $passwordVariable,
                 $environment
             )) {
-                $values[] = $environment[self::PASSWORD_VARIABLE];
+                $values[] = $environment[$passwordVariable];
             }
         }
 

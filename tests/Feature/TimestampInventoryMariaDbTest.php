@@ -393,7 +393,7 @@ test('de inventarisatie wordt afgebroken bij werkelijk verbindingsverlies', func
                 DB::connection($name)->selectOne('SELECT 1');
             }
         );
-    })->toThrow(QueryException::class);
+    })->toThrow(PDOException::class);
 
     expect($temporaryName)->not->toBeNull();
 

@@ -764,7 +764,7 @@ test('een afwijkende gesimuleerde MariaDB databasenaam wordt geweigerd', functio
         $this->mariaDbConfiguration
     ))->toThrow(
         RuntimeException::class,
-        'de geselecteerde MariaDB-database is niet toegestaan'
+        'niet-toegestane combinatie van MariaDB-database en testgebruiker'
     );
 });
 
@@ -805,7 +805,7 @@ test('een afwijkende gesimuleerde MariaDB gebruiker wordt geweigerd', function (
         $this->mariaDbConfiguration
     ))->toThrow(
         RuntimeException::class,
-        'de werkelijk geauthenticeerde MariaDB-gebruiker is niet toegestaan'
+        'niet-toegestane combinatie van MariaDB-database en testgebruiker'
     );
 });
 

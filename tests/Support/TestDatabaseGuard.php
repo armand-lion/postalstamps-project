@@ -13,6 +13,10 @@ final class TestDatabaseGuard
 
     public const ALLOWED_MARIADB_USERNAME = 'postzegels_test';
 
+    public const ALLOWED_IMAGES_MARIADB_DATABASE = 'postzegels_images_test';
+
+    public const ALLOWED_IMAGES_MARIADB_USERNAME = 'postzegels_images_test';
+
     private const ALLOWED_MARIADB_HOSTS = [
         'localhost',
         '127.0.0.1',
@@ -215,11 +219,8 @@ final class TestDatabaseGuard
 
         self::assertMariaDbSettings($configuration);
 
-        self::assertAllowedMariaDbDatabase(
-            $configuration['database'] ?? null
-        );
-
-        self::assertAllowedMariaDbUsername(
+        self::assertAllowedMariaDbIdentity(
+            $configuration['database'] ?? null,
             $configuration['username'] ?? null
         );
 
@@ -241,12 +242,50 @@ final class TestDatabaseGuard
     }
 
     /**
+     * Controleer of database en gebruiker een toegestane combinatie vormen.
+     */
+    public static function assertAllowedMariaDbIdentity(
+        mixed $database,
+        mixed $username
+    ): void {
+        $allowedIdentities = [
+            [
+                'database' => self::ALLOWED_MARIADB_DATABASE,
+                'username' => self::ALLOWED_MARIADB_USERNAME,
+            ],
+            [
+                'database' => self::ALLOWED_IMAGES_MARIADB_DATABASE,
+                'username' => self::ALLOWED_IMAGES_MARIADB_USERNAME,
+            ],
+        ];
+
+        foreach ($allowedIdentities as $identity) {
+            if (
+                $database === $identity['database']
+                && $username === $identity['username']
+            ) {
+                return;
+            }
+        }
+
+        throw new RuntimeException(
+            'Testbeveiliging: niet-toegestane combinatie '
+            .'van MariaDB-database en testgebruiker.'
+        );
+    }
+
+    /**
      * Controleer of de databasenaam expliciet is toegestaan.
      */
     public static function assertAllowedMariaDbDatabase(
         mixed $database
     ): void {
-        if ($database !== self::ALLOWED_MARIADB_DATABASE) {
+        $allowedDatabases = [
+            self::ALLOWED_MARIADB_DATABASE,
+            self::ALLOWED_IMAGES_MARIADB_DATABASE,
+        ];
+
+        if (! in_array($database, $allowedDatabases, true)) {
             throw new RuntimeException(
                 'Testbeveiliging: de geselecteerde MariaDB-database '
                 .'is niet toegestaan.'
@@ -260,10 +299,15 @@ final class TestDatabaseGuard
     public static function assertAllowedMariaDbUsername(
         mixed $username
     ): void {
-        if ($username !== self::ALLOWED_MARIADB_USERNAME) {
+        $allowedUsernames = [
+            self::ALLOWED_MARIADB_USERNAME,
+            self::ALLOWED_IMAGES_MARIADB_USERNAME,
+        ];
+
+        if (! in_array($username, $allowedUsernames, true)) {
             throw new RuntimeException(
                 'Testbeveiliging: uitsluitend de afzonderlijke '
-                .'MariaDB-testgebruiker is toegestaan.'
+                .'MariaDB-testgebruikers zijn toegestaan.'
             );
         }
     }
@@ -332,17 +376,30 @@ final class TestDatabaseGuard
         mixed $database,
         mixed $authenticatedUser
     ): void {
-        self::assertAllowedMariaDbDatabase($database);
-
-        if (
-            $authenticatedUser
-            !== self::ALLOWED_MARIADB_USERNAME.'@localhost'
-        ) {
+        if (! is_string($authenticatedUser)) {
             throw new RuntimeException(
                 'Testbeveiliging: de werkelijk geauthenticeerde '
                 .'MariaDB-gebruiker is niet toegestaan.'
             );
         }
+
+        if (! str_ends_with($authenticatedUser, '@localhost')) {
+            throw new RuntimeException(
+                'Testbeveiliging: de werkelijk geauthenticeerde '
+                .'MariaDB-gebruiker is niet toegestaan.'
+            );
+        }
+
+        $username = substr(
+            $authenticatedUser,
+            0,
+            -strlen('@localhost')
+        );
+
+        self::assertAllowedMariaDbIdentity(
+            $database,
+            $username
+        );
     }
 
     /**

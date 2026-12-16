@@ -427,6 +427,12 @@ test('de toegestane MariaDB database wordt geaccepteerd', function () {
     ))->not->toThrow(RuntimeException::class);
 });
 
+test('de afbeeldingsdatabase wordt geaccepteerd', function () {
+    expect(fn () => TestDatabaseGuard::assertAllowedMariaDbDatabase(
+        TestDatabaseGuard::ALLOWED_IMAGES_MARIADB_DATABASE
+    ))->not->toThrow(RuntimeException::class);
+});
+
 test('andere MariaDB databases worden geweigerd', function (
     mixed $database
 ) {
@@ -445,6 +451,60 @@ test('de afzonderlijke MariaDB testgebruiker wordt geaccepteerd', function () {
         'postzegels_test'
     ))->not->toThrow(RuntimeException::class);
 });
+
+test('de afzonderlijke afbeeldingsdatabasegebruiker wordt geaccepteerd', function () {
+    expect(fn () => TestDatabaseGuard::assertAllowedMariaDbUsername(
+        TestDatabaseGuard::ALLOWED_IMAGES_MARIADB_USERNAME
+    ))->not->toThrow(RuntimeException::class);
+});
+
+/*
+|--------------------------------------------------------------------------
+| MariaDB database-gebruikercombinaties
+|--------------------------------------------------------------------------
+*/
+
+test('beide toegestane MariaDB database-gebruikercombinaties worden geaccepteerd', function (
+    string $database,
+    string $username
+) {
+    expect(fn () => TestDatabaseGuard::assertAllowedMariaDbIdentity(
+        $database,
+        $username
+    ))->not->toThrow(RuntimeException::class);
+})->with([
+    'timestampdatabase' => [
+        TestDatabaseGuard::ALLOWED_MARIADB_DATABASE,
+        TestDatabaseGuard::ALLOWED_MARIADB_USERNAME,
+    ],
+    'afbeeldingendatabase' => [
+        TestDatabaseGuard::ALLOWED_IMAGES_MARIADB_DATABASE,
+        TestDatabaseGuard::ALLOWED_IMAGES_MARIADB_USERNAME,
+    ],
+]);
+
+test('niet-toegestane MariaDB database-gebruikercombinaties worden geweigerd', function (
+    string $database,
+    string $username
+) {
+    expect(fn () => TestDatabaseGuard::assertAllowedMariaDbIdentity(
+        $database,
+        $username
+    ))->toThrow(RuntimeException::class);
+})->with([
+    'timestampdatabase met afbeeldingsgebruiker' => [
+        TestDatabaseGuard::ALLOWED_MARIADB_DATABASE,
+        TestDatabaseGuard::ALLOWED_IMAGES_MARIADB_USERNAME,
+    ],
+    'afbeeldingendatabase met timestampgebruiker' => [
+        TestDatabaseGuard::ALLOWED_IMAGES_MARIADB_DATABASE,
+        TestDatabaseGuard::ALLOWED_MARIADB_USERNAME,
+    ],
+    'productiedatabase' => [
+        'postzegels',
+        'root',
+    ],
+]);
 
 test('andere MariaDB gebruikers worden geweigerd', function (
     mixed $username
@@ -906,6 +966,32 @@ test('de werkelijk geselecteerde testdatabase en gebruiker worden geaccepteerd',
         'postzegels_test@localhost'
     ))->not->toThrow(RuntimeException::class);
 });
+
+test('de werkelijk geselecteerde images testdatabase en gebruiker worden geaccepteerd', function () {
+    expect(fn () => TestDatabaseGuard::assertActualMariaDbIdentity(
+        'postzegels_images_test',
+        'postzegels_images_test@localhost'
+    ))->not->toThrow(RuntimeException::class);
+});
+
+test('een verkeerde combinatie van MariaDB testdatabase en gebruiker wordt geweigerd', function (
+    string $database,
+    string $username
+) {
+    expect(fn () => TestDatabaseGuard::assertActualMariaDbIdentity(
+        $database,
+        $username
+    ))->toThrow(RuntimeException::class);
+})->with([
+    'timestamp database met images gebruiker' => [
+        'postzegels_timestamp_test',
+        'postzegels_images_test@localhost',
+    ],
+    'images database met timestamp gebruiker' => [
+        'postzegels_images_test',
+        'postzegels_test@localhost',
+    ],
+]);
 
 test('een andere werkelijk geselecteerde database wordt geweigerd', function () {
     expect(fn () => TestDatabaseGuard::assertActualMariaDbIdentity(
