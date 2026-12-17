@@ -27,9 +27,9 @@ enum PersonalCollectionOperation: string
             self::Update => __('Exemplaar gewijzigd'),
             self::Delete => __('Exemplaar verwijderd'),
 
-            self::BulkCreate => __('Exemplaren toegevoegd'),
-            self::BulkUpdate => __('Exemplaren gewijzigd'),
-            self::BulkDelete => __('Exemplaren verwijderd'),
+            self::BulkCreate => __('Bulktoevoeging'),
+            self::BulkUpdate => __('Bulkwijziging'),
+            self::BulkDelete => __('Bulkverwijdering'),
 
             self::ImageCreate => __('Afbeelding toegevoegd'),
             self::ImageUpdate => __('Afbeelding gewijzigd'),

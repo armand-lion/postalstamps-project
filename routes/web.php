@@ -15,6 +15,7 @@ use App\Http\Controllers\Backend\CollectibleCopyImageController;
 use App\Http\Controllers\Backend\CollectibleTypeController;
 use App\Http\Controllers\Backend\CountryController;
 use App\Http\Controllers\Backend\PersonalCollectionHistoryController;
+use App\Http\Controllers\Backend\PersonalCopyBulkController;
 use App\Http\Controllers\Backend\StampBulkEditController;
 use App\Http\Controllers\Backend\StampCatalogValueReviewController;
 use App\Http\Controllers\Backend\StampChangeHistoryController;
@@ -191,6 +192,38 @@ Route::middleware(['auth'])->group(function () { //
             )
                 ->middleware('admin')
                 ->name('stamp-catalog-values.review');
+
+            // Bulkselectie en bulkverwijdering persoonlijke postzegels.
+            Route::post(
+                'personal-collection/stamp-copies/selection',
+                [PersonalCopyBulkController::class, 'selectStampCopies']
+            )->name('personal-collection.stamp-copies.selection.add');
+
+            Route::delete(
+                'personal-collection/stamp-copies/selection',
+                [PersonalCopyBulkController::class, 'deselectStampCopies']
+            )->name('personal-collection.stamp-copies.selection.remove');
+
+            Route::delete(
+                'personal-collection/stamp-copies/bulk-delete',
+                [PersonalCopyBulkController::class, 'destroyStampCopies']
+            )->name('personal-collection.stamp-copies.bulk-destroy');
+
+            // Bulkselectie en bulkverwijdering persoonlijke verzamelobjecten.
+            Route::post(
+                'personal-collection/collectible-copies/selection',
+                [PersonalCopyBulkController::class, 'selectCollectibleCopies']
+            )->name('personal-collection.collectible-copies.selection.add');
+
+            Route::delete(
+                'personal-collection/collectible-copies/selection',
+                [PersonalCopyBulkController::class, 'deselectCollectibleCopies']
+            )->name('personal-collection.collectible-copies.selection.remove');
+
+            Route::delete(
+                'personal-collection/collectible-copies/bulk-delete',
+                [PersonalCopyBulkController::class, 'destroyCollectibleCopies']
+            )->name('personal-collection.collectible-copies.bulk-destroy');
 
             Route::resource('stamp-copies', StampCopyController::class)
                 ->parameters(['stamp-copies' => 'stampCopy']);

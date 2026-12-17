@@ -16,6 +16,7 @@ use App\Models\StampCatalogEntry;
 use App\Models\StampCopy;
 use App\Models\Watermark;
 use App\Services\PersonalCollectionChangeHistoryService;
+use App\Services\PersonalCopyBulkSelectionService;
 use App\Services\PersonalCopyDeletionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -444,6 +445,17 @@ class StampCopyController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        // Haal de geselecteerde persoonlijke postzegelexemplaren op.
+        $selectionService = app(PersonalCopyBulkSelectionService::class);
+
+        $userId = (int) auth()->id();
+
+        $selectedStampCopyIds = $selectionService->getSelectedStampCopyIds(
+            $userId
+        );
+
+        $selectedStampCopyCount = count($selectedStampCopyIds);
+
         return view('backend.stamp-copies.index', compact(
             'stampCopies',
             'defaultCatalogEdition',
@@ -454,7 +466,9 @@ class StampCopyController extends Controller
             'activeCatalogEditionId',
             'totalCatalogValues',
             'seriesCatalogValues',
-            'countryCatalogValues'
+            'countryCatalogValues',
+            'selectedStampCopyIds',
+            'selectedStampCopyCount'
         ));
     }
 
