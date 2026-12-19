@@ -248,16 +248,104 @@ test('geselecteerde persoonlijke verzamelexemplaren kunnen via HTTP gezamenlijk 
 test('een lege selectie kan niet via HTTP worden verwijderd', function () {
     $this->delete(
         route('backend.personal-collection.stamp-copies.bulk-destroy')
-    )->assertSessionHasErrors('selection');
+    )->assertSessionHasErrors([
+        'selection' => __('Er zijn geen postzegelexemplaren geselecteerd.'),
+    ]);
 
     $this->delete(
         route('backend.personal-collection.collectible-copies.bulk-destroy')
-    )->assertSessionHasErrors('selection');
+    )->assertSessionHasErrors([
+        'selection' => __('Er zijn geen verzamelexemplaren geselecteerd.'),
+    ]);
+
+    $this->assertDatabaseCount(
+        'stamp_copies',
+        3
+    );
+
+    $this->assertDatabaseCount(
+        'collectible_copies',
+        3
+    );
 
     $this->assertDatabaseCount(
         'personal_collection_change_batches',
         0
     );
+
+    $this->assertDatabaseCount(
+        'personal_collection_change_logs',
+        0
+    );
+});
+
+test('een onvolledige selectie van persoonlijke verzamelexemplaren kan niet via HTTP worden verwijderd', function () {
+    $existingId = (int) $this->collectibleCopies[0]->id;
+
+    $missingId = (int) CollectibleCopy::query()->max('id') + 1;
+
+    $this->assertDatabaseMissing('collectible_copies', [
+        'id' => $missingId,
+    ]);
+
+    $selectionService = $this->mock(
+        PersonalCopyBulkSelectionService::class
+    );
+
+    $selectionService
+        ->shouldReceive('getSelectedCollectibleCopyIds')
+        ->once()
+        ->with((int) $this->owner->id)
+        ->andReturn([
+            $existingId,
+            $missingId,
+        ]);
+
+    $selectionService
+        ->shouldReceive('clearCollectibleCopies')
+        ->with((int) $this->owner->id)
+        ->andReturnNull();
+
+    $this->delete(
+        route('backend.personal-collection.collectible-copies.bulk-destroy')
+    )
+        ->assertSessionHasErrors([
+            'selection' => __(
+                'Een of meerdere geselecteerde verzamelexemplaren zijn niet meer beschikbaar. Probeer het opnieuw.'
+            ),
+        ])
+        ->assertSessionMissing('success');
+
+    foreach ($this->collectibleCopies as $copy) {
+        $this->assertDatabaseHas('collectible_copies', [
+            'id' => $copy->id,
+            'user_id' => $this->owner->id,
+            'quantity' => 1,
+        ]);
+    }
+
+    $this->assertDatabaseCount(
+        'collectible_copies',
+        3
+    );
+
+    $this->assertDatabaseCount(
+        'stamp_copies',
+        3
+    );
+
+    $this->assertDatabaseCount(
+        'personal_collection_change_batches',
+        0
+    );
+
+    $this->assertDatabaseCount(
+        'personal_collection_change_logs',
+        0
+    );
+
+    $selectionService
+        ->shouldNotHaveReceived('clearCollectibleCopies');
 });
 
 test('ongeldige selectiegegevens worden door de HTTP-controller geweigerd', function () {

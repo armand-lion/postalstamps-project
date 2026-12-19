@@ -222,7 +222,7 @@ class PersonalCopyBulkController extends Controller
         if ($selectedIds === []) {
             throw ValidationException::withMessages([
                 'selection' => __(
-                    'Een of meerdere geselecteerde verzamelexemplaren zijn niet meer beschikbaar. Probeer het opnieuw.'
+                    'Er zijn geen verzamelexemplaren geselecteerd.'
                 ),
             ]);
         }
@@ -232,6 +232,14 @@ class PersonalCopyBulkController extends Controller
             ->whereIn('id', $selectedIds)
             ->orderBy('id')
             ->get();
+
+        if ($copies->count() !== count($selectedIds)) {
+            throw ValidationException::withMessages([
+                'selection' => __(
+                    'Een of meerdere geselecteerde verzamelexemplaren zijn niet meer beschikbaar. Probeer het opnieuw.'
+                ),
+            ]);
+        }
 
         // Verwijder alle exemplaren binnen één gezamenlijke batch.
         $deletionService->deleteMany(
